@@ -31,9 +31,9 @@ type Page struct {
 	tabs     *segmented.Control
 	sections []section
 
-	form     *formDialog // a value or two: a password, a rule
-	userForm *formDialog
-	ruleForm *formDialog
+	form     *dialogs.FormDialog // a value or two: a password, a rule
+	userForm *dialogs.FormDialog
+	ruleForm *dialogs.FormDialog
 	editor   *textDialog
 	output   *dialogs.OutputDialog
 }
@@ -42,14 +42,14 @@ type Page struct {
 func New(e *env.Env, s *session.Session) *Page {
 	p := &Page{env: e, session: s}
 	p.tabs = giode.Input.Segmented("Updates", "Logs", "Users", "Firewall", "Schedule").Styles(giode.Styles{FontSize: theme.TextSm})
-	p.form = newFormDialog(e, "Save", []field{{label: "New password", placeholder: "At least 8 characters", secret: true}}, "")
-	p.userForm = newFormDialog(e, "Add user", []field{
-		{label: "User name", hint: "Lowercase letters, digits, - and _", placeholder: "hermione"},
-		{label: "Password", placeholder: "Leave empty to set one later", secret: true},
+	p.form = dialogs.NewFormDialog(e, "Save", []dialogs.Field{{Label: "New password", Placeholder: "At least 8 characters", Secret: true}}, "")
+	p.userForm = dialogs.NewFormDialog(e, "Add user", []dialogs.Field{
+		{Label: "User name", Hint: "Lowercase letters, digits, - and _", Placeholder: "hermione"},
+		{Label: "Password", Placeholder: "Leave empty to set one later", Secret: true},
 	}, "Administrator: may use sudo")
-	p.ruleForm = newFormDialog(e, "Add rule", []field{
-		{label: "Port", hint: "A port and protocol (443/tcp), a range (8000:8100/tcp) or a service (https)", placeholder: "443/tcp"},
-		{label: "From", hint: "An address or network; empty for anywhere", placeholder: "192.168.1.0/24"},
+	p.ruleForm = dialogs.NewFormDialog(e, "Add rule", []dialogs.Field{
+		{Label: "Port", Hint: "A port and protocol (443/tcp), a range (8000:8100/tcp) or a service (https)", Placeholder: "443/tcp"},
+		{Label: "From", Hint: "An address or network; empty for anywhere", Placeholder: "192.168.1.0/24"},
 	}, "Deny instead of allow")
 	p.editor = newTextDialog(e)
 	p.output = dialogs.NewOutputDialog(e)

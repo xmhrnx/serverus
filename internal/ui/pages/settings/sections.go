@@ -47,6 +47,7 @@ func (p *Page) content() giode.Element {
 				row("Simultaneous transfers", "Uploads and downloads that run at once; the rest wait their turn", p.transfers),
 				p.hidden,
 			),
+			p.workspace.section(),
 			section("shield-check", "Safety",
 				p.confirm,
 				giode.Text("Passwords and key passphrases are kept in the system keychain (Keychain, Credential Manager, Secret Service), never in the workspace file. Host keys are verified on first connection and pinned.", theme.Caption.With(giode.Styles{LineHeight: 18})),

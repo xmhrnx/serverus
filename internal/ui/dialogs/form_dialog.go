@@ -1,4 +1,4 @@
-package system
+package dialogs
 
 import (
 	"gioui.org/layout"
@@ -12,24 +12,23 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
-// field is one input of a formDialog.
-type field struct {
-	label, hint, placeholder string
-	secret                   bool
+// Field is one input of a FormDialog.
+type Field struct {
+	Label, Hint, Placeholder string
+	Secret                   bool
 }
 
-// formDialog asks for a few values and runs submit with them off the UI
+// FormDialog asks for a few values and runs submit with them off the UI
 // goroutine, showing its error in place.
-type formDialog struct {
+type FormDialog struct {
 	env     *env.Env
 	open    bool
 	icon    string
 	title   string
 	sub     string
-	fields  []field
+	fields  []Field
 	inputs  []*input.Input
 	check   *checkbox.Checkbox
-	checkOn bool
 	err     string
 	working bool
 	submit  func(values []string, checked bool) error
@@ -38,11 +37,13 @@ type formDialog struct {
 	dialog  *dialog.Dialog
 }
 
-func newFormDialog(e *env.Env, action string, fields []field, check string) *formDialog {
-	d := &formDialog{env: e, fields: fields}
+// NewFormDialog returns a dialog with fields and, when check isn't
+// empty, a checkbox labelled check; action labels its button.
+func NewFormDialog(e *env.Env, action string, fields []Field, check string) *FormDialog {
+	d := &FormDialog{env: e, fields: fields}
 	for _, f := range fields {
-		in := widgets.TextField(f.placeholder).Submit(func(string) { d.run() })
-		if f.secret {
+		in := widgets.TextField(f.Placeholder).Submit(func(string) { d.run() })
+		if f.Secret {
 			in.Password(true)
 		}
 		d.inputs = append(d.inputs, in)
@@ -57,7 +58,7 @@ func newFormDialog(e *env.Env, action string, fields []field, check string) *for
 }
 
 // Show opens the dialog empty, running submit on confirm.
-func (d *formDialog) Show(icon, title, sub string, submit func(values []string, checked bool) error) {
+func (d *FormDialog) Show(icon, title, sub string, submit func(values []string, checked bool) error) {
 	d.icon, d.title, d.sub, d.submit, d.err, d.working = icon, title, sub, submit, "", false
 	for _, in := range d.inputs {
 		in.SetText("")
@@ -71,7 +72,7 @@ func (d *formDialog) Show(icon, title, sub string, submit func(values []string, 
 	}
 }
 
-func (d *formDialog) run() {
+func (d *FormDialog) run() {
 	if d.working {
 		return
 	}
@@ -91,10 +92,10 @@ func (d *formDialog) run() {
 	})
 }
 
-func (d *formDialog) content() giode.Element {
+func (d *FormDialog) content() giode.Element {
 	rows := []giode.Element{}
 	for i, f := range d.fields {
-		rows = append(rows, widgets.FormField(f.label, f.hint, d.inputs[i]))
+		rows = append(rows, widgets.FormField(f.Label, f.Hint, d.inputs[i]))
 	}
 	if d.check != nil {
 		rows = append(rows, d.check)
@@ -110,4 +111,4 @@ func (d *formDialog) content() giode.Element {
 }
 
 // Layout draws the dialog while it's open.
-func (d *formDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }
+func (d *FormDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }
