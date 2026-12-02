@@ -37,6 +37,7 @@ type Page struct {
 	hidden     *toggle.Switch
 	muggle     *toggle.Switch
 	alerts     *alertControls
+	appLock    *toggle.Switch
 	workspace  *workspaceTools
 	scroll     *scroll.Scroll
 }

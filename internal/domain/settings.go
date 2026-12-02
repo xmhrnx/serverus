@@ -35,6 +35,9 @@ type Settings struct {
 	// Alerts are the limits Serverus notifies above; nil until set, for
 	// the defaults.
 	Alerts *Alerts `json:"alerts,omitempty"`
+	// AppLock asks for the device's fingerprint, face or PIN to open
+	// Serverus.
+	AppLock bool `json:"appLock,omitempty"`
 	// MuggleMode hides the wizarding scenes shown while waiting.
 	MuggleMode bool `json:"muggleMode,omitempty"`
 	// InstallerOptionsRead is set once the choices made in the Windows

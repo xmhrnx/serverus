@@ -39,6 +39,9 @@ func (r *Root) Layout(gtx layout.Context) layout.Dimensions {
 	r.transBtn.Tint(transTint)
 	r.sidebar.syncTools(themeIcon, transTint)
 	r.watchTransfers()
+	if r.locked {
+		return giode.Stack(giode.Styles{Width: -1, Height: -1, Background: theme.Background}, r.lock.Element(), r.env.Toasts).Layout(gtx)
+	}
 	children := []giode.Element{}
 	children = append(children,
 		// The scenes play in a corner of the window's content.

@@ -20,6 +20,7 @@ func (r *Root) registerShortcuts() {
 		giode.Shortcut(shortcuts.AddServer, r.editor.Add),
 		giode.Shortcut(shortcuts.Settings, func() { r.goTo(placeSettings) }),
 		giode.Shortcut(shortcuts.Overview, r.showOverview),
+		giode.Shortcut(shortcuts.Lock, r.Lock),
 	}
 	if v, ok := r.views[r.selected]; ok && r.place == placeServer {
 		list = append(list, giode.Shortcut(shortcuts.NewTerminal, v.NewTerminalTab))

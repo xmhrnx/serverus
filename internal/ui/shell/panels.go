@@ -37,6 +37,6 @@ func (s *Sidebar) Layout(gtx layout.Context) layout.Dimensions {
 		giode.Box(giode.Styles{FlexGrow: 1, Width: -1, Height: -1}, s.list),
 		giode.Divider(giode.Styles{Color: theme.SubtleBorder}),
 		giode.Row(giode.Styles{Width: -1, Gap: 2, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Padding: giode.UniformInset(theme.Space3)},
-			giode.Box(giode.Styles{FlexGrow: 1}, s.settings), s.transfers, s.themeBtn),
+			append([]giode.Element{giode.Box(giode.Styles{FlexGrow: 1}, s.settings)}, s.tools()...)...),
 	), s.menu).Layout(gtx)
 }

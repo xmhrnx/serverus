@@ -2,6 +2,7 @@ package shell
 
 import (
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/biometric"
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"
@@ -18,6 +19,8 @@ func NewRoot(e *env.Env, cfg Config) *Root {
 	r := &Root{env: e, views: map[string]*ServerView{}, prompts: cfg.Prompts, tray: cfg.Tray}
 	r.confirm = dialogs.NewConfirm()
 	r.scenes = scenes.NewOverlay(e.Scenes)
+	r.lock = newLockScreen(r)
+	r.locked = e.Repo.Settings().AppLock && biometric.Available() != biometric.None
 	e.SetConfirmer(r.confirm.Show)
 	r.editor = dialogs.NewServerDialog(e, cfg.Creds, cfg.Dialers, r.saved)
 	r.sidebar = NewSidebar(e, SidebarActions{
@@ -47,6 +50,7 @@ func NewRoot(e *env.Env, cfg Config) *Root {
 	r.sidebar.SetTools(
 		widgets.NewToolButton("arrow-up-down", "Transfers", func() { r.drawerOn = !r.drawerOn }),
 		widgets.NewToolButton("sun", "Switch theme", r.toggleTheme),
+		widgets.NewToolButton("lock", "Lock Serverus", r.Lock),
 	)
 	if servers := e.Repo.Servers(); len(servers) > 0 {
 		r.selectServer(servers[0])

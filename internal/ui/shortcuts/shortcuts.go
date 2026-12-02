@@ -15,6 +15,7 @@ const (
 	AddServer   = "Mod+N"
 	Settings    = "Mod+,"
 	Overview    = "Mod+0"
+	Lock        = "Mod+L"
 	NewTerminal = "Mod+Shift+T"
 	// Page is Mod plus the page's position in the tab row, 1 to 9.
 	Page = "Mod+"
@@ -24,6 +25,7 @@ const (
 var Help = []Entry{
 	{Overview, "Open the overview of every server"},
 	{Search, "Search the servers"},
+	{Lock, "Lock Serverus, when the app lock is on"},
 	{AddServer, "Add a server"},
 	{Settings, "Open the settings"},
 	{NewTerminal, "Open a terminal tab on the server"},

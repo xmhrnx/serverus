@@ -47,6 +47,9 @@ type Root struct {
 	themeBtn  *widgets.ToolButton
 	tray      *tray.Tray
 	scenes    *scenes.Overlay
+	// locked covers everything with the lock screen.
+	locked bool
+	lock   *LockScreen
 }
 
 // Config is what the shell needs besides the environment.

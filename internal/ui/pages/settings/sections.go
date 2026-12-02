@@ -48,10 +48,10 @@ func (p *Page) content() giode.Element {
 				p.hidden,
 			),
 			p.workspace.section(),
-			section("shield-check", "Safety",
+			section("shield-check", "Safety", append([]giode.Element{
 				p.confirm,
 				giode.Text("Passwords and key passphrases are kept in the system keychain (Keychain, Credential Manager, Secret Service), never in the workspace file. Host keys are verified on first connection and pinned.", theme.Caption.With(giode.Styles{LineHeight: 18})),
-			),
+			}, p.appLockRows()...)...),
 			section("info", "About",
 				widgets.KeyValue("Version", version),
 				widgets.KeyValue("Platform", runtime.GOOS+"/"+runtime.GOARCH),

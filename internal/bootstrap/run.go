@@ -1,6 +1,8 @@
 package bootstrap
 
 import (
+	"sync/atomic"
+
 	"github.com/xmhrnx/giode/system/securestore"
 
 	"fmt"
@@ -28,6 +30,9 @@ import (
 )
 
 // Run starts the app and returns when its window closes.
+// awaySince is when the app last left the screen, in Unix nanoseconds.
+var awaySince atomic.Int64
+
 func Run() error {
 	dir, err := dataDir()
 	if err != nil {
@@ -93,6 +98,14 @@ func Run() error {
 		OnFileDrop: func(paths []string) {
 			if root != nil {
 				root.HandleDrop(paths)
+			}
+		},
+		// The app lock comes back after a minute away (minimized, or in
+		// the background on a phone).
+		OnBackground: func() { awaySince.Store(time.Now().UnixNano()) },
+		OnForeground: func() {
+			if t := awaySince.Swap(0); t != 0 && time.Since(time.Unix(0, t)) > time.Minute && root != nil {
+				e.App.Post(root.Lock)
 			}
 		},
 		OnShutdown: func() {

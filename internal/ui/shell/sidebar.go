@@ -40,7 +40,7 @@ type Sidebar struct {
 	overview *giode.PressableElement
 	activity *giode.PressableElement
 	// transfers and themeBtn sit beside Settings at the bottom.
-	transfers, themeBtn *widgets.ToolButton
+	transfers, themeBtn, lockBtn *widgets.ToolButton
 	list                *scroll.Scroll
 	items               *giode.KeyedCache[string, *giode.PressableElement]
 	menu                *menu.Menu
@@ -48,8 +48,17 @@ type Sidebar struct {
 }
 
 // SetTools places the transfers and theme buttons beside Settings.
-func (s *Sidebar) SetTools(transfers, themeBtn *widgets.ToolButton) {
-	s.transfers, s.themeBtn = transfers, themeBtn
+func (s *Sidebar) SetTools(transfers, themeBtn, lockBtn *widgets.ToolButton) {
+	s.transfers, s.themeBtn, s.lockBtn = transfers, themeBtn, lockBtn
+}
+
+// tools are the buttons beside Settings; lock only with the app lock on.
+func (s *Sidebar) tools() []giode.Element {
+	out := []giode.Element{s.transfers, s.themeBtn}
+	if s.env.Repo.Settings().AppLock {
+		out = append(out, s.lockBtn)
+	}
+	return out
 }
 
 // syncTools shows the theme to switch to and whether transfers run.
