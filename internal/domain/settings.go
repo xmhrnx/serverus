@@ -32,6 +32,9 @@ type Settings struct {
 	// CloseToTray keeps the app running in the tray when the window is
 	// closed, so connections, tunnels and transfers carry on.
 	CloseToTray bool `json:"closeToTray"`
+	// Alerts are the limits Serverus notifies above; nil until set, for
+	// the defaults.
+	Alerts *Alerts `json:"alerts,omitempty"`
 	// MuggleMode hides the wizarding scenes shown while waiting.
 	MuggleMode bool `json:"muggleMode,omitempty"`
 	// InstallerOptionsRead is set once the choices made in the Windows

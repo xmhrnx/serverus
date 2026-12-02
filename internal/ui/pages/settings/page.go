@@ -36,6 +36,7 @@ type Page struct {
 	loginRead  time.Time
 	hidden     *toggle.Switch
 	muggle     *toggle.Switch
+	alerts     *alertControls
 	scroll     *scroll.Scroll
 }
 

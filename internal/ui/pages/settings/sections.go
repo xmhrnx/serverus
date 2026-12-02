@@ -41,6 +41,7 @@ func (p *Page) content() giode.Element {
 				row("Refresh metrics", "How often servers are sampled while connected", p.interval),
 				p.notify,
 			),
+			p.alerts.section(),
 			section("terminal", "Terminal & files",
 				row("Scrollback", "Lines each terminal remembers; applies to new tabs", p.scrollback),
 				row("Simultaneous transfers", "Uploads and downloads that run at once; the rest wait their turn", p.transfers),

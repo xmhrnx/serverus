@@ -18,5 +18,9 @@ func (s Settings) Normalized() Settings {
 	if s.MaxTransfers < 1 || s.MaxTransfers > 16 {
 		s.MaxTransfers = d.MaxTransfers
 	}
+	if s.Alerts == nil {
+		a := DefaultAlerts()
+		s.Alerts = &a
+	}
 	return s
 }

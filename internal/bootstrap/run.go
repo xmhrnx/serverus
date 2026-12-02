@@ -124,6 +124,7 @@ func Run() error {
 	trayIcon = tray.Install(e, assets.TrayIcon, assets.TrayTemplate)
 
 	applyInstallerOptions(e.App, repo)
+	go watchAlerts(e)
 	root = shell.NewRoot(e, shell.Config{DataDir: dir, Prompts: prompts, Creds: creds, Dialers: dialerWith, Tray: trayIcon})
 	return e.App.Run(func() giode.Element { return root })
 }
