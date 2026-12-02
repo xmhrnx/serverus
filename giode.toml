@@ -38,6 +38,14 @@ min_os = 11
 # Developer ID signing and notarization for the .dmg on GitHub come from
 # the MACOS_CERT_* and GIODE_NOTARY_* repository secrets; see RELEASING.md.
 
+[macos.dmg]
+background = "assets/dmg-background.png"       # drawn by scripts/make_installer_art.py
+background_2x = "assets/dmg-background@2x.png"
+window_size = [660, 400]
+icon_size = 112
+app_position = [165, 200]
+applications_position = [495, 200]
+
 [macos.plist]
 LSApplicationCategoryType = "public.app-category.developer-tools"   # the Mac App Store requires it
 # Serverus uses only standard cryptography (SSH, TLS for FTPS, the
@@ -62,9 +70,26 @@ arch = "amd64"
 # cc = "x86_64-w64-mingw32-gcc"  # only for cgo apps linking C libraries
 
 [windows.installer]
-# per_machine = true         # install for all users into Program Files (asks for admin)
-# desktop_shortcut = true
-# license = "assets/license.txt"
+desktop_shortcut = true
+choose_shortcuts = true
+license = "LICENSE"
+welcome_image = "assets/installer-side.png"     # drawn by scripts/make_installer_art.py
+header_image = "assets/installer-header.png"
+welcome_title = "Welcome to Serverus"
+welcome_text = "Serverus monitors, manages and connects to all your servers: SSH, Telnet, FTP and this computer.\n\nClose Serverus first if it's running."
+finish_title = "Serverus is ready"
+finish_text = "There will be no foolish typing or silly commands on your servers."
+
+# Choices the app reads from installer-options.json on its first run.
+[[windows.installer.option]]
+id = "launch-at-login"
+label = "Start Serverus when I sign in"
+default = false
+
+[[windows.installer.option]]
+id = "muggle-mode"
+label = "Muggle mode: no wizarding scenes while waiting"
+default = false
 
 # The Microsoft Store package (giode build msix), with the values from
 # Partner Center's Product identity page. The Store signs the package.

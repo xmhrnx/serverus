@@ -32,6 +32,11 @@ type Settings struct {
 	// CloseToTray keeps the app running in the tray when the window is
 	// closed, so connections, tunnels and transfers carry on.
 	CloseToTray bool `json:"closeToTray"`
+	// MuggleMode hides the wizarding scenes shown while waiting.
+	MuggleMode bool `json:"muggleMode,omitempty"`
+	// InstallerOptionsRead is set once the choices made in the Windows
+	// installer have been applied, so they're applied only once.
+	InstallerOptionsRead bool `json:"installerOptionsRead,omitempty"`
 	// Dashboards are the cards the user placed on each dashboard, in
 	// order, by dashboard name; a missing one shows its defaults.
 	Dashboards map[string][]DashboardCard `json:"dashboards,omitempty"`
