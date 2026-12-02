@@ -22,6 +22,7 @@ func (p *Page) service(pr ops.Process, action ops.ServiceAction) {
 			defer cancel()
 			return ops.Services{Exec: ex}.Do(ctx, svc, action)
 		}, func(err error) {
+			p.env.Record(p.session.Server().Name, verb+" service", svc, err)
 			if err != nil {
 				p.env.Fail(verb+" "+svc, err)
 				return

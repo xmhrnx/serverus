@@ -19,7 +19,9 @@ func (r *Root) confirmDelete(s domain.Server) {
 			r.env.Tunnels.StopServer(s.ID)
 			r.env.Sessions.Remove(s.ID)
 			r.env.Secrets.ForgetServer(s.ID)
-			if err := r.env.Repo.DeleteServer(s.ID); err != nil {
+			err := r.env.Repo.DeleteServer(s.ID)
+			r.env.Record(s.Name, "Delete server", s.Subtitle(), err)
+			if err != nil {
 				r.env.Fail("Delete "+s.Name, err)
 			}
 			if r.selected == s.ID {

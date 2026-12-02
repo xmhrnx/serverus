@@ -15,6 +15,7 @@ func (p *Page) runHere(s domain.Snippet) {
 		ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
 		out, err := runOn(ctx, sess, s.Command)
+		p.env.Record(sess.Server().Name, "Run snippet", s.Name+": "+s.Command, err)
 		if err != nil {
 			return "", err
 		}

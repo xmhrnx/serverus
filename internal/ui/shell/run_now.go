@@ -53,6 +53,7 @@ func (p *PowerControl) now(a ops.PowerAction) {
 		defer cancel()
 		return pw.Now(ctx, a)
 	}, func(err error) {
+		p.env.Record(name, a.Label(), "now", err)
 		failed.Store(err != nil)
 		running.Store(false)
 		if err != nil {

@@ -11,6 +11,7 @@ import (
 	"github.com/xmhrnx/giode"
 
 	"github.com/xmhrnx/serverus/assets"
+	"github.com/xmhrnx/serverus/internal/audit"
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/storage"
 	"github.com/xmhrnx/serverus/internal/transfer"
@@ -55,6 +56,7 @@ func Run() error {
 		Secrets: storage.Secrets{Store: secureStore{}},
 		Toasts:  giode.Toaster().Placement(giode.ToastBottomEnd).Max(4).Duration(5 * time.Second),
 	}
+	e.Activity = audit.Open(dir)
 	if err := scenes.Load(assets.Files); err != nil {
 		return err
 	}

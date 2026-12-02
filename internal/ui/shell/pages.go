@@ -26,6 +26,7 @@ const (
 	PageFiles
 	PageProcesses
 	PageServices
+	PageSystem
 	PageDrives
 	PageDocker
 	PageTunnels
@@ -38,6 +39,7 @@ var pageSpecs = []pageSpec{
 	{PageFiles, "Files", "folder", domain.CapFiles, true},
 	{PageProcesses, "Processes", "activity", domain.CapExec, true},
 	{PageServices, "Services", "layers", domain.CapExec, true},
+	{PageSystem, "System", "server-cog", domain.CapExec, runtime.GOOS == "linux"},
 	{PageDrives, "Drives", "hard-drive", domain.CapExec, runtime.GOOS == "linux"},
 	{PageDocker, "Docker", "container", domain.CapExec, true},
 	{PageTunnels, "Tunnels", "cable", domain.CapForward, true},

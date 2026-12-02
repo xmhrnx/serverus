@@ -20,6 +20,7 @@ func (p *Page) do(c ops.Container, a ops.ContainerAction) {
 			defer cancel()
 			return d.Do(ctx, c.ID, a)
 		}, func(err error) {
+			p.env.Record(p.session.Server().Name, "Container "+string(a), c.Name, err)
 			if err != nil {
 				p.env.Fail(fmt.Sprintf("docker %s %s", a, c.Name), err)
 			} else {

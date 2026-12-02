@@ -19,6 +19,7 @@ func (p *PowerControl) askSchedule() {
 			defer cancel()
 			return pw.Schedule(ctx, a, wait)
 		}, func(err error) {
+			p.env.Record(name, "Schedule "+lower(a.Label()), "in "+wait.String(), err)
 			if err != nil {
 				p.env.Fail("Schedule "+lower(a.Label()), err)
 				return
@@ -40,6 +41,7 @@ func (p *PowerControl) cancelScheduled() {
 		defer cancel()
 		return pw.Cancel(ctx)
 	}, func(err error) {
+		p.env.Record(p.sess.Server().Name, "Cancel the scheduled shutdown", "", err)
 		if err != nil {
 			p.env.Fail("Cancel the shutdown", err)
 			return

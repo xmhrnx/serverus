@@ -20,8 +20,13 @@ func (r *Root) wide() giode.Element {
 // slides in from a button.
 func (r *Root) compact() giode.Element {
 	title := "Servers"
-	if r.showFleet && !r.showSettings {
+	switch r.place {
+	case placeFleet:
 		title = "Overview"
+	case placeActivity:
+		title = "Activity"
+	case placeSettings:
+		title = "Settings"
 	}
 	bar := []giode.Element{r.navBtn, giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(title, theme.Heading))}
 	bar = append(bar, r.transBtn, r.themeBtn)

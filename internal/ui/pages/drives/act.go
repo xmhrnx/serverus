@@ -23,6 +23,7 @@ func (p *Page) act(key, what string, work func(context.Context, ops.Drives) (str
 		msg, err = work(ctx, d)
 		return err
 	}, func(err error) {
+		p.env.Record(p.session.Server().Name, what, key, err)
 		delete(p.busy, key)
 		var inUse *ops.BusyError
 		if errors.As(err, &inUse) {

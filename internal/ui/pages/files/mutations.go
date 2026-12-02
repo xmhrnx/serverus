@@ -16,6 +16,7 @@ func (p *Page) mutate(what, action string, fn func(transport.FileSystem) error, 
 		return
 	}
 	finish := func(err error) {
+		p.env.Record(p.session.Server().Name, what, action, err)
 		if err != nil {
 			p.env.Fail(what, err)
 		}

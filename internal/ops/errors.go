@@ -43,7 +43,7 @@ func (e *CommandError) Error() string { return e.Message }
 // privileges.
 func (e *CommandError) PermissionDenied() bool {
 	m := strings.ToLower(e.Message)
-	for _, s := range []string{"permission denied", "access denied", "interactive authentication required", "operation not permitted", "must be root", "must be superuser", "only root", "authentication is required"} {
+	for _, s := range []string{"permission denied", "access denied", "interactive authentication required", "operation not permitted", "must be root", "must be superuser", "only root", "need to be root", "authentication is required", "root privileges"} {
 		if strings.Contains(m, s) {
 			return true
 		}

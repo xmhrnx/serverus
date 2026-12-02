@@ -7,6 +7,7 @@ import (
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/pages/activity"
 	"github.com/xmhrnx/serverus/internal/ui/pages/fleet"
 	"github.com/xmhrnx/serverus/internal/ui/pages/settings"
 	"github.com/xmhrnx/serverus/internal/ui/scenes"
@@ -24,16 +25,15 @@ type Prompts struct {
 type Root struct {
 	env *env.Env
 
-	selected     string
-	showSettings bool
-	// showFleet shows the overview of every server.
-	showFleet bool
-	views     map[string]*ServerView
+	selected string
+	place    place
+	views    map[string]*ServerView
 
 	sidebar   *Sidebar
 	welcome   *Welcome
 	settings  *settings.Page
 	fleet     *fleet.Page
+	activity  *activity.Page
 	editor    *dialogs.ServerDialog
 	confirm   *dialogs.Confirm
 	prompts   Prompts

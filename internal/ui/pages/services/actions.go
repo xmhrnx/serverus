@@ -21,6 +21,7 @@ func (p *Page) do(s ops.Service, a ops.ServiceAction) {
 			defer cancel()
 			return svc.Do(ctx, s.Unit, a)
 		}, func(err error) {
+			p.env.Record(p.session.Server().Name, "Service "+string(a), s.Unit, err)
 			if err != nil {
 				p.env.Fail(fmt.Sprintf("%s %s", strings.ToUpper(string(a[:1]))+string(a[1:]), s.Unit), err)
 			} else {

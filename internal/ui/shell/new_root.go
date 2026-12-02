@@ -5,6 +5,7 @@ import (
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/pages/activity"
 	"github.com/xmhrnx/serverus/internal/ui/pages/fleet"
 	"github.com/xmhrnx/serverus/internal/ui/pages/settings"
 	"github.com/xmhrnx/serverus/internal/ui/scenes"
@@ -25,14 +26,17 @@ func NewRoot(e *env.Env, cfg Config) *Root {
 		Edit:       r.editor.Edit,
 		Duplicate:  r.editor.Duplicate,
 		Delete:     r.confirmDelete,
-		Settings:   func() { r.showSettings, r.showFleet, r.navOn = true, false, false },
-		IsSelected: func(id string) bool { return !r.showSettings && !r.showFleet && r.selected == id },
+		Settings:   func() { r.goTo(placeSettings) },
+		IsSelected: func(id string) bool { return r.place == placeServer && r.selected == id },
 		Overview:   r.showOverview,
-		OnOverview: func() bool { return r.showFleet && !r.showSettings },
+		OnOverview: func() bool { return r.place == placeFleet },
+		Activity:   func() { r.goTo(placeActivity) },
+		OnActivity: func() bool { return r.place == placeActivity },
 	})
 	r.welcome = NewWelcome(r.editor.Add)
 	r.settings = settings.New(e, cfg.DataDir, r.applySettings)
 	r.fleet = fleet.New(e, r.selectServer)
+	r.activity = activity.New(e)
 	r.transfers = NewTransfersPanel(e)
 	r.drawer = giode.Drawer(&r.drawerOn, giode.SideRight, 380, func() giode.Element { return r.transfers },
 		giode.Styles{Background: theme.Surface})
@@ -46,7 +50,9 @@ func NewRoot(e *env.Env, cfg Config) *Root {
 	)
 	if servers := e.Repo.Servers(); len(servers) > 0 {
 		r.selectServer(servers[0])
-		r.showFleet = len(servers) > 1 // one server opens straight to it
+		if len(servers) > 1 {
+			r.place = placeFleet // one server opens straight to it
+		}
 	}
 	return r
 }

@@ -30,6 +30,7 @@ func sessionHooks(e *env.Env, prompt *dialogs.SecretPrompt) session.Hooks {
 		},
 		OnConnect: func(s *session.Session) {
 			srv := s.Server()
+			e.Record(srv.Name, "Connect", srv.Subtitle(), nil)
 			if srv.Protocol == domain.ProtocolSSH && srv.MAC == "" {
 				go learnMAC(e, s)
 			}
@@ -47,6 +48,7 @@ func sessionHooks(e *env.Env, prompt *dialogs.SecretPrompt) session.Hooks {
 		},
 		OnDisconnect: func(s *session.Session, err error) {
 			srv := s.Server()
+			e.Record(srv.Name, "Disconnect", srv.Subtitle(), err)
 			e.Tunnels.StopServer(srv.ID)
 			if err == nil {
 				return

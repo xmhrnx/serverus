@@ -6,6 +6,7 @@ package env
 import (
 	"github.com/xmhrnx/giode"
 
+	"github.com/xmhrnx/serverus/internal/audit"
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/storage"
 	"github.com/xmhrnx/serverus/internal/transfer"
@@ -24,6 +25,8 @@ type Env struct {
 	Toasts    *giode.ToasterElement
 	// Scenes plays the wizarding scenes while the app waits.
 	Scenes *scenes.Director
+	// Activity is the activity log.
+	Activity *audit.Log
 
 	// confirm opens the shared confirmation dialog; set by the shell.
 	confirm func(Confirmation)
@@ -56,4 +59,17 @@ func (e *Env) Confirm(c Confirmation) {
 		return
 	}
 	e.confirm(c)
+}
+
+// Record adds what was done to server (a name, "" for the app) to the
+// activity log, with err when it failed.
+func (e *Env) Record(server, action, detail string, err error) {
+	if e.Activity == nil {
+		return
+	}
+	entry := audit.Entry{Server: server, Action: action, Detail: detail}
+	if err != nil {
+		entry.Error = err.Error()
+	}
+	_ = e.Activity.Record(entry)
 }

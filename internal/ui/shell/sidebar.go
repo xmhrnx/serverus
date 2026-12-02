@@ -23,6 +23,10 @@ type SidebarActions struct {
 	// whether it's showing.
 	Overview   func()
 	OnOverview func() bool
+	// Activity shows the activity log; OnActivity reports whether it's
+	// showing.
+	Activity   func()
+	OnActivity func() bool
 }
 
 // Sidebar lists the servers, grouped and searchable.
@@ -34,6 +38,7 @@ type Sidebar struct {
 	add      *widgets.ToolButton
 	settings *giode.PressableElement
 	overview *giode.PressableElement
+	activity *giode.PressableElement
 	// transfers and themeBtn sit beside Settings at the bottom.
 	transfers, themeBtn *widgets.ToolButton
 	list                *scroll.Scroll

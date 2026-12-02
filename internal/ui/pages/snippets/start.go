@@ -1,6 +1,7 @@
 package snippets
 
 import (
+	"fmt"
 	"context"
 	"time"
 )
@@ -29,6 +30,11 @@ func (d *BroadcastDialog) start() {
 			defer cancel()
 			start := time.Now()
 			out, err := runOn(ctx, sess, cmd)
+			if err == nil && out.ExitCode != 0 {
+				d.env.Record(r.name, "Run snippet", d.snippet.Name+": "+cmd, fmt.Errorf("exit status %d", out.ExitCode))
+			} else {
+				d.env.Record(r.name, "Run snippet", d.snippet.Name+": "+cmd, err)
+			}
 			d.env.App.Post(func() {
 				r.running, r.err, r.took = false, err, time.Since(start)
 				r.exitCode, r.output = out.ExitCode, combined(out)

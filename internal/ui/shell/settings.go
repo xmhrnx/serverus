@@ -27,7 +27,7 @@ func (r *Root) toggleTheme() {
 
 // HandleDrop routes files dropped on the window to the file manager.
 func (r *Root) HandleDrop(paths []string) {
-	if v, ok := r.views[r.selected]; ok && !r.showSettings && v.HandleDrop(paths) {
+	if v, ok := r.views[r.selected]; ok && r.place == placeServer && v.HandleDrop(paths) {
 		r.drawerOn = true
 		return
 	}

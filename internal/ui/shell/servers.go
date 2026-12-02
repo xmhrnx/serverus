@@ -24,7 +24,8 @@ func (r *Root) view(s domain.Server) *ServerView {
 }
 
 func (r *Root) selectServer(s domain.Server) {
-	r.selected, r.showSettings, r.showFleet, r.navOn = s.ID, false, false, false
+	r.selected = s.ID
+	r.goTo(placeServer)
 	r.view(s)
 	sess := r.env.Sessions.Get(s)
 	if st, _ := sess.State(); st == session.Disconnected {
@@ -36,6 +37,7 @@ func (r *Root) selectServer(s domain.Server) {
 func (r *Root) saved(s domain.Server) {
 	sess := r.env.Sessions.Get(s)
 	sess.SetServer(s)
+	r.env.Record(s.Name, "Save server", s.Subtitle(), nil)
 	if st, _ := sess.State(); st == session.Connected || st == session.Failed {
 		r.env.Info("Saved. Reconnect to use the new connection settings.")
 	}
@@ -54,5 +56,5 @@ func (r *Root) saved(s domain.Server) {
 
 // showOverview shows the dashboard of every server.
 func (r *Root) showOverview() {
-	r.showFleet, r.showSettings, r.navOn = true, false, false
+	r.goTo(placeFleet)
 }

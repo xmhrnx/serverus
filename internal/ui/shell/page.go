@@ -10,6 +10,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/pages/processes"
 	"github.com/xmhrnx/serverus/internal/ui/pages/services"
 	"github.com/xmhrnx/serverus/internal/ui/pages/snippets"
+	"github.com/xmhrnx/serverus/internal/ui/pages/system"
 	"github.com/xmhrnx/serverus/internal/ui/pages/terminal"
 	"github.com/xmhrnx/serverus/internal/ui/pages/tunnels"
 )
@@ -33,6 +34,8 @@ func (v *ServerView) page(k PageKind) giode.Element {
 		p = processes.New(v.env, v.sess)
 	case PageServices:
 		p = services.New(v.env, v.sess)
+	case PageSystem:
+		p = system.New(v.env, v.sess)
 	case PageDrives:
 		p = drives.New(v.env, v.sess, v.openFolder)
 	case PageDocker:
