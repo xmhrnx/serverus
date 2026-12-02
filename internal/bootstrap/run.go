@@ -20,6 +20,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/tunnel"
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
 	"github.com/xmhrnx/serverus/internal/ui/shell"
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 	"github.com/xmhrnx/serverus/internal/ui/tray"
@@ -54,6 +55,14 @@ func Run() error {
 		Secrets: storage.Secrets{Store: secureStore{}},
 		Toasts:  giode.Toaster().Placement(giode.ToastBottomEnd).Max(4).Duration(5 * time.Second),
 	}
+	if err := scenes.Load(assets.Files); err != nil {
+		return err
+	}
+	e.Scenes = scenes.NewDirector(func() bool { return repo.Settings().MuggleMode }, func() {
+		if e.App != nil {
+			e.App.Invalidate()
+		}
+	})
 	var root *shell.Root
 	e.App = giode.New(giode.Config{
 		Title:     "Serverus",

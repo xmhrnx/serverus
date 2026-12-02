@@ -2,10 +2,13 @@ package shell
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
 )
 
 func (p *PowerControl) confirmNow(a ops.PowerAction) {
@@ -32,11 +35,26 @@ func (p *PowerControl) now(a ops.PowerAction) {
 		return
 	}
 	name := p.sess.Server().Name
+	// The scene plays until the server has gone: its connection drops.
+	scene := scenes.Tower
+	if a == ops.PowerReboot {
+		scene = scenes.Always
+	}
+	var running, failed atomic.Bool
+	running.Store(true)
+	deadline := time.Now().Add(time.Minute)
+	sess := p.sess
+	p.env.Scenes.While(scene, func() bool {
+		st, _ := sess.State()
+		return running.Load() || !failed.Load() && st == session.Connected && time.Now().Before(deadline)
+	})
 	p.env.Async(func() error {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		return pw.Now(ctx, a)
 	}, func(err error) {
+		failed.Store(err != nil)
+		running.Store(false)
 		if err != nil {
 			p.env.Fail(a.Label()+" "+name, err)
 			return

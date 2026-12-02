@@ -9,6 +9,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/env"
 	"github.com/xmhrnx/serverus/internal/ui/pages/fleet"
 	"github.com/xmhrnx/serverus/internal/ui/pages/settings"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
 	"github.com/xmhrnx/serverus/internal/ui/tray"
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
@@ -45,6 +46,7 @@ type Root struct {
 	transBtn  *widgets.ToolButton
 	themeBtn  *widgets.ToolButton
 	tray      *tray.Tray
+	scenes    *scenes.Overlay
 }
 
 // Config is what the shell needs besides the environment.

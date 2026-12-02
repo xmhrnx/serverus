@@ -7,6 +7,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/ops"
 	"github.com/xmhrnx/serverus/internal/transport"
 	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
 )
 
 func (p *Page) askChmod(f transport.FileInfo) {
@@ -26,7 +27,8 @@ func (p *Page) confirmDelete(f transport.FileInfo) {
 	p.env.Confirm(env.Confirmation{
 		Title: "Delete " + f.Name + "?", Message: msg, Action: "Delete", Destructive: true,
 		OnConfirm: func() {
-			p.mutate("Delete "+f.Name, "delete "+target, func(fsys transport.FileSystem) error { return fsys.Remove(target, f.IsDir) },
+			end := p.env.Scenes.Begin(scenes.Obliviate)
+			p.mutate("Delete "+f.Name, "delete "+target, func(fsys transport.FileSystem) error { defer end(); return fsys.Remove(target, f.IsDir) },
 				func(ctx context.Context, r ops.RootFiles) error { return r.Remove(ctx, target, f.IsDir) })
 		},
 	})

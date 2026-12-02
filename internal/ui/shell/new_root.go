@@ -7,6 +7,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/env"
 	"github.com/xmhrnx/serverus/internal/ui/pages/fleet"
 	"github.com/xmhrnx/serverus/internal/ui/pages/settings"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
@@ -15,6 +16,7 @@ import (
 func NewRoot(e *env.Env, cfg Config) *Root {
 	r := &Root{env: e, views: map[string]*ServerView{}, prompts: cfg.Prompts, tray: cfg.Tray}
 	r.confirm = dialogs.NewConfirm()
+	r.scenes = scenes.NewOverlay(e.Scenes)
 	e.SetConfirmer(r.confirm.Show)
 	r.editor = dialogs.NewServerDialog(e, cfg.Creds, cfg.Dialers, r.saved)
 	r.sidebar = NewSidebar(e, SidebarActions{

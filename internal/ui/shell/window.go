@@ -34,11 +34,16 @@ func (r *Root) Layout(gtx layout.Context) layout.Dimensions {
 	r.themeBtn.SetIcon(themeIcon)
 	r.transBtn.Tint(transTint)
 	r.sidebar.syncTools(themeIcon, transTint)
+	r.watchTransfers()
 	children := []giode.Element{}
 	children = append(children,
-		giode.Responsive(
-			giode.Breakpoint{MaxWidth: 820, Name: "compact", View: r.compact},
-			giode.Breakpoint{View: r.wide},
+		// The scenes play in a corner of the window's content.
+		giode.Box(giode.Styles{Width: -1, FlexGrow: 1, Height: -1},
+			giode.Responsive(
+				giode.Breakpoint{MaxWidth: 820, Name: "compact", View: r.compact},
+				giode.Breakpoint{View: r.wide},
+			),
+			r.scenes.Card(),
 		),
 		r.nav, r.drawer, r.editor, r.confirm, r.prompts.Secret, r.prompts.HostKey, r.env.Toasts,
 	)

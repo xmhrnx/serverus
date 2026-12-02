@@ -1,12 +1,12 @@
 // Package assets embeds the static files the app ships with: fonts,
-// icons and the window icon.
+// icons, the window icon and the sprites of the wizarding scenes.
 package assets
 
 import "embed"
 
 // Files holds every embedded asset, rooted at this directory.
 //
-//go:embed fonts/*.ttf icons/*.svg icon.png
+//go:embed fonts/*.ttf icons/*.svg icon.png scenes/*.png
 var Files embed.FS
 
 // Icon is the window icon as PNG bytes.

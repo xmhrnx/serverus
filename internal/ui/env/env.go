@@ -10,6 +10,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/storage"
 	"github.com/xmhrnx/serverus/internal/transfer"
 	"github.com/xmhrnx/serverus/internal/tunnel"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
 )
 
 // Env is the dependency container of the UI.
@@ -21,6 +22,8 @@ type Env struct {
 	Tunnels   *tunnel.Manager
 	Transfers *transfer.Queue
 	Toasts    *giode.ToasterElement
+	// Scenes plays the wizarding scenes while the app waits.
+	Scenes *scenes.Director
 
 	// confirm opens the shared confirmation dialog; set by the shell.
 	confirm func(Confirmation)
