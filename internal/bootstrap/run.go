@@ -2,7 +2,6 @@ package bootstrap
 
 import (
 	"github.com/xmhrnx/giode/system/securestore"
-	"github.com/xmhrnx/serverus/internal/platform"
 
 	"fmt"
 	"image"
@@ -57,11 +56,19 @@ func Run() error {
 	}
 	var root *shell.Root
 	e.App = giode.New(giode.Config{
-		Title:          "Serverus",
-		Size:           image.Pt(1380, 880),
-		MinSize:        image.Pt(980, 640),
-		Resizable:      true,
-		Frameless:      platform.Desktop,
+		Title:     "Serverus",
+		Size:      image.Pt(1380, 880),
+		MinSize:   image.Pt(980, 640),
+		Resizable: true,
+		// The system draws the window frame, colored to match the app
+		// and light or dark with its theme.
+		NativeFrame: giode.NativeFrame{
+			Appearance: giode.FrameAppearanceTheme,
+			TitleBar:   theme.Sidebar,
+			TitleText:  theme.Text,
+			Border:     theme.Border,
+			Corners:    giode.FrameCornersRound,
+		},
 		MinimizeToTray: settings.MinimizeToTray,
 		CloseToTray:    settings.CloseToTray,
 		// Started at login, wait in the tray rather than open a window.

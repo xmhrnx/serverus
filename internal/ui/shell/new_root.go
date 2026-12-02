@@ -1,8 +1,6 @@
 package shell
 
 import (
-	"github.com/xmhrnx/serverus/internal/platform"
-
 	"github.com/xmhrnx/giode"
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
@@ -40,9 +38,10 @@ func NewRoot(e *env.Env, cfg Config) *Root {
 	r.navBtn = widgets.NewToolButton("list", "Servers", func() { r.navOn = !r.navOn })
 	r.transBtn = widgets.NewToolButton("arrow-up-down", "Transfers", func() { r.drawerOn = !r.drawerOn })
 	r.themeBtn = widgets.NewToolButton("sun", "Switch theme", r.toggleTheme)
-	if platform.Desktop {
-		r.bar = newTitleBar(e.App, r.transBtn, r.themeBtn)
-	}
+	r.sidebar.SetTools(
+		widgets.NewToolButton("arrow-up-down", "Transfers", func() { r.drawerOn = !r.drawerOn }),
+		widgets.NewToolButton("sun", "Switch theme", r.toggleTheme),
+	)
 	if servers := e.Repo.Servers(); len(servers) > 0 {
 		r.selectServer(servers[0])
 		r.showFleet = len(servers) > 1 // one server opens straight to it

@@ -4,7 +4,6 @@ package shell
 
 import (
 	"github.com/xmhrnx/giode/ui/components/drawer"
-	"github.com/xmhrnx/giode/ui/components/titlebar"
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"
@@ -30,7 +29,6 @@ type Root struct {
 	showFleet bool
 	views     map[string]*ServerView
 
-	bar       *titlebar.TitleBar
 	sidebar   *Sidebar
 	welcome   *Welcome
 	settings  *settings.Page

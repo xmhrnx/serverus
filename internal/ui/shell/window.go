@@ -24,20 +24,17 @@ func (r *Root) main() giode.Element {
 func (r *Root) Layout(gtx layout.Context) layout.Dimensions {
 	r.tray.Sync()
 	r.registerShortcuts()
+	themeIcon, transTint := "moon", theme.Muted
 	if theme.IsDark() {
-		r.themeBtn.SetIcon("sun")
-	} else {
-		r.themeBtn.SetIcon("moon")
+		themeIcon = "sun"
 	}
-	if n := r.env.Transfers.Active(); n > 0 {
-		r.transBtn.Tint(theme.Primary)
-	} else {
-		r.transBtn.Tint(theme.Muted)
+	if r.env.Transfers.Active() > 0 {
+		transTint = theme.Primary
 	}
+	r.themeBtn.SetIcon(themeIcon)
+	r.transBtn.Tint(transTint)
+	r.sidebar.syncTools(themeIcon, transTint)
 	children := []giode.Element{}
-	if r.bar != nil {
-		children = append(children, r.bar)
-	}
 	children = append(children,
 		giode.Responsive(
 			giode.Breakpoint{MaxWidth: 820, Name: "compact", View: r.compact},

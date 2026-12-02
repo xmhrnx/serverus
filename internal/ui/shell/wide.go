@@ -24,10 +24,7 @@ func (r *Root) compact() giode.Element {
 		title = "Overview"
 	}
 	bar := []giode.Element{r.navBtn, giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(title, theme.Heading))}
-	if r.bar == nil {
-		// No title bar on phones: its actions move here.
-		bar = append(bar, r.transBtn, r.themeBtn)
-	}
+	bar = append(bar, r.transBtn, r.themeBtn)
 	return giode.Stack(giode.Styles{Width: -1, FlexGrow: 1, Height: -1},
 		giode.Row(giode.Styles{Width: -1, Gap: theme.Space2, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
 			Padding: giode.SymmetricInset(theme.Space3, theme.Space2), Background: theme.Sidebar}, bar...),

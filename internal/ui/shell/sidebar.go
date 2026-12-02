@@ -34,8 +34,23 @@ type Sidebar struct {
 	add      *widgets.ToolButton
 	settings *giode.PressableElement
 	overview *giode.PressableElement
-	list     *scroll.Scroll
-	items    *giode.KeyedCache[string, *giode.PressableElement]
-	menu     *menu.Menu
-	target   domain.Server
+	// transfers and themeBtn sit beside Settings at the bottom.
+	transfers, themeBtn *widgets.ToolButton
+	list                *scroll.Scroll
+	items               *giode.KeyedCache[string, *giode.PressableElement]
+	menu                *menu.Menu
+	target              domain.Server
+}
+
+// SetTools places the transfers and theme buttons beside Settings.
+func (s *Sidebar) SetTools(transfers, themeBtn *widgets.ToolButton) {
+	s.transfers, s.themeBtn = transfers, themeBtn
+}
+
+// syncTools shows the theme to switch to and whether transfers run.
+func (s *Sidebar) syncTools(themeIcon string, transTint giode.Color) {
+	if s.themeBtn != nil {
+		s.themeBtn.SetIcon(themeIcon)
+		s.transfers.Tint(transTint)
+	}
 }
