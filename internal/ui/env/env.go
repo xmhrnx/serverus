@@ -27,6 +27,8 @@ type Env struct {
 	Scenes *scenes.Director
 	// Activity is the activity log.
 	Activity *audit.Log
+	// DataDir is the folder the workspace, the log and recordings live in.
+	DataDir string
 
 	// confirm opens the shared confirmation dialog; set by the shell.
 	confirm func(Confirmation)

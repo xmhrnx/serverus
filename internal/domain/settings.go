@@ -35,6 +35,9 @@ type Settings struct {
 	// Alerts are the limits Serverus notifies above; nil until set, for
 	// the defaults.
 	Alerts *Alerts `json:"alerts,omitempty"`
+	// RecordSessions records every terminal session as an asciicast
+	// file in the data folder's recordings folder.
+	RecordSessions bool `json:"recordSessions,omitempty"`
 	// AppLock asks for the device's fingerprint, face or PIN to open
 	// Serverus.
 	AppLock bool `json:"appLock,omitempty"`

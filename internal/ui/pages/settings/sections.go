@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"path/filepath"
 	"runtime"
 
 	"github.com/xmhrnx/giode"
@@ -46,6 +47,8 @@ func (p *Page) content() giode.Element {
 				row("Scrollback", "Lines each terminal remembers; applies to new tabs", p.scrollback),
 				row("Simultaneous transfers", "Uploads and downloads that run at once; the rest wait their turn", p.transfers),
 				p.hidden,
+				p.record,
+				giode.Text("Recordings keep what servers print, with its timing, as asciicast files (asciinema play replays them) in "+filepath.Join(p.dataDir, "recordings")+". What you type isn't kept, so passwords aren't either.", theme.Caption.With(giode.Styles{LineHeight: 18})),
 			),
 			p.workspace.section(),
 			section("shield-check", "Safety", append([]giode.Element{

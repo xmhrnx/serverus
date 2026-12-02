@@ -56,6 +56,7 @@ func New(e *env.Env, dataDir string, onChange func(domain.Settings)) *Page {
 	p.login = giode.Input.Switch("Start at login", giode.Styles{Color: theme.Text, FontSize: theme.TextBase}).OnChange(p.setLaunchAtLogin)
 	p.alerts = p.newAlertControls(s)
 	p.appLock = p.newAppLock(s.AppLock)
+	p.record = sw("Record terminal sessions", s.RecordSessions, func(s *domain.Settings, v bool) { s.RecordSessions = v })
 	p.workspace = p.newWorkspaceTools()
 	p.muggle = sw("Muggle mode", s.MuggleMode, func(s *domain.Settings, v bool) { s.MuggleMode = v })
 	p.hidden = sw("Show hidden files", s.ShowHiddenFiles, func(s *domain.Settings, v bool) { s.ShowHiddenFiles = v })

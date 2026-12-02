@@ -62,6 +62,7 @@ func Run() error {
 		Toasts:  giode.Toaster().Placement(giode.ToastBottomEnd).Max(4).Duration(5 * time.Second),
 	}
 	e.Activity = audit.Open(dir)
+	e.DataDir = dir
 	if err := scenes.Load(assets.Files); err != nil {
 		return err
 	}

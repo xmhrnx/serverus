@@ -38,6 +38,7 @@ type Page struct {
 	muggle     *toggle.Switch
 	alerts     *alertControls
 	appLock    *toggle.Switch
+	record     *toggle.Switch
 	workspace  *workspaceTools
 	scroll     *scroll.Scroll
 }

@@ -2,8 +2,10 @@ package terminal
 
 import (
 	"context"
+	"path/filepath"
 	"time"
 
+	"github.com/xmhrnx/serverus/internal/recording"
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/ui/env"
 	term "github.com/xmhrnx/serverus/internal/ui/terminal"
@@ -28,6 +30,15 @@ func (t *tab) open(e *env.Env, s *session.Session) {
 			shell, oerr := opener.OpenShell(ctx, cols, rows)
 			cancel()
 			err = oerr
+			if err == nil && e.Repo.Settings().RecordSessions {
+				server := s.Server().Name
+				if rec, rerr := recording.New(filepath.Join(e.DataDir, "recordings"), server, cols, rows); rerr == nil {
+					shell = recording.Wrap(shell, rec)
+					e.Record(server, "Record terminal session", rec.Path, nil)
+				} else {
+					e.Record(server, "Record terminal session", "", rerr)
+				}
+			}
 			if err == nil {
 				sh = term.Start(screen, shell)
 			}

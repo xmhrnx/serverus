@@ -64,6 +64,9 @@ func (p *Page) row(i int) giode.Element {
 	e := p.shown[i]
 	icon, c := "circle-check", theme.Success
 	detail := e.Detail
+	if e.Action == "Alert" {
+		icon, c = "bell-ring", theme.Warning
+	}
 	if !e.OK() {
 		icon, c = "circle-alert", theme.Danger
 		if detail != "" {
