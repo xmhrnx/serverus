@@ -34,10 +34,10 @@ func TestBoardLayoutIsSaved(t *testing.T) {
 		t.Fatalf("defaults %v", got)
 	}
 	b.addCard("c")
-	b.move("c", -1)
+	b.moveTo("c", "a")
 	b.resize("a", domain.CardLarge)
 	b.remove("b")
-	want := []string{"a:large", "c:large"}
+	want := []string{"c:large", "a:large"}
 	got := kinds(New(e, "test", specs, "a", "b").Cards()) // a fresh board reads what was saved
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("saved %v, want %v", got, want)
@@ -61,5 +61,11 @@ func TestSpan(t *testing.T) {
 		if got := span(c.size, c.width); got != c.want {
 			t.Errorf("%s at %d: %d, want %d", c.size, c.width, got, c.want)
 		}
+	}
+}
+
+func TestFillTakesTheRestOfTheRow(t *testing.T) {
+	if span(domain.CardFill, 1200) != 0 || span(domain.CardFill, 400) != 0 {
+		t.Fatal("a fill card's span is worked out while packing")
 	}
 }

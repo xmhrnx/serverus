@@ -13,7 +13,7 @@ func (p *Page) content() giode.Element {
 	}
 	hint := "Live readings and their last few minutes"
 	if p.board.Editing() {
-		hint = "Resize, move or remove cards, or add new ones. The layout is shared by every server."
+		hint = "Drag cards to move them, change their width or remove them, or add new ones. The layout is shared by every server."
 	}
 	header := giode.Row(giode.Styles{Width: -1, Gap: theme.Space3, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
 		giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(hint, theme.Caption.With(giode.Styles{MaxLines: 2}))),

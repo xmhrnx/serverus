@@ -69,7 +69,7 @@ func (p *Page) content() giode.Element {
 	}
 	caption := fmt.Sprintf("%d servers · %d connected", len(rows), connected)
 	if p.board.Editing() {
-		caption = "Resize, move or remove cards, or add new ones."
+		caption = "Drag cards to move them, change their width or remove them, or add new ones."
 	}
 	tools := []giode.Element{}
 	if connected < len(rows) && !p.board.Editing() {

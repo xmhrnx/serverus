@@ -17,6 +17,8 @@ const columns = 12
 func span(size domain.CardSize, width int) int {
 	s := size.Span()
 	switch {
+	case size == domain.CardFill:
+		return 0 // what's left of the row, worked out as it's packed
 	case width >= 920:
 		return s
 	case width >= 520:
@@ -51,6 +53,14 @@ func grid(gap int, cells func(width int) []cell) giode.Element {
 			row, used = nil, 0
 		}
 		for _, c := range all {
+			if c.span == 0 {
+				// A fill card takes what's left of the row, or a new row
+				// when less than a quarter is left.
+				if columns-used < 3 {
+					flush()
+				}
+				c.span = columns - used
+			}
 			if used+c.span > columns {
 				flush()
 			}

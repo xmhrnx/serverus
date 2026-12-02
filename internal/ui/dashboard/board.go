@@ -36,6 +36,8 @@ type Board struct {
 	picks    *giode.KeyedCache[string, *giode.ButtonElement]
 	picking  bool
 	picker   *sheet.Sheet
+	// dragging is the kind of the card being dragged, "" when none.
+	dragging string
 }
 
 // New returns a board saved as name, offering specs, showing defaults
@@ -124,16 +126,17 @@ func (b *Board) remove(kind string) {
 	})
 }
 
-// move shifts the card by delta places.
-func (b *Board) move(kind string, delta int) {
-	i := b.index(kind)
+// moveTo puts the card kind where the card onto is, shifting the cards
+// between them along.
+func (b *Board) moveTo(kind, onto string) {
+	from, to := b.index(kind), b.index(onto)
+	if from < 0 || to < 0 || from == to {
+		return
+	}
 	b.change(func(cs []domain.DashboardCard) []domain.DashboardCard {
-		j := i + delta
-		if i < 0 || j < 0 || j >= len(cs) {
-			return cs
-		}
-		cs[i], cs[j] = cs[j], cs[i]
-		return cs
+		c := cs[from]
+		cs = slices.Delete(cs, from, from+1)
+		return slices.Insert(cs, to, c)
 	})
 }
 
