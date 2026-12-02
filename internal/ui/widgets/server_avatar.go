@@ -5,7 +5,7 @@ import (
 	"unicode"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/theme"

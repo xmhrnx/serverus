@@ -3,7 +3,7 @@ package dialogs
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	picker "github.com/xmhrnx/giode/system/files"
 
 	"github.com/xmhrnx/serverus/internal/platform"
 )
@@ -14,7 +14,7 @@ import (
 // a private copy in its data folder and uses that.
 func (d *ServerDialog) pickKey() {
 	go func() {
-		files, err := d.env.App.PickFiles(context.Background(), giode.PickOptions{})
+		files, err := picker.Pick(context.Background(), d.env.App, picker.PickOptions{})
 		if err != nil || len(files) == 0 {
 			return
 		}

@@ -4,7 +4,7 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode"
+	picker "github.com/xmhrnx/giode/system/files"
 )
 
 // pickUploads uploads files chosen in the system picker.
@@ -15,7 +15,7 @@ func (p *Page) pickUploads() {
 	}
 	dir, serverID := p.cwd, p.session.Server().ID
 	go func() {
-		files, err := p.env.App.PickFiles(context.Background(), giode.PickOptions{Multiple: true})
+		files, err := picker.Pick(context.Background(), p.env.App, picker.PickOptions{Multiple: true})
 		if err != nil || len(files) == 0 {
 			return
 		}
@@ -35,7 +35,7 @@ func (p *Page) pickFolderUpload() {
 	}
 	dir, serverID := p.cwd, p.session.Server().ID
 	go func() {
-		local, err := p.env.App.PickFolder(context.Background(), giode.FolderOptions{Title: "Upload a folder to " + dir})
+		local, err := picker.PickFolder(context.Background(), p.env.App, picker.FolderOptions{Title: "Upload a folder to " + dir})
 		if err != nil {
 			return
 		}

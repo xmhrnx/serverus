@@ -2,7 +2,7 @@ package drives
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/dialog"
 
 	"github.com/xmhrnx/serverus/internal/ops"
 	"github.com/xmhrnx/serverus/internal/ui/widgets"

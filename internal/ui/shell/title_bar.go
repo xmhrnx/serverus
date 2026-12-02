@@ -4,7 +4,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/platform"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/titlebar"
+	"github.com/xmhrnx/giode/ui/components/titlebar"
 
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 )

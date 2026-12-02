@@ -2,8 +2,8 @@ package files
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/input"
 
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )

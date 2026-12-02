@@ -8,7 +8,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/fonts"
+	"github.com/xmhrnx/giode/ui/fonts"
 )
 
 func (p *painter) drawText(s string, c cell, x, y int) {

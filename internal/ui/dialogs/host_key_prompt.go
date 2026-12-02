@@ -4,7 +4,7 @@ import (
 	"sync"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/dialog"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/widgets"

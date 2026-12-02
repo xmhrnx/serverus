@@ -2,7 +2,7 @@ package tunnels
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/session"

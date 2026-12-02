@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"github.com/xmhrnx/giode/system/securestore"
 	"github.com/xmhrnx/serverus/internal/platform"
 
 	"fmt"
@@ -47,7 +48,7 @@ func Run() error {
 	settings := repo.Settings()
 	theme.Install(settings.Tint, settings.Accent)
 	theme.Apply(settings.Theme)
-	giode.SecureStore.Service = AppID
+	securestore.Service = AppID
 
 	e := &env.Env{
 		Repo:    repo,

@@ -3,7 +3,7 @@ package terminal
 import (
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 	term "github.com/xmhrnx/serverus/internal/ui/terminal"
 )
 

@@ -2,8 +2,8 @@ package terminal
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/ui/env"

@@ -2,9 +2,9 @@ package snippets
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/checkbox"
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/checkbox"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/env"

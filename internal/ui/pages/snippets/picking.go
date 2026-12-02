@@ -2,7 +2,7 @@ package snippets
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/checkbox"
+	"github.com/xmhrnx/giode/ui/components/checkbox"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/theme"

@@ -12,7 +12,7 @@ require (
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/pkg/sftp v1.13.12
 	github.com/shirou/gopsutil/v4 v4.26.10
-	github.com/xmhrnx/giode v1.0.25-alpha.1
+	github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202151401-3df05f786ee4
 	golang.org/x/crypto v0.58.0
 	golang.org/x/image v0.26.0
 )

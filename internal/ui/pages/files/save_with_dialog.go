@@ -3,6 +3,8 @@ package files
 import (
 	"context"
 
+	picker "github.com/xmhrnx/giode/system/files"
+
 	"github.com/xmhrnx/serverus/internal/transport"
 )
 
@@ -13,7 +15,7 @@ func (p *Page) saveWithDialog(fsys transport.FileSystem, f transport.FileInfo, r
 		p.env.App.Post(func() { p.env.Info("Download folders one file at a time on this device") })
 		return
 	}
-	w, err := p.env.App.SaveFile(context.Background(), f.Name)
+	w, err := picker.Save(context.Background(), p.env.App, f.Name)
 	if err != nil {
 		return
 	}

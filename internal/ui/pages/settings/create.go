@@ -6,7 +6,7 @@ import (
 	"strconv"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/toggle"
+	"github.com/xmhrnx/giode/ui/components/toggle"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/env"

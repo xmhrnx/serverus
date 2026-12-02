@@ -6,7 +6,7 @@ import (
 	_ "image/png" // the app icon is a PNG
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 var logo image.Image

@@ -3,7 +3,7 @@ package bootstrap
 import (
 	"errors"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/securestore"
 
 	"github.com/xmhrnx/serverus/internal/storage"
 )
@@ -12,18 +12,18 @@ import (
 type secureStore struct{}
 
 func (secureStore) Get(key string) ([]byte, error) {
-	v, err := giode.SecureStore.Get(key)
-	if errors.Is(err, giode.ErrNotFound) {
+	v, err := securestore.Get(key)
+	if errors.Is(err, securestore.ErrNotFound) {
 		return nil, storage.ErrSecretNotFound
 	}
 	return v, err
 }
 
-func (secureStore) Set(key string, value []byte) error { return giode.SecureStore.Set(key, value) }
+func (secureStore) Set(key string, value []byte) error { return securestore.Set(key, value) }
 
 func (secureStore) Delete(key string) error {
-	err := giode.SecureStore.Delete(key)
-	if errors.Is(err, giode.ErrNotFound) {
+	err := securestore.Delete(key)
+	if errors.Is(err, securestore.ErrNotFound) {
 		return storage.ErrSecretNotFound
 	}
 	return err

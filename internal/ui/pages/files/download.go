@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
+	picker "github.com/xmhrnx/giode/system/files"
+
 	"github.com/xmhrnx/giode"
 
 	"github.com/xmhrnx/serverus/internal/transport"
@@ -29,7 +31,7 @@ func (p *Page) download(f transport.FileInfo, ask bool) {
 					start = filepath.Join(home, "Downloads")
 				}
 			}
-			chosen, err := p.env.App.PickFolder(context.Background(), giode.FolderOptions{Title: "Download " + f.Name + " to", Directory: start})
+			chosen, err := picker.PickFolder(context.Background(), p.env.App, picker.FolderOptions{Title: "Download " + f.Name + " to", Directory: start})
 			switch {
 			case errors.Is(err, giode.ErrNotSupported):
 				p.saveWithDialog(fsys, f, remote, serverID)

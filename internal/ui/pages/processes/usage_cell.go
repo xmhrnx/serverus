@@ -2,7 +2,7 @@ package processes
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"github.com/xmhrnx/serverus/internal/ui/format"
 	"github.com/xmhrnx/serverus/internal/ui/theme"

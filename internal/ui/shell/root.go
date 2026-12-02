@@ -3,8 +3,8 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode/components/drawer"
-	"github.com/xmhrnx/giode/components/titlebar"
+	"github.com/xmhrnx/giode/ui/components/drawer"
+	"github.com/xmhrnx/giode/ui/components/titlebar"
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"

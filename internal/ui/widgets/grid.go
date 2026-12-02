@@ -3,7 +3,7 @@ package widgets
 import (
 	"gioui.org/layout"
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // Grid lays children in equal columns, as many as fit at least minWidth

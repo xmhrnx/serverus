@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"github.com/xmhrnx/giode/system/notification"
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
@@ -52,7 +53,7 @@ func sessionHooks(e *env.Env, prompt *dialogs.SecretPrompt) session.Hooks {
 			}
 			e.Fail(srv.Name+" disconnected", err)
 			if e.Repo.Settings().NotifyOnDisconnect && !e.App.Focused() {
-				_ = e.App.Notify(srv.Name+" disconnected", err.Error())
+				_ = notification.Notify(e.App, srv.Name+" disconnected", err.Error())
 			}
 		},
 	}

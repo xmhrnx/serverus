@@ -2,8 +2,8 @@ package services
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/components/segmented"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/components/segmented"
 
 	"github.com/xmhrnx/serverus/internal/ops"
 	"github.com/xmhrnx/serverus/internal/session"
