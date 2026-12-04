@@ -3,6 +3,7 @@ package files
 import (
 	"context"
 	"io/fs"
+	"time"
 
 	"github.com/xmhrnx/serverus/internal/ops"
 	"github.com/xmhrnx/serverus/internal/transport"
@@ -24,12 +25,16 @@ func (p *Page) confirmDelete(f transport.FileInfo) {
 	if f.IsDir {
 		msg = "Delete the folder " + target + " and everything in it? This can't be undone."
 	}
+	fsys, err := p.fs()
+	if err != nil {
+		return
+	}
+	scene := scenes.Obliviate
 	p.env.Confirm(env.Confirmation{
 		Title: "Delete " + f.Name + "?", Message: msg, Action: "Delete", Destructive: true,
-		OnConfirm: func() {
-			end := p.env.Scenes.Begin(scenes.Obliviate)
-			p.mutate("Delete "+f.Name, "delete "+target, func(fsys transport.FileSystem) error { defer end(); return fsys.Remove(target, f.IsDir) },
-				func(ctx context.Context, r ops.RootFiles) error { return r.Remove(ctx, target, f.IsDir) })
-		},
+		Scene: &scene, MinPlay: 3500 * time.Millisecond, Working: "Deleting…",
+		Run: func(context.Context) error { return fsys.Remove(target, f.IsDir) },
+		OnDone: p.mutated("Delete "+f.Name, "delete "+target,
+			func(ctx context.Context, r ops.RootFiles) error { return r.Remove(ctx, target, f.IsDir) }),
 	})
 }

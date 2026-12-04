@@ -15,6 +15,12 @@ func (p *Page) mutate(what, action string, fn func(transport.FileSystem) error, 
 	if err != nil {
 		return
 	}
+	p.env.Async(func() error { return fn(fsys) }, p.mutated(what, action, root))
+}
+
+// mutated handles a change's result: logged and refreshed, or offered
+// again through sudo when the server refused it for lack of permission.
+func (p *Page) mutated(what, action string, root func(context.Context, ops.RootFiles) error) func(error) {
 	finish := func(err error) {
 		p.env.Record(p.session.Server().Name, what, action, err)
 		if err != nil {
@@ -22,12 +28,12 @@ func (p *Page) mutate(what, action string, fn func(transport.FileSystem) error, 
 		}
 		p.refresh()
 	}
-	p.env.Async(func() error { return fn(fsys) }, func(err error) {
+	return func(err error) {
 		if p.sudo.Offer(action, err, root, finish) {
 			return
 		}
 		finish(err)
-	})
+	}
 }
 
 func (p *Page) askNewFolder() {

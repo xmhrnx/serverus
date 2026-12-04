@@ -13,6 +13,8 @@ const delay = 900 * time.Millisecond
 type play struct {
 	scene     Scene
 	began     time.Time
+	wait      time.Duration // how long before it shows
+	until     time.Time     // when a timed scene ends by itself; zero for none
 	ended     bool
 	dismissed bool
 }
@@ -38,7 +40,7 @@ func NewDirector(muggle func() bool, invalidate func()) *Director {
 // the wait. It's safe from any goroutine, and end may be called more
 // than once.
 func (d *Director) Begin(scene Scene) (end func()) {
-	pl := &play{scene: scene, began: time.Now()}
+	pl := &play{scene: scene, began: time.Now(), wait: delay}
 	d.mu.Lock()
 	d.plays = append(d.plays, pl)
 	d.mu.Unlock()
@@ -53,6 +55,22 @@ func (d *Director) Begin(scene Scene) (end func()) {
 		d.invalidate()
 	}
 }
+
+// Show plays scene at once for d, unless the user closes it first.
+func (d *Director) Show(scene Scene, dur time.Duration) {
+	now := time.Now()
+	d.mu.Lock()
+	d.plays = append(d.plays, &play{scene: scene, began: now, until: now.Add(dur)})
+	d.mu.Unlock()
+	d.invalidate()
+	go func() {
+		time.Sleep(dur)
+		d.invalidate()
+	}()
+}
+
+// Muggle reports whether Muggle mode turns the scenes off.
+func (d *Director) Muggle() bool { return d.muggle() }
 
 // While shows scene as long as waiting reports true, checking it a few
 // times a second.
@@ -71,7 +89,11 @@ func (d *Director) current() (*play, float64, bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	live := d.plays[:0]
+	now := time.Now()
 	for _, pl := range d.plays {
+		if !pl.until.IsZero() && now.After(pl.until) {
+			pl.ended = true
+		}
 		if !pl.ended {
 			live = append(live, pl)
 		}
@@ -86,10 +108,10 @@ func (d *Director) current() (*play, float64, bool) {
 			continue
 		}
 		since := time.Since(pl.began)
-		if since < delay {
+		if since < pl.wait {
 			continue
 		}
-		return pl, (since - delay).Seconds(), true
+		return pl, (since - pl.wait).Seconds(), true
 	}
 	return nil, 0, false
 }

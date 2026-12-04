@@ -17,7 +17,7 @@ import (
 // NewRoot builds the window's content.
 func NewRoot(e *env.Env, cfg Config) *Root {
 	r := &Root{env: e, views: map[string]*ServerView{}, prompts: cfg.Prompts, tray: cfg.Tray}
-	r.confirm = dialogs.NewConfirm()
+	r.confirm = dialogs.NewConfirm(e)
 	r.scenes = scenes.NewOverlay(e.Scenes)
 	r.lock = newLockScreen(r)
 	r.locked = e.Repo.Settings().AppLock && biometric.Available() != biometric.None

@@ -1,8 +1,9 @@
 package scenes
 
 import (
+	"time"
+
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/kit"
 	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"github.com/xmhrnx/serverus/internal/ui/theme"
@@ -41,10 +42,7 @@ func (o *Overlay) Card() giode.Element {
 	if giode.Compact() {
 		w, h, left = 300, 168, theme.Space4
 	}
-	scene := giode.Canvas(giode.Styles{Width: properties.Width(w), Height: properties.Height(h)}, func(p *giode.Painter) {
-		pl.scene.Draw(p, t)
-		kit.RequestFrame(p.Context())
-	})
+	scene := Player(pl.scene, time.Now().Add(-time.Duration(t*float64(time.Second))), w, h)
 	card := giode.Box(giode.Styles{
 		Position: giode.PositionAbsolute, Left: left, Bottom: theme.Space4,
 		BorderRadius: theme.RadiusLg, Overflow: giode.OverflowHidden, BorderWidth: 1, BorderColor: theme.Border,

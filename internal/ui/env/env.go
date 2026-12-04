@@ -4,6 +4,9 @@
 package env
 
 import (
+	"context"
+	"time"
+
 	"github.com/xmhrnx/giode"
 
 	"github.com/xmhrnx/serverus/internal/audit"
@@ -45,22 +48,55 @@ type Confirmation struct {
 	OnConfirm   func()
 	// OnCancel, when set, runs if the user declines or dismisses it.
 	OnCancel func()
+
+	// Run, when set, is the action itself: the dialog stays open while
+	// it runs, off the UI goroutine, showing Working, then closes and
+	// calls OnDone with its result on the UI goroutine.
+	Run     func(ctx context.Context) error
+	OnDone  func(err error)
+	Working string // "Shutting down…"
+	// Scene plays in the dialog, from when it opens until Run is done,
+	// unless Muggle mode is on. MinPlay keeps the dialog open at least
+	// that long after it opened, so a quick action still lets the scene
+	// play out.
+	Scene   *scenes.Scene
+	MinPlay time.Duration
 }
 
 // SetConfirmer installs the function showing confirmations.
 func (e *Env) SetConfirmer(fn func(Confirmation)) { e.confirm = fn }
 
-// Confirm asks before running c.OnConfirm.
+// Confirm asks before running c.OnConfirm or c.Run.
 func (e *Env) Confirm(c Confirmation) {
-	if c.Destructive && !e.Repo.Settings().ConfirmDestructive {
-		c.OnConfirm()
-		return
-	}
-	if e.confirm == nil {
-		c.OnConfirm()
+	if e.confirm == nil || c.Destructive && !e.Repo.Settings().ConfirmDestructive {
+		e.runConfirmed(c)
 		return
 	}
 	e.confirm(c)
+}
+
+// runConfirmed runs c without asking, its scene in the corner.
+func (e *Env) runConfirmed(c Confirmation) {
+	if c.OnConfirm != nil {
+		c.OnConfirm()
+	}
+	if c.Run == nil {
+		return
+	}
+	end := func() {}
+	if c.Scene != nil && e.Scenes != nil {
+		end = e.Scenes.Begin(*c.Scene)
+	}
+	e.Async(func() error {
+		defer end()
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer cancel()
+		return c.Run(ctx)
+	}, func(err error) {
+		if c.OnDone != nil {
+			c.OnDone(err)
+		}
+	})
 }
 
 // Record adds what was done to server (a name, "" for the app) to the

@@ -42,15 +42,10 @@ func (r *Root) saved(s domain.Server) {
 		r.env.Info("Saved. Reconnect to use the new connection settings.")
 	}
 	r.selectServer(s)
-	// A server just added gets Serverus's welcome while it connects.
+	// A server just added gets Serverus's welcome as it's saved, for
+	// half a minute, however the connection goes.
 	if time.Since(s.CreatedAt) < time.Minute {
-		start := time.Now()
-		r.env.Scenes.While(scenes.Classroom, func() bool {
-			// The connection starts in the background: give it a moment
-			// to report Connecting.
-			st, _ := sess.State()
-			return st == session.Connecting || st == session.Disconnected && time.Since(start) < 3*time.Second
-		})
+		r.env.Scenes.Show(scenes.Classroom, 30*time.Second)
 	}
 }
 

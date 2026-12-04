@@ -42,3 +42,15 @@ func TestTyped(t *testing.T) {
 		t.Fatal("typing")
 	}
 }
+
+func TestShowPlaysAtOnceForItsTime(t *testing.T) {
+	d := NewDirector(func() bool { return false }, func() {})
+	d.Show(Classroom, 150*time.Millisecond)
+	if _, _, ok := d.current(); !ok {
+		t.Fatal("a timed scene shows at once")
+	}
+	time.Sleep(200 * time.Millisecond)
+	if _, _, ok := d.current(); ok {
+		t.Fatal("a timed scene ends by itself")
+	}
+}

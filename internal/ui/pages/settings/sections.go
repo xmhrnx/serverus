@@ -22,7 +22,7 @@ func (p *Page) content() giode.Element {
 			row("Background", p.tone.Name(), p.tone),
 			row("Accent color", p.highlight.Name(), p.highlight),
 			p.muggle,
-			giode.Text("Without Muggle mode, Serverus and friends act out a scene in the corner while something takes a while: a new server connecting, a shutdown, a restart, transfers and deletes.", theme.Caption.With(giode.Styles{LineHeight: 18})),
+			giode.Text("Without Muggle mode, Serverus and friends act out a scene while something takes a while: in the corner for a new server and for transfers, and in the prompt for a shutdown, a restart or a delete.", theme.Caption.With(giode.Styles{LineHeight: 18})),
 			row("Terminal text size", "Applies to new terminal tabs", p.fontSize),
 		),
 	}
