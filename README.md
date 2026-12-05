@@ -5,8 +5,7 @@ A cross-platform app for managing remote servers, built with
 [CLI](https://github.com/xmhrnx/giode-cli). It runs natively (no webview) on Windows,
 macOS and Linux, and builds for Android.
 
-Website: <https://xmhrnx.github.io/serverus/> (`site/`, published by the manual
-`.github/workflows/site.yml`).
+Website: <https://xmhrnx.github.io/serverus/>
 
 ## Features
 
@@ -109,91 +108,6 @@ Website: <https://xmhrnx.github.io/serverus/> (`site/`, published by the manual
   new terminal tab, and Ctrl/⌘+1–8 to switch pages.
 - Dark and light themes (or follow the system), a custom title bar, and a layout that
   adapts down to phone width (the server list becomes a drawer).
-
-## Run it
-
-Requirements: Go 1.26+, and on Linux Gio's development packages
-(see `giode doctor`).
-
-```bash
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
-```
-
-```bash
-giode run
-```
-
-```bash
-giode build              # every desktop platform in giode.toml this machine can build
-giode build windows-installer
-giode build android
-```
-
-## Releases
-
-Publishing a GitHub release builds every platform and attaches the packages to it
-(`.github/workflows/release.yml`). Tag the release `major.minor.patch.versionCode`, for
-example `1.0.0.1`: the first three parts are the version shown everywhere, the fourth is
-Android's versionCode, which must be at least 1 and grow with every Play upload. The
-workflow is written by `giode ci` from `[ci]` in `giode.toml`; change it there and run
-`giode ci -f`. Store packages (Microsoft Store MSIX, Mac App Store `.pkg`, Google Play
-`.aab`), the signing secrets and the store listings are described in
-[RELEASING.md](RELEASING.md).
-
-Data lives in the platform's configuration folder (`~/.config/Serverus`,
-`%AppData%\Serverus`, `~/Library/Application Support/Serverus`); set `SERVERUS_DATA_DIR` to
-use another folder (portable installs, testing).
-
-## Tests
-
-```bash
-go test ./...
-```
-
-The SSH tests start an in-process SSH server on the loopback interface and cover
-password authentication, host key pinning, commands, the monitoring probe, PTY shells,
-SFTP, port forwarding and jump hosts. The probe parsers, file transfers, tunnels, storage
-and formatting have unit tests.
-
-## Layout
-
-```
-main.go                      entry point
-assets/                      icon, fonts (Inter, JetBrains Mono), Lucide icons
-internal/
-  domain/                    servers, protocols, capabilities, snippets, tunnels, settings
-  storage/                   workspace JSON, keychain secrets, known_hosts
-  transport/                 Conn and capability interfaces (Terminal, Executor,
-    sshx/ local/ telnet/       FileSystem, Forwarder, Pinger), one package per protocol,
-    ftpx/ connector/           and the connector that picks one
-  monitor/                   probe script, parsers, rates, history
-  ops/                       processes, systemd services, Docker
-  session/                   one live connection per server, metrics collection
-  transfer/                  background upload/download queue
-  tunnel/                    local port forwards
-  platform/                  desktop or phone, macOS or not: decided by build tags
-  bootstrap/                 composition root: wires everything and runs the window
-  ui/
-    theme/                   palettes, type scale, spacing, fonts, icons
-    widgets/                 reusable components, one per file
-    terminal/                the terminal component (VT emulator + rendering + input)
-    dialogs/                 server editor, confirmations, credential and host key prompts
-    shell/                   title bar, sidebar, server workspace and page tabs
-    pages/                   overview, terminal, files, processes, services, docker,
-                             tunnels, snippets, settings
-    env/ async/ format/      dependency container, background loading, formatting
-```
-
-Each protocol implements only the capabilities it has; pages are shown for the
-capabilities a server's protocol provides, so adding a protocol means adding a package
-under `transport/` and a case in `connector`.
-
-
-## Icon
-
-`scripts/make_icon.py` (Pillow) draws `assets/icon.png`, Android's adaptive icon
-layers, `assets/android-foreground.png`, `assets/android-background.png` and
-`assets/android-monochrome.png` (themed icons), and the tray icons.
 
 ## Licenses
 

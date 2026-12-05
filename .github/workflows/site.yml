@@ -1,5 +1,3 @@
-# Publishes the website in site/ to GitHub Pages. Run it by hand from
-# the Actions tab.
 name: Website
 
 on:

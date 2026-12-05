@@ -1,45 +1,32 @@
-# giode.toml configures how the giode CLI builds this app.
-# Reference: https://github.com/xmhrnx/giode-cli#giodetoml
-
 [app]
 name = "Serverus"
-id = "com.xmhrnx.serverus"            # reverse-DNS, unique to your app; stores never let it change
+id = "com.xmhrnx.serverus"
 version = "0.1.0"
-build = 1                    # raise for every store upload (giode bump)
+build = 1
 icon = "assets/icon.png"
-splash_color = "#08110d"     # the dark emerald background the app opens in, instead of a white flash
+splash_color = "#08110d"
 package = "."
-platforms = ["windows", "macos", "linux", "android"]   # what giode build builds with no target named
+platforms = ["windows", "macos", "linux", "android"]
 publisher = "xmhrnx"
 description = "Manage, monitor and connect to all your servers over SSH, Telnet, FTP or locally."
 website = "https://xmhrnx.github.io/serverus/"
 
 [android]
 min_sdk = 21
-target_sdk = 36               # Google Play requires Android 16 (API 36) for new apps and updates since 31 Aug 2026
-# Gio handles the back gesture in onBackPressed(), which Android 16 stops
-# calling for apps targeting API 36 (predictive back): opt out so back
-# still goes back a screen instead of closing the app.
+target_sdk = 36
 application_attributes = { enableOnBackInvokedCallback = "false" }
-# Adaptive icon layers, drawn by scripts/make_icon.py. Without them the
-# launcher shows white where app.icon's rounded corners are transparent.
 icon_foreground = "assets/android-foreground.png"
 icon_background = "assets/android-background.png"
-icon_monochrome = "assets/android-monochrome.png"   # themed icons (Android 13+)
-permissions = ["network"]  # SSH, Telnet, FTP, tunnels and Wake-on-LAN
-notifications = true         # "Notify me when a server disconnects" (App.Notify)
-# The upload key, made by giode keystore and kept out of git (*.keystore).
-# The release workflow writes it from ANDROID_KEYSTORE_BASE64 and signs
-# with the password in GIODE_KEYSTORE_PASS; see RELEASING.md.
+icon_monochrome = "assets/android-monochrome.png"
+permissions = ["network"]
+notifications = true
 keystore = "release.keystore"
 
 [macos]
 min_os = 11
-# Developer ID signing and notarization for the .dmg on GitHub come from
-# the MACOS_CERT_* and GIODE_NOTARY_* repository secrets; see RELEASING.md.
 
 [macos.dmg]
-background = "assets/dmg-background.png"       # drawn by scripts/make_installer_art.py
+background = "assets/dmg-background.png"
 background_2x = "assets/dmg-background@2x.png"
 window_size = [660, 400]
 icon_size = 112
@@ -47,40 +34,30 @@ app_position = [165, 200]
 applications_position = [495, 200]
 
 [macos.plist]
-LSApplicationCategoryType = "public.app-category.developer-tools"   # the Mac App Store requires it
-# Serverus uses only standard cryptography (SSH, TLS for FTPS, the
-# system keychain), which is exempt; this spares the export compliance
-# question on every App Store upload.
+LSApplicationCategoryType = "public.app-category.developer-tools"
 ITSAppUsesNonExemptEncryption = false
 
-# The Mac App Store build (giode build mas). The release workflow writes
-# the profile from the MACOS_PROFILE_BASE64 secret and points
-# $GIODE_MACOS_STORE_PROFILE at it; keep the file out of git.
-# In the sandbox, "This computer" (the local terminal, processes and
-# files) only reaches the app's container; see RELEASING.md.
 [macos.store]
 entitlements = [
-  "network.client",                 # SSH, Telnet, FTP, jump hosts, Wake-on-LAN
-  "network.server",                 # tunnels listen on a local port; the single-instance lock
-  "files.user-selected.read-write", # uploads, download folders, key files the user picks
+  "network.client",
+  "network.server",
+  "files.user-selected.read-write",
 ]
 
 [windows]
 arch = "amd64"
-# cc = "x86_64-w64-mingw32-gcc"  # only for cgo apps linking C libraries
 
 [windows.installer]
 desktop_shortcut = true
 choose_shortcuts = true
 license = "LICENSE"
-welcome_image = "assets/installer-side.png"     # drawn by scripts/make_installer_art.py
+welcome_image = "assets/installer-side.png"
 header_image = "assets/installer-header.png"
 welcome_title = "Welcome to Serverus"
 welcome_text = "Serverus monitors, manages and connects to all your servers: SSH, Telnet, FTP and this computer.\n\nClose Serverus first if it's running."
 finish_title = "Serverus is ready"
 finish_text = "There will be no foolish typing or silly commands on your servers."
 
-# Choices the app reads from installer-options.json on its first run.
 [[windows.installer.option]]
 id = "launch-at-login"
 label = "Start Serverus when I sign in"
@@ -91,36 +68,22 @@ id = "muggle-mode"
 label = "Muggle mode: no wizarding scenes while waiting"
 default = false
 
-# The Microsoft Store package (giode build msix), with the values from
-# Partner Center's Product identity page. The Store signs the package.
 [windows.msix]
-# Must match Partner Center → Serverus → Product identity →
-# Package/Identity/Name once the name "Serverus" is reserved.
 identity_name = "MehranZahir.Serverus"
 publisher = "CN=B40E8F57-A7E0-40BB-8E74-5D051D0B578B"
 publisher_display_name = "Mehran Zahiroddini"
-# Lets the MSIX package start at login (Settings > Start at login).
 startup_task = true
 
 [windows.signing]
-# certificate = "codesign.pfx"   # created by giode cert (testing) or bought; password in $GIODE_WINDOWS_CERT_PASS
-# timestamp = "http://timestamp.digicert.com"
 
-# The privacy manifest (PrivacyInfo.xcprivacy) the Mac App Store asks
-# for. Serverus collects nothing for its developer: it talks only to the
-# servers the user adds, and keeps everything on the device.
 [privacy]
 tracking = false
 
 [linux]
-categories = ["Network", "System", "Utility"]     # freedesktop menu categories
-license = "Apache-2.0"       # SPDX, for .deb, .rpm and AppStream
+categories = ["Network", "System", "Utility"]
+license = "Apache-2.0"
 
-# GitHub Actions: giode ci writes .github/workflows/release.yml from this.
-# After `giode ci -f`, redo two edits by hand: pin the CLI
-# (go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.35-alpha.1, not
-# @latest) and use `go-version-file: go.mod` instead of `go-version: stable`.
 [ci]
-trigger = "release"   # build when a GitHub release is published
-build = "tag"         # the tag is major.minor.patch.versionCode (1.0.0.1); its last part is the build number
-dispatch = false      # no "Run workflow" button: releases only
+trigger = "release"
+build = "tag"
+dispatch = false
