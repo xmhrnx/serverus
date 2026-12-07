@@ -33,6 +33,11 @@ type DashboardCard struct {
 
 // Dashboard names the dashboards whose cards the user arranges.
 const (
-	DashboardFleet  = "fleet"  // every server at once
-	DashboardServer = "server" // one server's overview, shared by all servers
+	DashboardFleet = "fleet" // every server at once
+	// DashboardShared is the overview layout older versions shared by
+	// every server; it's split into one per server when loaded.
+	DashboardShared = "server"
 )
+
+// ServerDashboard names the overview dashboard of the server with id.
+func ServerDashboard(id string) string { return "server:" + id }

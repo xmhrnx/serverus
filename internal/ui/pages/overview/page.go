@@ -36,11 +36,11 @@ type Page struct {
 	scroll  *scroll.Scroll
 }
 
-// New returns the dashboard for s. Its cards are arranged once for
-// every server.
+// New returns the dashboard for s. Each server's cards are arranged
+// on their own.
 func New(e *env.Env, s *session.Session, links Links) *Page {
 	p := &Page{env: e, session: s}
-	p.board = dashboard.New(e, domain.DashboardServer, p.catalog(links), defaultCards...)
+	p.board = dashboard.New(e, domain.ServerDashboard(s.Server().ID), p.catalog(links), defaultCards...)
 	p.scroll = giode.Scroll(p.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6, Inset: 2}})
 	return p
 }

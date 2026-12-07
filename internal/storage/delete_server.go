@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/xmhrnx/serverus/internal/domain"
@@ -17,5 +18,9 @@ func (r *Repository) DeleteServer(id string) error {
 				ws.Servers[i].JumpHostID = ""
 			}
 		}
+		// A copy, since callers may still hold the old settings' map.
+		boards := maps.Clone(ws.Settings.Dashboards)
+		delete(boards, domain.ServerDashboard(id))
+		ws.Settings.Dashboards = boards
 	})
 }

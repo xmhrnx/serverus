@@ -124,6 +124,7 @@ func (r *Repository) Restore(b Backup, secrets Secrets) (int, error) {
 		ws.Snippets = mergeByID(ws.Snippets, b.Workspace.Snippets, func(s domainSnippet) string { return s.ID })
 		ws.Tunnels = mergeByID(ws.Tunnels, b.Workspace.Tunnels, func(t domainTunnel) string { return t.ID })
 		ws.Settings = b.Workspace.Settings.Normalized()
+		splitSharedDashboard(ws) // a backup from before layouts were per server
 	})
 	if err != nil {
 		return 0, err
