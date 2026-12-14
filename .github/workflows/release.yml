@@ -1,25 +1,50 @@
-# Written by giode ci from giode.toml; rerun giode ci -f after changing
-# [ci] there rather than editing this file.
-# Builds when a GitHub release is published and adds the files to it.
+# Based on giode ci, with a manual recovery path for hosted runner outages.
+# Keep the recovery checks and pinned checkouts when regenerating this file.
 name: release
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published release without assets to rebuild (e.g. v1.0.2)
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 env:
   # A four-part tag (v1.4.2.7) also sets the build number.
-  GIODE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+  GIODE_VERSION: ${{ inputs.release_tag || github.ref_name }}
 
 jobs:
   test:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      revision: ${{ steps.source.outputs.commit }}
     steps:
+      - name: Check recovery target
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GIODE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || {
+            echo "::error::Expected a version tag such as v1.0.2"
+            exit 1
+          }
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GIODE_VERSION" |
+            jq -e '.published_at != null and (.assets | length) == 0' || {
+              echo "::error::Recovery requires a published release with no assets"
+              exit 1
+            }
       - uses: actions/checkout@v4
+        id: source
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -45,6 +70,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.test.outputs.revision }}
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -89,7 +116,8 @@ jobs:
 
   macos:
     needs: test
-    runs-on: macos-latest
+    # Giode builds a universal DMG on either host architecture.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-26-intel' || 'macos-latest' }}
     # A hung signing step fails in an hour rather than GitHub's six.
     timeout-minutes: 60
     env:
@@ -99,6 +127,8 @@ jobs:
       MACOS_PROFILE_BASE64: ${{ secrets.MACOS_PROFILE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.test.outputs.revision }}
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -161,7 +191,7 @@ jobs:
 
   publish:
     needs: [linux, macos]
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -171,4 +201,4 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ env.GIODE_VERSION }}

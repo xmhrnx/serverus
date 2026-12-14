@@ -86,4 +86,5 @@ license = "Apache-2.0"
 [ci]
 trigger = "release"
 build = "tag"
-dispatch = false
+# Preserve the tagged recovery steps in release.yml when regenerating CI.
+dispatch = true
