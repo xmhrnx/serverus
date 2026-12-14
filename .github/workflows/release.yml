@@ -116,8 +116,7 @@ jobs:
 
   macos:
     needs: test
-    # Giode builds a universal DMG on either host architecture.
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-26-intel' || 'macos-latest' }}
+    runs-on: macos-latest
     # A hung signing step fails in an hour rather than GitHub's six.
     timeout-minutes: 60
     env:
