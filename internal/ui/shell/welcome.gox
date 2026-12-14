@@ -1,0 +1,24 @@
+package shell
+
+import (
+	"gioui.org/layout"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewWelcome returns the welcome screen; onAdd opens the server editor.
+func NewWelcome(onAdd func()) *Welcome {
+	return &Welcome{add: <widgets.Button kind={widgets.Primary} label="Add a server" icon="plus" onClick={onAdd} />}
+}
+
+// Layout draws the screen.
+func (w *Welcome) Layout(gtx layout.Context) layout.Dimensions {
+	view := <widgets.EmptyState
+		        icon="server"
+		        title="Welcome to Serverus"
+		        message="Pick a server on the left, or add one. Connect over SSH (directly or through a jump host), Telnet or FTP, or manage this computer."
+	        >
+		        {w.add}
+	        </widgets.EmptyState>
+	return view.Layout(gtx)
+}

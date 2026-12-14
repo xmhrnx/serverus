@@ -31,6 +31,11 @@ type Job struct {
 	// OnDone runs after a successful transfer (to refresh a listing).
 	OnDone func()
 
+	// The worker owns both streams, including those supplied by the
+	// system picker before the job starts.
+	src io.ReadCloser
+	dst io.WriteCloser
+
 	done atomic.Int64
 
 	mu       sync.Mutex

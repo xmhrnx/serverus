@@ -1,7 +1,9 @@
 package storage
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"path/filepath"
 	"slices"
@@ -24,14 +26,17 @@ type Repository struct {
 func OpenRepository(dir string) (*Repository, error) {
 	r := &Repository{path: filepath.Join(dir, "workspace.json")}
 	ws := Workspace{}
-	if err := readJSON(r.path, &ws); err != nil {
-		return nil, fmt.Errorf("read workspace: %w", err)
-	}
-	if ws.Version == 0 {
+	err := readJSON(r.path, &ws)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
 		ws = newWorkspace()
 		if err := writeJSON(r.path, ws); err != nil {
 			return nil, fmt.Errorf("create workspace: %w", err)
 		}
+	case err != nil:
+		return nil, fmt.Errorf("read workspace: %w", err)
+	case ws.Version != workspaceVersion:
+		return nil, fmt.Errorf("unsupported workspace version %d", ws.Version)
 	}
 	ws.Settings = ws.Settings.Normalized()
 	if splitSharedDashboard(&ws) {

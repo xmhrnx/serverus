@@ -1,0 +1,27 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the drives page for s; openDir shows a folder in the
+// file manager.
+func New(e *env.Env, s *session.Session, openDir func(string)) *Page {
+	p := &Page{env: e, session: s, openDir: openDir, busy: map[string]bool{}}
+	p.data = async.NewResource[[]ops.Drive](e.Invalidate)
+	p.show = <giode.Input.Segmented props={"External", "All drives"} styles={giode.Styles{FontSize: theme.TextSm}} />
+	p.refresh = <widgets.NewToolButton icon="refresh-cw" tooltipText="Refresh" onClick={p.load} />
+	p.cards = giode.NewKeyedCache[string, *DriveCard]()
+	p.volRows = giode.NewKeyedCache[string, *VolumeRow]()
+	p.mountTo = NewMountDialog(p.mountAt)
+	p.inUse = NewBusyDialog(p.stopUsersAndUnmount, p.unmountLazily)
+	p.scroll = <scroll content={p.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+	return p
+}

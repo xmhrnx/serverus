@@ -30,14 +30,26 @@ func PassphraseKey(serverID string) string { return fmt.Sprintf("server/%s/passp
 
 // Get returns the secret, or "" when none is stored.
 func (s Secrets) Get(key string) string {
-	if s.Store == nil {
-		return ""
-	}
-	v, err := s.Store.Get(key)
+	v, err := s.lookup(key)
 	if err != nil {
 		return ""
 	}
-	return string(v)
+	return v
+}
+
+// lookup distinguishes a missing secret from a failed keychain read.
+func (s Secrets) lookup(key string) (string, error) {
+	if s.Store == nil {
+		return "", nil
+	}
+	v, err := s.Store.Get(key)
+	if errors.Is(err, ErrSecretNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return string(v), nil
 }
 
 // Set stores the secret; an empty value deletes it.

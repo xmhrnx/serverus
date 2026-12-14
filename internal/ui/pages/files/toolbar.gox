@@ -1,0 +1,40 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func (p *Page) toolbar() giode.Element {
+	if giode.Compact() {
+		return <stack style={{Width: "fill", Gap: theme.Space2}}>
+			       <row style={{Width: "fill", Gap: 2, Align: "center", Wrap: "nowrap"}}>
+				       {p.backBtn}
+				       {p.upBtn}
+				       {p.homeBtn}
+				       {p.refreshBtn}
+				       <box style={{FlexGrow: 1, Padding: giode.SymmetricInset(theme.Space1, 0), Overflow: giode.OverflowHidden}}>{p.crumbs}</box>
+			       </row>
+			       <row style={{Width: "fill", Gap: 2, Align: "center", Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1, Width: "fill"}}>{p.filter}</box>
+				       {p.hiddenBtn}
+				       {p.newFolder}
+				       {p.newFile}
+				       {p.uploadTool}
+			       </row>
+		       </stack>
+	}
+	return <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+		       {p.backBtn}
+		       {p.upBtn}
+		       {p.homeBtn}
+		       {p.refreshBtn}
+		       <box style={{FlexGrow: 1, Padding: giode.SymmetricInset(theme.Space2, 0), Overflow: giode.OverflowHidden}}>{p.crumbs}</box>
+		       <box style={{Width: 220}}>{p.filter}</box>
+		       {p.hiddenBtn}
+		       {p.newFolder}
+		       {p.newFile}
+		       {p.uploadWide}
+	       </row>
+}

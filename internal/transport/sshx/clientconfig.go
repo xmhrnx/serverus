@@ -1,6 +1,7 @@
 package sshx
 
 import (
+	"context"
 	"errors"
 	"strings"
 
@@ -9,8 +10,8 @@ import (
 	"github.com/xmhrnx/serverus/internal/domain"
 )
 
-func (d *Dialer) clientConfig(s domain.Server) (*ssh.ClientConfig, error) {
-	auth, err := d.authMethods(s)
+func (d *Dialer) clientConfig(ctx context.Context, s domain.Server) (*ssh.ClientConfig, error) {
+	auth, err := d.authMethods(ctx, s)
 	if err != nil {
 		return nil, err
 	}

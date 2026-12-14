@@ -1,0 +1,29 @@
+package bootstrap
+
+import (
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/dialogs"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/shell"
+	"github.com/xmhrnx/serverus/internal/ui/tray"
+)
+
+func newToaster() *giode.ToasterElement {
+	return <toaster placement={giode.ToastBottomEnd} max={4} duration={5 * time.Second} />
+}
+
+func newPrompts(app *giode.App) shell.Prompts {
+	return shell.Prompts{
+		Secret:  <dialogs.NewSecretPrompt app={app} />,
+		HostKey: <dialogs.NewHostKeyPrompt app={app} />,
+	}
+}
+
+func newRoot(e *env.Env, prompts shell.Prompts, creds *dialogs.Credentials, dialers dialogs.DialerFactory, icon *tray.Tray) *shell.Root {
+	return <shell.NewRoot e={e} cfg={shell.Config{
+		       DataDir: e.DataDir, Prompts: prompts, Creds: creds, Dialers: dialers, Tray: icon,
+	       }} />
+}

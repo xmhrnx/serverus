@@ -1,0 +1,42 @@
+package drives
+
+import (
+	"errors"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) content() giode.Element {
+	if _, ok := p.data.Get(); !ok {
+		if err := p.data.Err(); err != nil {
+			if errors.Is(err, ops.ErrNoLsblk) {
+				return <widgets.EmptyState
+					       icon="hard-drive"
+					       title="Drives aren't available here"
+					       message="This page needs a Linux server with lsblk (util-linux)."
+				       />
+			}
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't list the drives" message={err.Error()}>{p.refresh}</widgets.EmptyState>
+		}
+		return <widgets.Loading message="Looking for drives…" />
+	}
+	drives := p.visible()
+	if len(drives) == 0 {
+		return <widgets.EmptyState
+			       icon="usb"
+			       title="No external drives"
+			       message="Plug in a USB drive or memory card; it shows up here within a few seconds. Choose All drives to see the built-in ones."
+		       />
+	}
+	cards := make([]giode.Element, len(drives))
+	for i, d := range drives {
+		card := p.cards.Get(d.Path, func() *DriveCard { return <NewDriveCard p={p} /> })
+		card.Set(d)
+		cards[i] = card
+	}
+	return <stack style={{Width: "fill", Gap: theme.Space3}}>{...cards}</stack>
+}

@@ -3,12 +3,9 @@ package files
 import (
 	"io/fs"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/checkbox"
-	"github.com/xmhrnx/giode/ui/components/dialog"
-
-	"github.com/xmhrnx/serverus/internal/ui/theme"
-	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
 )
 
 // ChmodDialog edits a file's permission bits as a 3×3 grid.
@@ -20,21 +17,6 @@ type ChmodDialog struct {
 	ok     *giode.ButtonElement
 	onOK   func(fs.FileMode)
 	dialog *dialog.Dialog
-}
-
-// NewChmodDialog returns the dialog.
-func NewChmodDialog() *ChmodDialog {
-	d := &ChmodDialog{}
-	for i := range d.bits {
-		d.bits[i] = giode.Input.Checkbox("", giode.Styles{Background: theme.Primary, BorderColor: theme.Border})
-	}
-	d.cancel = widgets.Button(widgets.Secondary, "Cancel", "").OnClick(func() { d.open = false })
-	d.ok = widgets.Button(widgets.Primary, "Apply", "check").OnClick(func() {
-		d.open = false
-		d.onOK(d.mode())
-	})
-	d.dialog = giode.Dialog(&d.open, d.content, widgets.DialogPanel)
-	return d
 }
 
 // Ask opens the dialog for a file with mode.

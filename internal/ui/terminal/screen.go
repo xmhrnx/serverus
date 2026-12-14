@@ -1,6 +1,7 @@
 package terminal
 
 import (
+	"io"
 	"sync"
 
 	"github.com/charmbracelet/x/vt"
@@ -11,6 +12,7 @@ import (
 // the program running in the terminal. It's safe for concurrent use.
 type Screen struct {
 	mu       sync.Mutex
+	readMu   sync.Mutex
 	emu      *vt.Emulator
 	palette  Palette
 	chrome   int // the theme version palette follows
@@ -43,9 +45,25 @@ func (s *Screen) Write(p []byte) (int, error) {
 	return n, err
 }
 
-// Read returns encoded input for the program. It blocks until there's
-// some; it doesn't take the lock, so writers never wait on it.
-func (s *Screen) Read(p []byte) (int, error) { return s.emu.Read(p) }
+// Read returns encoded input for the program. It uses a separate
+// lock so a blocked read can't prevent a keystroke from reaching the pipe.
+func (s *Screen) Read(p []byte) (int, error) {
+	s.readMu.Lock()
+	defer s.readMu.Unlock()
+	return s.emu.Read(p)
+}
 
-// Close ends Read.
-func (s *Screen) Close() error { return s.emu.Close() }
+// Close wakes any blocked reads and keystroke writes before taking
+// either lock. The emulator itself checks a non-atomic closed flag.
+func (s *Screen) Close() error {
+	if pipe, ok := s.emu.InputPipe().(io.Closer); ok {
+		if err := pipe.Close(); err != nil {
+			return err
+		}
+	}
+	s.readMu.Lock()
+	defer s.readMu.Unlock()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.emu.Close()
+}

@@ -23,5 +23,9 @@ func NewDialer(opts Options) *Dialer {
 
 // Dial connects to s, through its jump host when it has one.
 func (d *Dialer) Dial(ctx context.Context, s domain.Server) (transport.Conn, error) {
-	return d.dial(ctx, s, 0)
+	conn, err := d.dial(ctx, s, 0)
+	if err != nil {
+		return nil, err
+	}
+	return conn, nil
 }

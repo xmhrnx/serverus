@@ -1,0 +1,50 @@
+package terminal
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	term "github.com/xmhrnx/serverus/internal/ui/terminal"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the terminal page for s. Its first shell opens when the
+// page is first shown.
+func New(e *env.Env, s *session.Session) *Page {
+	p := &Page{env: e, session: s}
+	p.chips = giode.NewKeyedCache[int, *giode.PressableElement]()
+	p.tabScroll = <scroll content={p.tabRow} style={{ScrollBar: giode.ScrollBar{Hidden: true}}} axis={giode.Horizontal} />
+	p.keyBar = NewKeyBar(func() *term.View {
+		if t := p.current(); t != nil {
+			return t.view
+		}
+		return nil
+	})
+	p.closers = giode.NewKeyedCache[int, *widgets.ToolButton]()
+	p.newTab = <widgets.NewToolButton icon="plus" tooltipText="New tab" onClick={p.addTab} />
+	p.copyBtn = <widgets.NewToolButton icon="copy" tooltipText="Copy selection (Ctrl+Shift+C)" onClick={p.copySelection} />
+	p.pasteBtn = <widgets.NewToolButton icon="clipboard-paste" tooltipText="Paste (Ctrl+Shift+V)" onClick={p.paste} />
+	p.clearBtn = <widgets.NewToolButton icon="eraser" tooltipText="Clear scrollback" onClick={p.clearScrollback} />
+	p.reopen = <widgets.Button
+		           kind={widgets.Primary}
+		           label="Start a new shell"
+		           icon="rotate-cw"
+		           onClick={func() {
+			           if t := p.current(); t != nil {
+				           t.open(p.env, p.session)
+			           }
+		           }}
+	           />
+	p.closeEnded = <widgets.Button
+		               kind={widgets.Secondary}
+		               label="Close tab"
+		               icon=""
+		               onClick={func() {
+			               if t := p.current(); t != nil {
+				               p.closeTab(t.id)
+			               }
+		               }}
+	               />
+	return p
+}

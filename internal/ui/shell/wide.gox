@@ -1,0 +1,50 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// wide shows the sidebar beside the workspace.
+func (r *Root) wide() giode.Element {
+	r.navOn = false
+	return <row style={{Width: "fill", FlexGrow: 1, Height: "fill", Wrap: "nowrap"}}>
+		       {r.sidebar}
+		       <box style={{Width: 1, Height: "fill", Background: theme.SubtleBorder}} />
+		       <box style={{FlexGrow: 1, Width: "fill", Height: "fill", Background: theme.Background}}>
+			       <r.main />
+		       </box>
+	       </row>
+}
+
+// compact is the phone and narrow-window layout: the server list
+// slides in from a button.
+func (r *Root) compact() giode.Element {
+	title := "Servers"
+	switch r.place {
+	case placeFleet:
+		title = "Overview"
+	case placeActivity:
+		title = "Activity"
+	case placeSettings:
+		title = "Settings"
+	}
+	return <stack style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>
+		       <row
+			       style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap",
+				       Padding: giode.SymmetricInset(theme.Space3, theme.Space2), Background: theme.Sidebar}}
+		       >
+			       {r.navBtn}
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading}>{title}</text>
+			       </box>
+			       {r.transBtn}
+			       {r.themeBtn}
+		       </row>
+		       <divider style={{Color: theme.SubtleBorder}} />
+		       <box style={{FlexGrow: 1, Width: "fill", Height: "fill", Background: theme.Background}}>
+			       <r.main />
+		       </box>
+	       </stack>
+}

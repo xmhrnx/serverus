@@ -1,0 +1,20 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// sheetFooter is the sheet's buttons, pinned below the form: cancel
+// and save side by side, the connection test under them.
+func (d *ServerDialog) sheetFooter() giode.Element {
+	half := giode.Styles{FlexGrow: 1, Width: -1}
+	return <stack style={{Width: "fill", Gap: theme.Space2, Padding: giode.Inset{Top: theme.Space3, Bottom: theme.Space3}}}>
+		       <row style={{Width: "fill", Gap: theme.Space2, Wrap: "nowrap"}}>
+			       <box style={half}>{d.sheetCancel}</box>
+			       <box style={half}>{d.sheetSave}</box>
+		       </row>
+		       <box style={{Width: "fill", Justify: "center"}}>{d.test}</box>
+	       </stack>
+}

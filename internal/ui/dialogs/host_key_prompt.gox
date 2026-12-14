@@ -1,0 +1,22 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewHostKeyPrompt returns the prompt.
+func NewHostKeyPrompt(app *giode.App) *HostKeyPrompt {
+	h := &HostKeyPrompt{app: app}
+	h.reject = <widgets.Button kind={widgets.Secondary} label="Don't connect" icon="" onClick={func() { h.answer(false) }} />
+	h.trust = <widgets.Button
+		          kind={widgets.Primary}
+		          label="Trust and connect"
+		          icon="shield-check"
+		          onClick={func() { h.answer(true) }}
+	          />
+	h.danger = <widgets.Button kind={widgets.Danger} label="Trust the new key" icon="" onClick={func() { h.answer(true) }} />
+	h.dialog = <dialog open={&h.open} content={h.content} style={widgets.DialogPanel} dismissible={false} />
+	return h
+}

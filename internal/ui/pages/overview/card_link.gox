@@ -1,0 +1,12 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// cardLink is the "open the full page" action in a card's header.
+func cardLink(label string, open func()) *giode.ButtonElement {
+	return <widgets.Button kind={widgets.Ghost} label={label} icon="chevron-right" onClick={open} />
+}

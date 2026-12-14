@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"image"
 	_ "image/png" // the app icon is a PNG
-
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 var logo image.Image
@@ -16,12 +13,4 @@ func LoadLogo(png []byte) error {
 	img, _, err := image.Decode(bytes.NewReader(png))
 	logo = img
 	return err
-}
-
-// Logo draws the app icon at size dp.
-func Logo(size int) giode.Element {
-	if logo == nil {
-		return giode.Box(giode.Styles{Width: properties.Width(size), Height: properties.Height(size)})
-	}
-	return giode.Image(logo, giode.Styles{Width: properties.Width(size), Height: properties.Height(size), Fit: giode.FitContain})
 }

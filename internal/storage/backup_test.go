@@ -8,13 +8,24 @@ import (
 )
 
 func TestBackupRoundTrip(t *testing.T) {
-	src, _ := OpenRepository(t.TempDir())
+	src, err := OpenRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	srv := domain.Server{ID: "s1", Name: "web", Protocol: domain.ProtocolSSH, Host: "web.example.com", Username: "root"}
-	_ = src.SaveServer(srv)
+	if err := src.SaveServer(srv); err != nil {
+		t.Fatal(err)
+	}
 	srcSecrets := Secrets{Store: mapStore{}}
-	_ = srcSecrets.Set(PasswordKey("s1"), "hunter22")
+	if err := srcSecrets.Set(PasswordKey("s1"), "hunter22"); err != nil {
+		t.Fatal(err)
+	}
 
-	sealed, err := SealBackup(src.MakeBackup(srcSecrets), "correct horse")
+	backup, err := src.MakeBackup(srcSecrets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sealed, err := SealBackup(backup, "correct horse")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +36,10 @@ func TestBackupRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dst, _ := OpenRepository(t.TempDir())
+	dst, err := OpenRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	dstSecrets := Secrets{Store: mapStore{}}
 	if _, err := dst.Restore(b, dstSecrets); err != nil {
 		t.Fatal(err)
@@ -37,7 +51,9 @@ func TestBackupRoundTrip(t *testing.T) {
 		t.Fatal("password not restored")
 	}
 	// Restoring again replaces rather than duplicates.
-	_, _ = dst.Restore(b, dstSecrets)
+	if _, err := dst.Restore(b, dstSecrets); err != nil {
+		t.Fatal(err)
+	}
 	n := 0
 	for _, s := range dst.Servers() {
 		if s.ID == "s1" {
@@ -46,5 +62,19 @@ func TestBackupRoundTrip(t *testing.T) {
 	}
 	if n != 1 {
 		t.Fatalf("%d copies", n)
+	}
+}
+
+func TestMakeBackupReportsKeychainError(t *testing.T) {
+	r, err := OpenRepository(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SaveServer(domain.Server{ID: "web", Name: "web"}); err != nil {
+		t.Fatal(err)
+	}
+	store := lockedStore{err: errors.New("locked")}
+	if _, err := r.MakeBackup(Secrets{Store: store}); !errors.Is(err, store.err) {
+		t.Fatalf("expected keychain error, got %v", err)
 	}
 }

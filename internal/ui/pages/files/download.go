@@ -6,9 +6,9 @@ import (
 	"os"
 	"path/filepath"
 
-	picker "github.com/xmhrnx/giode/system/files"
+	picker "github.com/xmhrnx/giode/v2/system/files"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/transport"
 )

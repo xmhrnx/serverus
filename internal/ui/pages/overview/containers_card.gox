@@ -1,0 +1,67 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Render builds the card.
+func (c *ContainersCard) Render() giode.Element {
+	all, ok, err := c.data.get()
+	running := 0
+	for _, x := range all {
+		if x.Running() {
+			running++
+		}
+	}
+	children := []giode.Element{<widgets.CardHeader
+		                            icon="container"
+		                            accent={theme.Info}
+		                            title="Containers"
+		                            caption={fmt.Sprintf("%d of %d running", running, len(all))}
+	                            >
+		                            {c.open}
+	                            </widgets.CardHeader>}
+	switch {
+	case !ok && err != nil:
+		children = append(children, <text style={theme.Caption}>{err.Error()}</text>)
+	case !ok:
+		children = append(children, <text style={theme.Caption}>Reading…</text>)
+	case len(all) == 0:
+		children = append(children, <text style={theme.Caption}>No containers</text>)
+	}
+	shown := 0
+	for _, pass := range []bool{true, false} {
+		for _, x := range all {
+			if x.Running() != pass || shown == 6 {
+				continue
+			}
+			shown++
+			dot := theme.Faint
+			if x.Running() {
+				dot = theme.Success
+			}
+			detail := x.Status
+			if x.CPU != "" {
+				detail = "CPU " + x.CPU + " · " + x.Memory
+			}
+			children = append(children, <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				                            <widgets.StatusDot c={dot} size={8} />
+				                            <stack style={{FlexGrow: 1, Gap: 2}}>
+					                            <text
+						                            style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium", MaxLines: 1, TextOverflow: "ellipsis"}}
+					                            >{x.Name}</text>
+					                            <text
+						                            style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+					                            >{x.Image}</text>
+				                            </stack>
+				                            <text style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono, FontSize: theme.TextXS})}>{detail}</text>
+			                            </row>)
+		}
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>{...children}</widgets.Card>
+}

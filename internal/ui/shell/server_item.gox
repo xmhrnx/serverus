@@ -1,0 +1,53 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// serverItem draws one server in the sidebar: avatar, name, address,
+// connection dot and, while connected, a CPU reading.
+func serverItem(s domain.Server, sess *session.Session, selected bool, ps giode.PressState) giode.Element {
+	bg := giode.Color("transparent")
+	switch {
+	case selected:
+		bg = theme.SelectedFill
+	case ps.Pressed:
+		bg = theme.PressFill
+	case ps.Hovered:
+		bg = theme.HoverFill
+	}
+	st, _ := sess.State()
+	trailing := []giode.Element{}
+	if snap, ok := sess.Metrics(); ok && st == session.Connected {
+		trailing = append(trailing, <text
+			                            style={{
+				                            Color: theme.Muted, FontSize: theme.TextXS, FontFamily: theme.Mono,
+			                            }}
+		                            >{format.Percent(snap.CPUPercent)}</text>)
+	}
+	trailing = append(trailing, <widgets.StatusDot c={widgets.StateColor(st)} size={10} />)
+
+	nameColor := theme.Text
+	if !selected && st != session.Connected {
+		nameColor = giode.Mix("theme.text", "theme.muted", 0.5)
+	}
+	return <row
+		       style={{
+			       Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap",
+			       Padding: giode.SymmetricInset(10, 8), BorderRadius: theme.RadiusMd, Background: bg,
+		       }}
+	       >
+		       <widgets.ServerAvatar s={s} size={32} />
+		       <stack style={{Gap: 2, FlexGrow: 1}}>
+			       <text style={{Color: nameColor, FontSize: theme.TextBase, FontWeight: "medium", TextOverflow: "ellipsis"}}>{s.Name}</text>
+			       <text style={{Color: theme.Faint, FontSize: theme.TextXS, TextOverflow: "ellipsis"}}>{s.Subtitle()}</text>
+		       </stack>
+		       <row style={{Gap: 6, Align: "center", Wrap: "nowrap"}}>{...trailing}</row>
+	       </row>
+}

@@ -1,0 +1,51 @@
+package fleet
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// alertsCard lists alertsFor, the most serious first.
+func alertsCard(rows []row) giode.Element {
+	alerts := alertsFor(rows)
+	children := []giode.Element{<widgets.CardHeader
+		                            icon="bell-ring"
+		                            accent={theme.Danger}
+		                            title="Needs attention"
+		                            caption={fmt.Sprintf("Above %d%% warns, above %d%% is serious", warnAt, dangerAt)}
+	                            />}
+	if len(alerts) == 0 {
+		children = append(children, <row style={{Gap: theme.Space2, Align: "center"}}>
+			                            <theme.Icon name="circle-check" size={16} c={theme.Success} />
+			                            <text style={theme.Body}>All clear</text>
+		                            </row>)
+	}
+	shown := 0
+	for _, serious := range []bool{true, false} {
+		for _, a := range alerts {
+			if a.danger != serious || shown == 10 {
+				continue
+			}
+			shown++
+			c := theme.Warning
+			if a.danger {
+				c = theme.Danger
+			}
+			children = append(children, <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				                            <theme.Icon name="triangle-alert" size={14} c={c} />
+				                            <text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium"}}>{a.server.Name}</text>
+				                            <box style={{FlexGrow: 1}}>
+					                            <text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{a.message}</text>
+				                            </box>
+			                            </row>)
+		}
+	}
+	if len(alerts) > shown {
+		children = append(children, <text style={theme.Caption}>{fmt.Sprintf("and %d more", len(alerts)-shown)}</text>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>{...children}</widgets.Card>
+}

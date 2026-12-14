@@ -1,0 +1,19 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (r *VolumeRow) status() giode.Element {
+	v := r.volume
+	switch {
+	case v.System():
+		return <widgets.Pill label="System" c={theme.Muted} />
+	case v.Mounted():
+		return <widgets.Pill label="Mounted" c={theme.Success} />
+	}
+	return <box />
+}

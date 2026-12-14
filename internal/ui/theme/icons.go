@@ -3,21 +3,14 @@ package theme
 import (
 	"io/fs"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/icon"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/icon"
 )
 
 // LoadIcons registers the embedded Lucide icons by file name
 // ("icons/server.svg" is "server").
 func LoadIcons(fsys fs.FS) error {
 	return giode.RegisterIconsFS(fsys, "icons")
-}
-
-// Icon draws a registered icon at size dp in color c ("" inherits the
-// surrounding text color).
-func Icon(name string, size int, c giode.Color) giode.Element {
-	return giode.Icon(name, giode.Styles{Width: properties.Width(size), Height: properties.Height(size), Color: c})
 }
 
 // IconSource returns a registered icon as an icon.Source, for menus.

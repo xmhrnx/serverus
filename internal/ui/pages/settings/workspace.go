@@ -7,14 +7,12 @@ import (
 	"io"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	picker "github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/v2"
+	picker "github.com/xmhrnx/giode/v2/system/files"
 
 	"github.com/xmhrnx/serverus/internal/sshconfig"
 	"github.com/xmhrnx/serverus/internal/storage"
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
-	"github.com/xmhrnx/serverus/internal/ui/theme"
-	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
 // workspaceTools import servers from ~/.ssh/config and back the whole
@@ -26,19 +24,6 @@ type workspaceTools struct {
 	restore  *giode.ButtonElement
 	seal     *dialogs.FormDialog
 	unseal   *dialogs.FormDialog
-}
-
-func (p *Page) newWorkspaceTools() *workspaceTools {
-	w := &workspaceTools{p: p}
-	w.importer = widgets.Button(widgets.Secondary, "Import ~/.ssh/config", "download").OnClick(w.importSSH)
-	w.backup = widgets.Button(widgets.Secondary, "Back up…", "save").OnClick(w.askBackup)
-	w.restore = widgets.Button(widgets.Secondary, "Restore…", "upload").OnClick(w.pickRestore)
-	w.seal = dialogs.NewFormDialog(p.env, "Back up", []dialogs.Field{
-		{Label: "Passphrase", Hint: "At least 8 characters; the backup can't be opened without it", Secret: true},
-		{Label: "Passphrase again", Secret: true},
-	}, "")
-	w.unseal = dialogs.NewFormDialog(p.env, "Restore", []dialogs.Field{{Label: "Passphrase", Secret: true}}, "")
-	return w
 }
 
 // importSSH adds the hosts of ~/.ssh/config that aren't servers yet.
@@ -70,7 +55,11 @@ func (w *workspaceTools) askBackup() {
 		if v[0] != v[1] {
 			return errors.New("the two passphrases differ")
 		}
-		sealed, err := storage.SealBackup(e.Repo.MakeBackup(e.Secrets), v[0])
+		backup, err := e.Repo.MakeBackup(e.Secrets)
+		if err != nil {
+			return err
+		}
+		sealed, err := storage.SealBackup(backup, v[0])
 		if err != nil {
 			return err
 		}
@@ -98,8 +87,12 @@ func (w *workspaceTools) pickRestore() {
 		if err != nil {
 			return
 		}
-		data, err := io.ReadAll(io.LimitReader(f, 64<<20))
-		f.Close()
+		const maxBackup = 64 << 20
+		data, err := io.ReadAll(io.LimitReader(f, maxBackup+1))
+		err = errors.Join(err, f.Close())
+		if err == nil && len(data) > maxBackup {
+			err = errors.New("backup exceeds 64 MiB")
+		}
 		if err != nil {
 			e.App.Post(func() { e.Fail("Read the backup", err) })
 			return
@@ -119,13 +112,4 @@ func (w *workspaceTools) pickRestore() {
 			})
 		})
 	}()
-}
-
-func (w *workspaceTools) section() giode.Element {
-	return section("server", "Workspace",
-		row("Import from SSH", "Adds the hosts in ~/.ssh/config, with their users, ports, keys and jump hosts", w.importer),
-		row("Back up", "An encrypted file with everything, passwords included, to move Serverus to another computer", w.backup),
-		row("Restore", "Brings a backup back", w.restore),
-		giode.Text("Backups are encrypted with your passphrase (scrypt and AES-256-GCM); without it they can't be read, by anyone.", theme.Caption.With(giode.Styles{LineHeight: 18})),
-	)
 }

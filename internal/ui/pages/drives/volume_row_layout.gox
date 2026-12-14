@@ -1,0 +1,56 @@
+package drives
+
+import (
+	"strings"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// Layout draws the row.
+func (r *VolumeRow) Layout(gtx layout.Context) layout.Dimensions {
+	v := r.volume
+	facts := []string{}
+	if v.FSType != "" {
+		facts = append(facts, fsName(v.FSType))
+	}
+	facts = append(facts, format.Size(v.Size))
+	if v.Mounted() {
+		facts = append(facts, v.MountPoint)
+	} else {
+		facts = append(facts, v.Path)
+	}
+
+	info := []giode.Element{
+		<row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			<text
+				style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium", MaxLines: 1, TextOverflow: "ellipsis"}}
+			>{v.Title()}</text>
+			{r.status()}
+		</row>,
+		<text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{strings.Join(facts, " · ")}</text>,
+	}
+	if v.Mounted() && v.Used+v.Avail > 0 {
+		pct := float64(v.Used) / float64(v.Used+v.Avail) * 100
+		info = append(info, <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap", Margin: giode.Inset{Top: 4}}}>
+			                    <box style={{FlexGrow: 1, Width: "fill", MaxWidth: 360}}>
+				                    <charts.Meter percent={pct} c={theme.Level(pct)} height={6} />
+			                    </box>
+			                    <text style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono})}>{format.Size(v.Avail) + " free"}</text>
+		                    </row>)
+	}
+
+	indent := giode.Inset{Left: 48} // under the drive's title, past its icon
+	if giode.Compact() {
+		indent = giode.NoInset
+	}
+	view := <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: indent}}>
+		        <stack style={{Gap: 3, FlexGrow: 1, Width: "fill"}}>{...info}</stack>
+		        <row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>{...r.actions()}</row>
+	        </row>
+	return view.Layout(gtx)
+}

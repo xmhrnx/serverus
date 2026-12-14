@@ -9,7 +9,7 @@ import (
 	"gioui.org/unit"
 	"golang.org/x/image/math/fixed"
 
-	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/v2/ui/fonts"
 )
 
 // cellMetrics is the size of one character cell in pixels.

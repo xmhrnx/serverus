@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"golang.org/x/crypto/ssh"
@@ -30,15 +29,14 @@ func (k *KnownHosts) Trust(hostport string, key ssh.PublicKey) error {
 			}
 			kept = append(kept, line)
 		}
-		f.Close()
+		if err := errors.Join(sc.Err(), f.Close()); err != nil {
+			return fmt.Errorf("read known hosts: %w", err)
+		}
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	kept = append(kept, knownhosts.Line([]string{addr}, key))
-	if err := os.MkdirAll(filepath.Dir(k.path), 0o700); err != nil {
-		return err
-	}
-	return os.WriteFile(k.path, []byte(strings.Join(kept, "\n")+"\n"), 0o600)
+	return writeAtomic(k.path, []byte(strings.Join(kept, "\n")+"\n"))
 }
 
 // Fingerprint is the SHA-256 fingerprint OpenSSH shows for key.

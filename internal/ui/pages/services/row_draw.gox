@@ -1,0 +1,75 @@
+package services
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) row(i int) giode.Element {
+	v := p.visible()
+	if i >= len(v) {
+		return <box />
+	}
+	unit := v[i].Unit
+	restart := p.restarts.Get(unit, func() *widgets.ToolButton {
+		return <widgets.NewToolButton
+			       icon="rotate-cw"
+			       tooltipText="Restart"
+			       onClick={func() {
+				       if s, ok := p.lookup(unit); ok {
+					       p.do(s, ops.ServiceRestart)
+				       }
+			       }}
+		       />
+	})
+	logs := p.logsBtns.Get(unit, func() *widgets.ToolButton {
+		return <widgets.NewToolButton
+			       icon="scroll-text"
+			       tooltipText="Logs"
+			       onClick={func() {
+				       if s, ok := p.lookup(unit); ok {
+					       p.showLogs(s)
+				       }
+			       }}
+		       />
+	})
+	pr := p.rows.Get(unit, func() *giode.PressableElement {
+		openMenu := func(e giode.ClickEvent) {
+			if s, ok := p.lookup(unit); ok {
+				p.selected, p.target = unit, s
+				p.menu.OpenAtClick(e)
+			}
+		}
+		return <pressable
+			       content={func(ps giode.PressState) giode.Element {
+				       s, ok := p.lookup(unit)
+				       if !ok {
+					       return <box />
+				       }
+				       return <serviceRow
+					              s={s}
+					              selected={p.selected == unit}
+					              ps={ps}
+					              actions={<row style={{Gap: 2, Wrap: "nowrap"}}>
+						                       {restart}
+						                       {logs}
+					                       </row>}
+				              />
+			       }}
+			       onClick={func(e giode.ClickEvent) {
+				       p.selected = unit
+				       if e.Clicks == 2 {
+					       if s, ok := p.lookup(unit); ok {
+						       p.showStatus(s)
+					       }
+				       }
+			       }}
+			       onSecondaryClick={openMenu}
+			       onLongPress={openMenu}
+		       />
+	})
+	pr.Label(unit)
+	return pr
+}

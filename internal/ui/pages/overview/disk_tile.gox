@@ -1,0 +1,31 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// diskTile is the root file system headline: use and throughput.
+func diskTile(s monitor.Snapshot) giode.Element {
+	d, ok := s.RootDisk()
+	if !ok {
+		return <kpiTile icon="hard-drive" label="Disk" value="—" detail="No file systems" sub="">
+			       <charts.Ring percent={0} size={64} thickness={7} c={theme.Info} />
+		       </kpiTile>
+	}
+	return <kpiTile
+		       icon="hard-drive"
+		       label={"Disk " + d.Mount}
+		       value={format.Percent(d.Percent())}
+		       detail={fmt.Sprintf("%s free of %s", format.Bytes(d.Free), format.Bytes(d.Total))}
+		       sub={fmt.Sprintf("Read %s · Write %s", format.Rate(s.DiskReadRate), format.Rate(s.DiskWriteRate))}
+	       >
+		       <charts.Ring percent={d.Percent()} size={64} thickness={7} c={theme.Level(d.Percent())} />
+	       </kpiTile>
+}

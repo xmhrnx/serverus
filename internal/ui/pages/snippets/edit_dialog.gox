@@ -1,0 +1,29 @@
+package snippets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewEditDialog returns the editor.
+func NewEditDialog(onSave func(domain.Snippet) error) *EditDialog {
+	d := &EditDialog{onSave: onSave}
+	d.name = <widgets.TextField placeholder="Restart the web stack" />
+	d.command = <giode.Input.Text
+		            placeholder="sudo systemctl restart nginx php-fpm"
+		            style={{
+			            Background: theme.Sunken, Color: theme.Text, BorderColor: theme.Border, BorderWidth: 1, BorderRadius: theme.RadiusMd,
+			            Padding: giode.UniformInset(theme.Space3), FontFamily: theme.Mono, FontSize: theme.TextSm,
+		            }}
+		            lines={4, 10}
+		            submitOn={giode.SubmitNever}
+	            />
+	d.description = <widgets.TextField placeholder="What it does, when to use it" />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.save = <widgets.Button kind={widgets.Primary} label="Save snippet" icon="check" onClick={d.submit} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

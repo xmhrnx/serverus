@@ -6,11 +6,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
 
 	"github.com/xmhrnx/serverus/internal/ui/env"
-	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
 // Confirm asks the user to confirm an action.
@@ -27,27 +26,6 @@ type Confirm struct {
 	cancel  *giode.ButtonElement
 	ok      *giode.ButtonElement
 	danger  *giode.ButtonElement
-}
-
-// NewConfirm returns the confirmation dialog.
-func NewConfirm(e *env.Env) *Confirm {
-	c := &Confirm{env: e}
-	c.cancel = widgets.Button(widgets.Secondary, "Cancel", "").OnClick(func() { c.open = false })
-	run := func() {
-		c.pending = false
-		if c.req.OnConfirm != nil {
-			giode.AfterLayout(c.req.OnConfirm)
-		}
-		if c.req.Run != nil {
-			c.start()
-			return
-		}
-		c.open = false
-	}
-	c.ok = widgets.Button(widgets.Primary, "Confirm", "").OnClick(run)
-	c.danger = widgets.Button(widgets.Danger, "Delete", "").OnClick(run)
-	c.dialog = giode.Dialog(&c.open, c.content, widgets.DialogPanel)
-	return c
 }
 
 // Show opens the dialog for req.

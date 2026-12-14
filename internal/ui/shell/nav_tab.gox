@@ -1,0 +1,29 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func navTab(s pageSpec, active, hovered bool) giode.Element {
+	fg, underline := theme.Muted, giode.Color("transparent")
+	if hovered {
+		fg = theme.Text
+	}
+	if active {
+		fg, underline = theme.Text, theme.Primary
+	}
+	return <box>
+		       <row style={{Gap: 7, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(12, 12)}}>
+			       <theme.Icon name={s.icon} size={15} c={fg} />
+			       <text style={{Color: fg, FontSize: theme.TextBase, FontWeight: "medium"}}>{s.label}</text>
+		       </row>
+		       <box
+			       style={{
+				       Position: giode.PositionAbsolute, Left: 8, Right: 8, Bottom: giode.Flush,
+				       Height: 2, BorderRadius: 2, Background: underline,
+			       }}
+		       />
+	       </box>
+}

@@ -1,0 +1,22 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// KeyValue is a label on the left and its value on the right, for
+// property lists.
+func KeyValue(key, value string) giode.Element {
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Wrap: "nowrap", Align: "center", Padding: giode.SymmetricInset(0, 6)}}
+	       >
+		       <box style={{Width: 110}}>
+			       <text style={theme.Caption}>{key}</text>
+		       </box>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Body.With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{value}</text>
+		       </box>
+	       </row>
+}

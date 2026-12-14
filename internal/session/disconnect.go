@@ -11,11 +11,12 @@ func (s *Session) Disconnect() {
 	wasUp := s.state == Connected
 	s.conn, s.collector = nil, nil
 	s.state, s.err = Disconnected, nil
+	s.sudoPassword = ""
+	s.latency = 0
 	s.mu.Unlock()
 	if conn != nil {
 		conn.Close()
 	}
-	s.forgetSudo()
 	s.notify()
 	if wasUp && s.hooks.OnDisconnect != nil {
 		s.hooks.OnDisconnect(s, nil)

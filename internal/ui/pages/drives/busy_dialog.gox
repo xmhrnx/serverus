@@ -1,0 +1,35 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewBusyDialog returns the dialog; stop ends the programs and
+// unmounts, lazy detaches the volume while they still use it.
+func NewBusyDialog(stop, lazy func(*ops.BusyError)) *BusyDialog {
+	d := &BusyDialog{}
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.stop = <widgets.Button
+		         kind={widgets.Danger}
+		         label="Close them and unmount"
+		         icon="circle-stop"
+		         onClick={func() {
+			         d.open = false
+			         giode.AfterLayout(func() { stop(d.busy) })
+		         }}
+	         />
+	d.lazy = <widgets.Button
+		         kind={widgets.Secondary}
+		         label="Unmount anyway"
+		         icon="unplug"
+		         onClick={func() {
+			         d.open = false
+			         giode.AfterLayout(func() { lazy(d.busy) })
+		         }}
+	         />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

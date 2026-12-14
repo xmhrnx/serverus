@@ -1,0 +1,24 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// UsageChart plots CPU and memory use over the last few minutes.
+func UsageChart(c monitor.Charts) giode.Element {
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>
+		       <widgets.CardHeader icon="activity" accent={theme.Primary} title="CPU & memory" caption="Last few minutes">
+			       <legend c={theme.Primary} label="CPU" value={format.Percent(last(c.CPU))} />
+			       <legend c={theme.Accent} label="RAM" value={format.Percent(last(c.Memory))} />
+		       </widgets.CardHeader>
+		       <charts.Area
+			       props={150, monitor.HistoryLength, 100, charts.Series{Values: c.Memory, Color: theme.Accent, Fill: true}, charts.Series{Values: c.CPU, Color: theme.Primary, Fill: true}}
+		       />
+	       </widgets.Card>
+}

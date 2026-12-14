@@ -1,0 +1,20 @@
+package processes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// usageCell is a percentage with a small bar under it.
+func usageCell(v float64, width int, c giode.Color) giode.Element {
+	return <box style={{Width: properties.Width(width), Padding: giode.Inset{Right: theme.Space4}}}>
+		       <stack style={{Gap: 4, Width: "fill"}}>
+			       <text style={{Color: theme.Text, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{format.Percent(v)}</text>
+			       <charts.Meter percent={v} c={c} height={3} />
+		       </stack>
+	       </box>
+}

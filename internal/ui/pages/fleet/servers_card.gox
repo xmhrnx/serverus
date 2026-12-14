@@ -1,0 +1,106 @@
+package fleet
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/transport"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// Render builds the card for rows.
+func (c *ServersCard) Render(rows []row) giode.Element {
+	tiles := make([]giode.Element, 0, len(rows))
+	for _, r := range rows {
+		id := r.server.ID
+		c.current[id] = r
+		tiles = append(tiles, c.tiles.Get(id, func() *giode.PressableElement {
+			return <pressable
+				       content={func(ps giode.PressState) giode.Element { return c.tile(c.current[id], ps) }}
+				       label={r.server.Name}
+				       onClick={func(giode.ClickEvent) { c.open(c.current[id].server) }}
+			       />
+		}))
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>
+		       <widgets.CardHeader icon="server" accent={theme.Primary} title="Servers" caption="Click one to open it" />
+		       <widgets.Grid minWidth={250} gap={theme.Space3}>{...tiles}</widgets.Grid>
+	       </widgets.Card>
+}
+
+func (c *ServersCard) tile(r row, ps giode.PressState) giode.Element {
+	bg := theme.Sunken
+	if ps.Hovered {
+		bg = theme.HoverFill
+	}
+	head := <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+		        <widgets.ServerAvatar s={r.server} size={34} />
+		        <stack style={{FlexGrow: 1, Gap: 2}}>
+			        <text
+				        style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: giode.FontWeightSemiBold, MaxLines: 1, TextOverflow: "ellipsis"}}
+			        >{r.server.Name}</text>
+			        <text
+				        style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+			        >{r.server.Subtitle()}</text>
+		        </stack>
+		        <widgets.StatusDot c={widgets.StateColor(r.state)} size={9} />
+	        </row>
+	body := []giode.Element{head}
+	if r.live {
+		disk := 0.0
+		if d, ok := fullestDisk(r.snap); ok {
+			disk = d.Percent()
+		}
+		meter := func(label string, v float64, col giode.Color) giode.Element {
+			return <stack style={{FlexGrow: 1, Width: "fill", Gap: 4}}>
+				       <row style={{Width: "fill", Justify: giode.JustifySpaceBetween, Wrap: "nowrap"}}>
+					       <text style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS})}>{label}</text>
+					       <text style={{Color: theme.Text, FontSize: theme.TextXS, FontFamily: theme.Mono}}>{format.Percent(v)}</text>
+				       </row>
+				       <charts.Meter percent={v} c={col} height={4} />
+			       </stack>
+		}
+		body = append(body,
+			<row style={{Width: "fill", Gap: theme.Space3, Wrap: "nowrap"}}>
+				{meter("CPU", r.snap.CPUPercent, theme.Primary)}
+				{meter("RAM", r.snap.MemPercent, theme.Accent)}
+				{meter("Disk", disk, theme.Level(disk))}
+			</row>,
+			<charts.Area props={36, 90, 100, charts.Series{Values: r.charts.CPU, Color: theme.Primary, Fill: true}} />,
+		)
+	} else {
+		msg := r.state.Label()
+		if r.state == session.Failed && r.err != nil {
+			msg = format.Sentence(transport.Explain(r.err).Error())
+		}
+		status := <text style={theme.Caption.With(giode.Styles{MaxLines: 2, TextOverflow: giode.TextOverflowEllipsis})}>{msg}</text>
+		var action giode.Element
+		switch r.state {
+		case session.Disconnected, session.Failed:
+			s := r.session
+			action = c.connects.Get(r.server.ID, func() *giode.ButtonElement {
+				return <widgets.Button kind={widgets.Secondary} label="Connect" icon="plug" onClick={func() { s.Connect() }} />
+			})
+		case session.Connecting:
+			action = <spinner style={{Width: 16, Height: 16, Color: theme.Primary}} />
+		default:
+			action = <box />
+		}
+		body = append(body, <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			                    <box style={{FlexGrow: 1}}>{status}</box>
+			                    {action}
+		                    </row>)
+	}
+	return <box
+		       style={{
+			       Width: "fill", FlexGrow: 1, FlexDirection: "column", Gap: theme.Space3,
+			       Padding: giode.UniformInset(theme.Space4), Background: bg, BorderRadius: theme.RadiusLg,
+			       BorderWidth: 1, BorderColor: theme.SubtleBorder,
+		       }}
+	       >
+		       {...body}
+	       </box>
+}

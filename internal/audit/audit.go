@@ -6,9 +6,11 @@ package audit
 
 import (
 	"bufio"
-	"encoding/csv"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sync"
@@ -49,17 +51,25 @@ func (l *Log) Record(e Entry) error {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.load()
-	l.entries = append(l.entries, e)
-	if len(l.entries) > keep {
-		l.entries = l.entries[len(l.entries)-keep:]
-	}
 	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	return json.NewEncoder(f).Encode(e)
+	if err := errors.Join(json.NewEncoder(f).Encode(e), f.Close()); err != nil {
+		return fmt.Errorf("append activity: %w", err)
+	}
+	if l.loaded {
+		l.remember(e)
+	}
+	return nil
+}
+
+func (l *Log) remember(e Entry) {
+	l.entries = append(l.entries, e)
+	if len(l.entries) > keep {
+		l.entries[0] = Entry{}
+		l.entries = l.entries[1:]
+	}
 }
 
 // Entries returns the newest entries, newest first.
@@ -81,36 +91,29 @@ func (l *Log) load() {
 	}
 	l.loaded = true
 	f, err := os.Open(l.path)
+	if errors.Is(err, os.ErrNotExist) {
+		return
+	}
 	if err != nil {
+		slog.Warn("open activity log", "error", err)
 		return
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 64*1024), 1024*1024)
-	for sc.Scan() {
+	// Read whole lines even when a single operation produced a long error.
+	// Ignore a damaged line without losing the rest of the history.
+	reader := bufio.NewReader(f)
+	for {
+		line, err := reader.ReadBytes('\n')
 		var e Entry
-		if json.Unmarshal(sc.Bytes(), &e) == nil {
-			l.entries = append(l.entries, e)
+		if len(line) > 0 && json.Unmarshal(line, &e) == nil {
+			l.remember(e)
+		}
+		if errors.Is(err, io.EOF) {
+			return
+		}
+		if err != nil {
+			slog.Warn("read activity log", "error", err)
+			return
 		}
 	}
-	if len(l.entries) > keep {
-		l.entries = l.entries[len(l.entries)-keep:]
-	}
-}
-
-// WriteCSV writes entries as CSV, for a spreadsheet or an auditor.
-func WriteCSV(w io.Writer, entries []Entry) error {
-	c := csv.NewWriter(w)
-	_ = c.Write([]string{"time", "server", "action", "detail", "result", "error"})
-	for _, e := range entries {
-		result := "ok"
-		if !e.OK() {
-			result = "failed"
-		}
-		if err := c.Write([]string{e.Time.Format(time.RFC3339), e.Server, e.Action, e.Detail, result, e.Error}); err != nil {
-			return err
-		}
-	}
-	c.Flush()
-	return c.Error()
 }

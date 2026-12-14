@@ -1,0 +1,63 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Render builds the card.
+func (c *ServicesCard) Render() giode.Element {
+	all, ok, err := c.data.get()
+	running, failed := 0, []ops.Service{}
+	for _, s := range all {
+		if s.Running() {
+			running++
+		}
+		if s.Failed() {
+			failed = append(failed, s)
+		}
+	}
+	children := []giode.Element{<widgets.CardHeader icon="layers" accent={theme.Info} title="Services" caption="systemd units">{c.open}</widgets.CardHeader>}
+	switch {
+	case !ok && err != nil:
+		return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...append(children, <text style={theme.Caption}>{err.Error()}</text>)}</widgets.Card>
+	case !ok:
+		return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...append(children, <text style={theme.Caption}>Reading…</text>)}</widgets.Card>
+	}
+	failedColor := theme.Success
+	if len(failed) > 0 {
+		failedColor = theme.Danger
+	}
+	children = append(children, <row style={{Gap: theme.Space2, Width: "fill"}}>
+		                            <widgets.Pill label={fmt.Sprintf("%d running", running)} c={theme.Success} />
+		                            <widgets.Pill label={fmt.Sprintf("%d failed", len(failed))} c={failedColor} />
+		                            <widgets.Pill label={fmt.Sprintf("%d in all", len(all))} c={theme.Muted} />
+	                            </row>)
+	if len(failed) == 0 {
+		children = append(children, <row style={{Gap: theme.Space2, Align: "center"}}>
+			                            <theme.Icon name="circle-check" size={16} c={theme.Success} />
+			                            <text style={theme.Body}>No failed services</text>
+		                            </row>)
+	}
+	for i, s := range failed {
+		if i == 5 {
+			children = append(children, <text style={theme.Caption}>{fmt.Sprintf("and %d more", len(failed)-5)}</text>)
+			break
+		}
+		children = append(children, <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			                            <widgets.StatusDot c={theme.Danger} size={8} />
+			                            <box style={{FlexGrow: 1}}>
+				                            <text
+					                            style={{Color: theme.Text, FontSize: theme.TextSm, FontFamily: theme.Mono, MaxLines: 1, TextOverflow: "ellipsis"}}
+				                            >{s.Unit}</text>
+			                            </box>
+			                            <text style={theme.Caption}>{s.Sub}</text>
+		                            </row>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>{...children}</widgets.Card>
+}

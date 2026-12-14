@@ -15,8 +15,10 @@ func (r *Resource[T]) LoadedAt() time.Time {
 func (r *Resource[T]) Reset() {
 	r.mu.Lock()
 	r.gen++
+	r.loadedAt = time.Time{}
 	if r.cancel != nil {
 		r.cancel()
+		r.cancel = nil
 	}
 	var zero T
 	r.data, r.have, r.err, r.loading = zero, false, nil, false

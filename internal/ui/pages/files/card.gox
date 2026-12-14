@@ -1,0 +1,30 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// card is the listing's content: column headers (not on phones), the
+// rows and the summary.
+func (p *Page) card() []giode.Element {
+	body := <box style={{Width: "fill", FlexGrow: 1, Height: "fill", Padding: giode.UniformInset(6)}}>{p.body()}</box>
+	if giode.Compact() {
+		return []giode.Element{body, p.footer()}
+	}
+	return []giode.Element{p.header(), <divider style={{Color: theme.SubtleBorder}} />, body, p.footer()}
+}
+
+func (p *Page) header() giode.Element {
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Wrap: "nowrap", Align: "center", Padding: giode.Inset{Left: 22 + 26, Right: 22, Top: 10, Bottom: 10}}}
+	       >
+		       {p.headers[0].Cell()}
+		       {p.headers[1].Cell()}
+		       {p.headers[2].Cell()}
+		       <box style={{Width: modeWidth}}>
+			       <text style={theme.Overline}>Permissions</text>
+		       </box>
+	       </row>
+}

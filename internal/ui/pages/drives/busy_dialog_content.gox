@@ -1,0 +1,61 @@
+package drives
+
+import (
+	"fmt"
+	"strings"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *BusyDialog) content() giode.Element {
+	b := d.busy
+	rows := []giode.Element{}
+	if len(b.Users) == 0 {
+		rows = append(rows, <text style={theme.Body.With(giode.Styles{Color: theme.Muted, LineHeight: 20})}>A program has files open on it or is working in one of its folders. Close it and try again, or unmount anyway.</text>)
+	} else {
+		rows = append(rows, <text style={theme.Body.With(giode.Styles{Color: theme.Muted, LineHeight: 20})}>These programs have files open on it or are working in its folders:</text>)
+		list := []giode.Element{}
+		for i, u := range b.Users {
+			if i == 8 {
+				list = append(list, <text style={theme.Caption}>{fmt.Sprintf("and %d more", len(b.Users)-8)}</text>)
+				break
+			}
+			list = append(list, <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+				                    <theme.Icon name="activity" size={14} c={theme.Muted} />
+				                    <stack style={{Gap: 2, FlexGrow: 1}}>
+					                    <text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium"}}>{fmt.Sprintf("%s  ·  PID %d", u.Name, u.PID)}</text>
+					                    <text
+						                    style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+					                    >{u.Path}</text>
+				                    </stack>
+			                    </row>)
+		}
+		rows = append(rows, <stack
+			                    style={{Width: "fill", Gap: theme.Space3, Padding: giode.UniformInset(theme.Space3), Background: theme.Sunken, BorderRadius: theme.RadiusMd}}
+		                    >
+			                    {...list}
+		                    </stack>)
+	}
+	rows = append(rows, <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>Unmount anyway detaches it now and finishes when they let go; wait for that before unplugging it.</text>)
+	footer := []giode.Element{d.cancel, d.lazy}
+	if len(b.Users) > 0 {
+		footer = append(footer, d.stop)
+	}
+	body := <stack style={{Gap: theme.Space4, Width: "fill"}}>{...rows}</stack>
+	return <widgets.DialogFrame
+		       icon="triangle-alert"
+		       title={b.Volume.Title() + " is in use"}
+		       subtitle={strings.Join(b.Targets, ", ")}
+		       width={480}
+		       body={body}
+	       >
+		       {...footer}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the dialog while it's open.
+func (d *BusyDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }

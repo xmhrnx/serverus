@@ -1,0 +1,48 @@
+package system
+
+import (
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func (l *logs) row(i int) giode.Element {
+	if i >= len(l.entries) {
+		return <box />
+	}
+	// Newest first.
+	e := l.entries[len(l.entries)-1-i]
+	c := theme.Muted
+	switch {
+	case e.Priority <= 3:
+		c = theme.Danger
+	case e.Priority == 4:
+		c = theme.Warning
+	case e.Priority == 5:
+		c = theme.Info
+	}
+	source := e.Source
+	if e.Unit != "" && !strings.HasPrefix(e.Unit, source) {
+		source += " · " + e.Unit
+	}
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.Space2, 3)}}
+	       >
+		       <box style={{Width: 4, Height: 28, BorderRadius: 2, Background: c}} />
+		       <stack style={{Width: 96, Gap: 1}}>
+			       <text style={{Color: theme.Text, FontSize: theme.TextXS, FontFamily: theme.Mono}}>{e.Time.Format("15:04:05")}</text>
+			       <text style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS})}>{e.Time.Format("2 Jan")}</text>
+		       </stack>
+		       <stack style={{FlexGrow: 1, Gap: 1}}>
+			       <text
+				       style={{Color: theme.Text, FontSize: theme.TextSm, FontFamily: theme.Mono, MaxLines: 1, TextOverflow: "ellipsis"}}
+			       >{e.Message}</text>
+			       <text
+				       style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+			       >{source + "  ·  " + ops.PriorityName(e.Priority)}</text>
+		       </stack>
+	       </row>
+}

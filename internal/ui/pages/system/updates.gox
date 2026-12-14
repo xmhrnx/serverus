@@ -1,0 +1,114 @@
+package system
+
+import (
+	"errors"
+	"fmt"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func newUpdates(p *Page) *updates {
+	u := &updates{p: p, data: async.NewResource[ops.Pending](p.env.Invalidate)}
+	u.refresh = <widgets.Button kind={widgets.Secondary} label="Check for updates" icon="refresh-cw" onClick={u.check} />
+	u.all = <widgets.Button kind={widgets.Primary} label="Install all" icon="download" onClick={u.installAll} />
+	u.upgrades = giode.NewKeyedCache[string, *widgets.ToolButton]()
+	u.list = <virtualList
+		         count={func() int { return len(u.shown) }}
+		         itemHeight={48}
+		         item={u.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		         clickFocusesRow={false}
+	         />
+	return u
+}
+
+func (u *updates) row(i int) giode.Element {
+	if i >= len(u.shown) {
+		return <box />
+	}
+	up := u.shown[i]
+	btn := u.upgrades.Get(up.Name, func() *widgets.ToolButton {
+		name := up.Name
+		return <widgets.NewToolButton icon="download" tooltipText="Install this update" onClick={func() { u.install(name) }} />
+	})
+	version := up.To
+	if up.From != "" {
+		version = up.From + "  →  " + up.To
+	}
+	name := []giode.Element{<text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium", FontFamily: theme.Mono}}>{up.Name}</text>}
+	if up.Security {
+		name = append(name, <widgets.Pill label="Security" c={theme.Danger} />)
+	}
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.Space3, 4)}}
+	       >
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <row style={{Gap: theme.Space2, Align: "center"}}>{...name}</row>
+			       <text
+				       style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono, FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+			       >{version}</text>
+		       </stack>
+		       {btn}
+	       </row>
+}
+
+func (u *updates) Layout(gtx layout.Context) layout.Dimensions {
+	if _, ok := u.data.Get(); !ok && !u.data.Loading() && u.data.Err() == nil {
+		u.load()
+	}
+	pending, ok := u.data.Get()
+	// Security updates first.
+	u.shown = u.shown[:0]
+	for _, pass := range []bool{true, false} {
+		for _, up := range pending.Updates {
+			if up.Security == pass {
+				u.shown = append(u.shown, up)
+			}
+		}
+	}
+	var body giode.Element = u.list
+	switch {
+	case !ok && errors.Is(u.data.Err(), ops.ErrNoPackageManager):
+		body = <widgets.EmptyState icon="package" title="No package manager found" message={u.data.Err().Error()} />
+	case !ok && u.data.Err() != nil:
+		body = <widgets.EmptyState icon="circle-alert" title="Couldn't list the updates" message={u.data.Err().Error()}>{u.refresh}</widgets.EmptyState>
+	case !ok:
+		body = <widgets.Loading message="Looking for updates…" />
+	case len(pending.Updates) == 0:
+		body = <widgets.EmptyState
+			       icon="circle-check"
+			       title="Up to date"
+			       message="Every package is at its newest version, as far as the package lists know. Check for updates to download fresh ones."
+		       >
+			       {u.refresh}
+		       </widgets.EmptyState>
+	}
+	summary := []giode.Element{}
+	if ok {
+		summary = append(summary, <widgets.Pill label={pending.Manager} c={theme.Muted} />, <widgets.Pill label={fmt.Sprintf("%d updates", len(pending.Updates))} c={theme.Primary} />)
+		if n := pending.Security(); n > 0 {
+			summary = append(summary, <widgets.Pill label={fmt.Sprintf("%d security", n)} c={theme.Danger} />)
+		}
+		if pending.RebootPending {
+			summary = append(summary, <widgets.Pill label="Restart needed" c={theme.Warning} />)
+		}
+	}
+	actions := []giode.Element{u.refresh}
+	if len(pending.Updates) > 0 {
+		actions = append(actions, u.all)
+	}
+	view := <stack style={{Width: "fill", Height: "fill", Gap: theme.Space3}}>
+		        <row style={{Width: "fill", Gap: theme.Space2, Align: "center"}}>
+			        <row style={{FlexGrow: 1, Gap: theme.Space2, Align: "center"}}>{...summary}</row>
+			        <row style={{Gap: theme.Space2, Align: "center"}}>{...actions}</row>
+		        </row>
+		        <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1, Padding: giode.UniformInset(6)}}>{body}</widgets.FlushCard>
+	        </stack>
+	return view.Layout(gtx)
+}

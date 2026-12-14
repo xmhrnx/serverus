@@ -1,8 +1,9 @@
 package terminal
 
 import (
-	uv "github.com/charmbracelet/ultraviolet"
 	"image/color"
+
+	uv "github.com/charmbracelet/ultraviolet"
 )
 
 // resolveCell converts an emulator cell with the palette.

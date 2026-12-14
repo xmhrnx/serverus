@@ -1,0 +1,30 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// memoryTile is the memory headline: use and swap.
+func memoryTile(s monitor.Snapshot) giode.Element {
+	m := s.Memory
+	swap := "No swap"
+	if m.SwapTotal > 0 {
+		swap = fmt.Sprintf("Swap %s of %s", format.Bytes(m.SwapUsed()), format.Bytes(m.SwapTotal))
+	}
+	return <kpiTile
+		       icon="memory-stick"
+		       label="Memory"
+		       value={format.Percent(s.MemPercent)}
+		       detail={fmt.Sprintf("%s of %s", format.Bytes(m.Used()), format.Bytes(m.Total))}
+		       sub={swap}
+	       >
+		       <charts.Ring percent={s.MemPercent} size={64} thickness={7} c={theme.Accent} />
+	       </kpiTile>
+}

@@ -1,0 +1,41 @@
+package terminal
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// tabChip draws one tab of the strip. The page owns the pressables and
+// passes their state in.
+func tabChip(title string, active, hovered, ended bool, closeBtn giode.Element) giode.Element {
+	bg, fg, border := giode.Color("transparent"), theme.Muted, giode.Color("transparent")
+	switch {
+	case active:
+		bg, fg, border = theme.Surface, theme.Text, theme.Border
+	case hovered:
+		bg = theme.HoverFill
+	}
+	dot := theme.Success
+	if ended {
+		dot = theme.Faint
+	}
+	// Phones get a slimmer chip, so the strip keeps room for a second tab.
+	pad, label := giode.Inset{Left: 12, Right: 6, Top: 6, Bottom: 6}, giode.Styles{MaxWidth: 170}
+	if giode.Compact() {
+		pad, label = giode.Inset{Left: 10, Right: 2, Top: 1, Bottom: 1}, giode.Styles{MaxWidth: 110}
+	}
+	return <row
+		       style={{
+			       Gap: theme.Space2, Align: "center", Wrap: "nowrap",
+			       Padding: pad, BorderRadius: theme.RadiusMd,
+			       Background: bg, BorderColor: border, BorderWidth: 1,
+		       }}
+	       >
+		       <box style={{Width: 7, Height: 7, BorderRadius: theme.RadiusFull, Background: dot}} />
+		       <box style={label}>
+			       <text style={{Color: fg, FontSize: theme.TextSm, FontWeight: "medium", TextOverflow: "ellipsis"}}>{title}</text>
+		       </box>
+		       {closeBtn}
+	       </row>
+}

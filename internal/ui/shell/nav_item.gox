@@ -1,0 +1,31 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// navItem is an entry at the top of the sidebar, highlighted while its
+// page shows.
+func navItem(icon, label, describe string, on func() bool, open func()) *giode.PressableElement {
+	return <pressable
+		       content={func(ps giode.PressState) giode.Element {
+			       bg, tint := giode.Color("transparent"), theme.Muted
+			       switch {
+			       case on():
+				       bg, tint = theme.SelectedFill, theme.Primary
+			       case ps.Hovered:
+				       bg = theme.HoverFill
+			       }
+			       return <row
+				              style={{Width: "fill", Gap: 10, Align: "center", Padding: giode.SymmetricInset(12, 9), BorderRadius: theme.RadiusMd, Background: bg}}
+			              >
+				              <theme.Icon name={icon} size={16} c={tint} />
+				              <text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium"}}>{label}</text>
+			              </row>
+		       }}
+		       label={describe}
+		       onClick={func(giode.ClickEvent) { open() }}
+	       />
+}

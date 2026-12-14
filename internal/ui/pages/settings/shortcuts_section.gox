@@ -1,0 +1,27 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/shortcuts"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// shortcutsSection lists the keyboard shortcuts, written the way this
+// platform writes them.
+func shortcutsSection() giode.Element {
+	rows := make([]giode.Element, 0, len(shortcuts.Help))
+	for _, e := range shortcuts.Help {
+		rows = append(rows, <preference title={e.Does} hint="">
+			                    <box
+				                    style={{
+					                    Padding: giode.SymmetricInset(8, 4), BorderRadius: theme.RadiusSm,
+					                    Background: theme.Sunken, BorderColor: theme.Border, BorderWidth: 1,
+				                    }}
+			                    >
+				                    <text style={theme.Code}>{giode.FormatShortcut(e.Spec)}</text>
+			                    </box>
+		                    </preference>)
+	}
+	return <section icon="keyboard" title="Keyboard shortcuts">{...rows}</section>
+}

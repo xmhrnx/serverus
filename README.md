@@ -2,10 +2,28 @@
 
 A cross-platform app for managing remote servers, built with
 [giode](https://github.com/xmhrnx/giode) and its
-[CLI](https://github.com/xmhrnx/giode-cli). It runs natively (no webview) on Windows,
+[CLI](https://github.com/xmhrnx/giode/tree/main/cli). It runs natively (no webview) on Windows,
 macOS and Linux, and builds for Android.
 
 Website: <https://xmhrnx.github.io/serverus/>
+
+## Development
+
+Use Go 1.26.6 or later and the Giode CLI matching the version in `go.mod`.
+On Linux, install the [Gio development libraries](https://gioui.org/doc/install)
+for X11, Wayland, EGL and Vulkan. The release workflow lists the Ubuntu packages.
+
+```sh
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+giode fmt -check .
+giode test -race ./...
+giode run
+```
+
+Add `$(go env GOPATH)/bin` to your PATH if the CLI is missing.
+Use `giode dev` for live development. Views live in `.gox` files next to
+their state and handlers. Giode compiles the markup in a temporary overlay.
+Plain `go test` and `go build` skip these files.
 
 ## Features
 

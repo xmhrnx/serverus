@@ -1,6 +1,7 @@
 package sshx
 
 import (
+	"context"
 	"errors"
 
 	"golang.org/x/crypto/ssh"
@@ -11,7 +12,7 @@ import (
 // errCanceled is returned when the user dismisses a credential prompt.
 var errCanceled = errors.New("sign-in canceled")
 
-func (d *Dialer) authMethods(s domain.Server) ([]ssh.AuthMethod, error) {
+func (d *Dialer) authMethods(ctx context.Context, s domain.Server) ([]ssh.AuthMethod, error) {
 	switch s.Auth {
 	case domain.AuthKey:
 		signer, err := d.loadKey(s)
@@ -20,10 +21,7 @@ func (d *Dialer) authMethods(s domain.Server) ([]ssh.AuthMethod, error) {
 		}
 		return []ssh.AuthMethod{ssh.PublicKeys(signer), d.keyboardInteractive(s)}, nil
 	case domain.AuthAgent:
-		signers, err := agentSigners()
-		if err != nil {
-			return nil, err
-		}
+		signers := func() ([]ssh.Signer, error) { return agentSigners(ctx) }
 		return []ssh.AuthMethod{ssh.PublicKeysCallback(signers), d.keyboardInteractive(s)}, nil
 	default:
 		attempt := 0

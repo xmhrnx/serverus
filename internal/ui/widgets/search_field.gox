@@ -1,0 +1,43 @@
+package widgets
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// NewSearchField returns an empty search field; onChange runs as the
+// user types.
+func NewSearchField(placeholder string, onChange func(string)) *SearchField {
+	f := <giode.Input.Text
+		     placeholder={placeholder}
+		     style={{
+			     Background: "transparent", BorderWidth: 0, BorderColor: "transparent", Padding: giode.SymmetricInset(0, 8),
+			     Color: theme.Text, FontSize: theme.TextBase,
+		     }}
+	     />
+	if onChange != nil {
+		f.OnChange(onChange)
+	}
+	return &SearchField{field: f}
+}
+
+// Layout draws the field.
+func (s *SearchField) Layout(gtx layout.Context) layout.Dimensions {
+	border := theme.Border
+	if s.field.Focused() {
+		border = theme.Primary
+	}
+	view := <row
+		        style={{
+			        Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap",
+			        Background: theme.Sunken, BorderColor: border, BorderWidth: 1, BorderRadius: theme.RadiusMd,
+			        Padding: giode.SymmetricInset(10, 0),
+		        }}
+	        >
+		        <theme.Icon name="search" size={15} c={theme.Muted} />
+		        <box style={{FlexGrow: 1}}>{s.field}</box>
+	        </row>
+	return view.Layout(gtx)
+}

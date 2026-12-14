@@ -18,6 +18,10 @@ func (s *Session) measureLatency(ctx context.Context, p transport.Pinger) {
 		cancel()
 		if err == nil {
 			s.mu.Lock()
+			if ctx.Err() != nil {
+				s.mu.Unlock()
+				return
+			}
 			s.latency = d
 			s.mu.Unlock()
 			s.notify()

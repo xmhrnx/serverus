@@ -1,7 +1,7 @@
 package env
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Async runs work off the UI goroutine and then done on it with work's

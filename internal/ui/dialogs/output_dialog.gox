@@ -1,0 +1,35 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewOutputDialog returns the dialog.
+func NewOutputDialog(e *env.Env) *OutputDialog {
+	d := &OutputDialog{env: e}
+	d.data = async.NewResource[string](e.Invalidate)
+	d.scroll = <scroll content={d.text} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} anchor={giode.AnchorBottom} />
+	d.refresh = <widgets.NewToolButton icon="refresh-cw" tooltipText="Refresh" onClick={func() { d.data.Reload(d.load) }} />
+	d.copyBtn = <widgets.NewToolButton
+		            icon="copy"
+		            tooltipText="Copy everything"
+		            onClick={func() {
+			            if s, ok := d.data.Get(); ok {
+				            d.env.App.SetClipboard(s)
+				            d.env.Info("Copied to the clipboard")
+			            }
+		            }}
+	            />
+	d.close = <widgets.Button kind={widgets.Secondary} label="Close" icon="" onClick={func() { d.open = false }} />
+	d.dialog = <dialog
+		           open={&d.open}
+		           content={d.content}
+		           style={widgets.DialogPanel.With(giode.Styles{Padding: giode.UniformInset(theme.Space5)})}
+	           />
+	return d
+}

@@ -5,7 +5,7 @@ package tray
 import (
 	"sync"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/platform"
 	"github.com/xmhrnx/serverus/internal/ui/env"

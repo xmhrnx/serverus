@@ -1,0 +1,61 @@
+package services
+
+import (
+	"fmt"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	if _, ok := p.data.Get(); !ok && !p.data.Loading() && p.data.Err() == nil {
+		p.load()
+	}
+	all, _ := p.data.Get()
+	running, failed := 0, 0
+	for _, s := range all {
+		if s.Running() {
+			running++
+		}
+		if s.Failed() {
+			failed++
+		}
+	}
+	summary := []giode.Element{<widgets.Pill label={fmt.Sprintf("%d running", running)} c={theme.Success} />}
+	if failed > 0 {
+		summary = append(summary, <widgets.Pill label={fmt.Sprintf("%d failed", failed)} c={theme.Danger} />)
+	}
+	var toolbar giode.Element
+	pad := giode.UniformInset(theme.Space4)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space2)
+		toolbar = <stack style={{Width: "fill", Gap: theme.Space2}}>
+			          <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				          <box style={{FlexGrow: 1, Width: "fill"}}>{p.filter}</box>
+				          {p.refresh}
+			          </row>
+			          {p.show}
+		          </stack>
+	} else {
+		toolbar = <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+			          <box style={{Width: 300}}>{p.filter}</box>
+			          {p.show}
+			          <row style={{FlexGrow: 1, Gap: theme.Space2, Justify: "end", Align: "center"}}>{...summary}</row>
+			          {p.refresh}
+		          </row>
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space3}}>
+			                 {toolbar}
+			                 <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1, Padding: giode.UniformInset(6)}}>{p.body()}</widgets.FlushCard>
+		                 </stack>}
+	        >
+		        {p.menu}
+		        {p.output}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

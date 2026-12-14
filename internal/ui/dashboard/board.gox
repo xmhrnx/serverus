@@ -1,0 +1,51 @@
+package dashboard
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns a board saved as name, offering specs, showing defaults
+// (kinds, at their specs' sizes) until the user arranges it.
+func New(e *env.Env, name string, specs []Spec, defaults ...string) *Board {
+	b := &Board{env: e, name: name, specs: specs, byKind: map[string]Spec{}}
+	for _, s := range specs {
+		b.byKind[s.Kind] = s
+	}
+	for _, k := range defaults {
+		if s, ok := b.byKind[k]; ok {
+			b.defaults = append(b.defaults, domain.DashboardCard{Kind: k, Size: s.Size})
+		}
+	}
+	b.edit = <widgets.Button
+		         kind={widgets.Secondary}
+		         label="Customize"
+		         icon="layout-dashboard"
+		         onClick={func() { b.editing = true }}
+	         />
+	b.editTool = <widgets.NewToolButton
+		             icon="layout-dashboard"
+		             tooltipText="Customize the cards"
+		             onClick={func() { b.editing = true }}
+	             />
+	b.done = <widgets.Button kind={widgets.Primary} label="Done" icon="check" onClick={func() { b.editing = false }} />
+	b.add = <widgets.Button kind={widgets.Secondary} label="Add a card" icon="plus" onClick={b.openPicker} />
+	b.reset = <widgets.Button kind={widgets.Ghost} label="Reset" icon="rotate-ccw" onClick={b.confirmReset} />
+	b.addTool = <widgets.NewToolButton icon="plus" tooltipText="Add a card" onClick={b.openPicker} tint={theme.Primary} />
+	b.resetTool = <widgets.NewToolButton icon="rotate-ccw" tooltipText="Reset to the default cards" onClick={b.confirmReset} />
+	b.doneTool = <widgets.NewToolButton icon="check" tooltipText="Done" onClick={func() { b.editing = false }} tint={theme.Primary} />
+	b.controls = giode.NewKeyedCache[string, *controls]()
+	b.picks = giode.NewKeyedCache[string, *giode.ButtonElement]()
+	b.picker = <sheet
+		           open={&b.picking}
+		           content={b.pickerContent}
+		           style={{Background: theme.Surface, Color: theme.Text}}
+		           title="Add a card"
+		           adaptive={true}
+	           />
+	return b
+}

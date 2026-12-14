@@ -1,9 +1,9 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/env"
@@ -41,10 +41,10 @@ type Sidebar struct {
 	activity *giode.PressableElement
 	// transfers and themeBtn sit beside Settings at the bottom.
 	transfers, themeBtn, lockBtn *widgets.ToolButton
-	list                *scroll.Scroll
-	items               *giode.KeyedCache[string, *giode.PressableElement]
-	menu                *menu.Menu
-	target              domain.Server
+	list                         *scroll.Scroll
+	items                        *giode.KeyedCache[string, *giode.PressableElement]
+	menu                         *menu.Menu
+	target                       domain.Server
 }
 
 // SetTools places the transfers and theme buttons beside Settings.

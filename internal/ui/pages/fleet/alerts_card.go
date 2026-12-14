@@ -3,14 +3,10 @@ package fleet
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
-
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/transport"
 	"github.com/xmhrnx/serverus/internal/ui/format"
-	"github.com/xmhrnx/serverus/internal/ui/theme"
-	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
 // alert is something on a server that needs a look.
@@ -60,36 +56,4 @@ func alertsFor(rows []row) []alert {
 		}
 	}
 	return out
-}
-
-// alertsCard lists alertsFor, the most serious first.
-func alertsCard(rows []row) giode.Element {
-	alerts := alertsFor(rows)
-	children := []giode.Element{widgets.CardHeader("bell-ring", theme.Danger, "Needs attention", fmt.Sprintf("Above %d%% warns, above %d%% is serious", warnAt, dangerAt))}
-	if len(alerts) == 0 {
-		children = append(children, giode.Row(giode.Styles{Gap: theme.Space2, Align: giode.AlignCenter},
-			theme.Icon("circle-check", 16, theme.Success), giode.Text("All clear", theme.Body)))
-	}
-	shown := 0
-	for _, serious := range []bool{true, false} {
-		for _, a := range alerts {
-			if a.danger != serious || shown == 10 {
-				continue
-			}
-			shown++
-			c := theme.Warning
-			if a.danger {
-				c = theme.Danger
-			}
-			children = append(children, giode.Row(giode.Styles{Width: -1, Gap: theme.Space2, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-				theme.Icon("triangle-alert", 14, c),
-				giode.Text(a.server.Name, giode.Styles{Color: theme.Text, FontSize: theme.TextSm, FontWeight: giode.FontWeightMedium}),
-				giode.Box(giode.Styles{FlexGrow: 1}, giode.Text(a.message, theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis}))),
-			))
-		}
-	}
-	if len(alerts) > shown {
-		children = append(children, giode.Text(fmt.Sprintf("and %d more", len(alerts)-shown), theme.Caption))
-	}
-	return widgets.Card(giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}, children...)
 }

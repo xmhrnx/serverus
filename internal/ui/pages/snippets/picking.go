@@ -1,11 +1,7 @@
 package snippets
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/checkbox"
-
 	"github.com/xmhrnx/serverus/internal/domain"
-	"github.com/xmhrnx/serverus/internal/ui/theme"
 )
 
 // Show opens the dialog for s, with current preselected.
@@ -21,10 +17,4 @@ func (d *BroadcastDialog) Show(s domain.Snippet, current string) {
 		d.pick(srv).SetChecked(srv.ID == current)
 	}
 	d.open = true
-}
-
-func (d *BroadcastDialog) pick(srv domain.Server) *checkbox.Checkbox {
-	return d.picks.Get(srv.ID, func() *checkbox.Checkbox {
-		return giode.Input.Checkbox(srv.Name, giode.Styles{Color: theme.Text, Background: theme.Primary, BorderColor: theme.Border, FontSize: theme.TextBase})
-	})
 }

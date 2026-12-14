@@ -6,7 +6,7 @@ import (
 
 // FileSystem returns the connection's file system.
 func (s *Session) FileSystem() (transport.FileSystem, error) {
-	c, err := s.connection()
+	c, _, err := s.connection()
 	if err != nil {
 		return nil, err
 	}
@@ -18,7 +18,7 @@ func (s *Session) FileSystem() (transport.FileSystem, error) {
 
 // Forwarder returns the connection's port forwarder.
 func (s *Session) Forwarder() (transport.Forwarder, error) {
-	c, err := s.connection()
+	c, _, err := s.connection()
 	if err != nil {
 		return nil, err
 	}

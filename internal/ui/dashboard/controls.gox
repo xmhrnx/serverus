@@ -1,0 +1,120 @@
+package dashboard
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (b *Board) controlsFor(kind string) *controls {
+	return b.controls.Get(kind, func() *controls {
+		c := &controls{kind: kind}
+		c.drop = <widgets.NewToolButton
+			         icon="x"
+			         tooltipText="Remove the card"
+			         onClick={func() { b.remove(kind) }}
+			         tint={theme.Danger}
+		         />
+		for _, s := range sizes {
+			s := s
+			c.sizes = append(c.sizes, <pressable
+				                          content={func(ps giode.PressState) giode.Element {
+					                          bg, fg := giode.Color("transparent"), theme.Muted
+					                          switch {
+					                          case b.sizeOf(kind) == s.size:
+						                          bg, fg = theme.SelectedFill, theme.Primary
+					                          case ps.Hovered:
+						                          bg = theme.HoverFill
+					                          }
+					                          return <box
+						                                 style={{Width: 24, Height: 24, BorderRadius: theme.RadiusSm, Background: bg, Align: "center", Justify: "center"}}
+					                                 >
+						                                 <text style={{Color: fg, FontSize: theme.TextXS, FontWeight: "bold"}}>{s.label}</text>
+					                                 </box>
+				                          }}
+				                          label={s.name}
+				                          onClick={func(giode.ClickEvent) { b.resize(kind, s.size) }}
+			                          />)
+		}
+		c.drag = <draggable
+			         payload={cardKind(kind)}
+			         content={func(giode.DragState) giode.Element { return c.frame }}
+			         label="Move the card"
+			         onDragStart={func() { b.dragging = kind }}
+			         onDragEnd={func(giode.DragResult) { b.dragging = "" }}
+		         />
+		c.target = <dropTarget
+			           content={func(s giode.DropState) giode.Element { return b.dropMark(kind, s, c.drag) }}
+			           accept={giode.DragAccept[cardKind]()}
+			           onDrop={func(e giode.DropEvent) {
+				           if from, ok := giode.DragPayload[cardKind](e.Payload); ok {
+					           b.moveTo(string(from), kind)
+				           }
+			           }}
+		           />
+		return c
+	})
+}
+
+// dropMark draws the card, with a bar on the side the dragged card
+// lands on while it's held over this one.
+func (b *Board) dropMark(kind string, s giode.DropState, card giode.Element) giode.Element {
+	if !s.Over || b.dragging == "" || b.dragging == kind {
+		return card
+	}
+	bar := <box style={{Width: 4, Height: "fill", BorderRadius: 2, Background: theme.Primary}} />
+	box := <box style={{FlexGrow: 1, Width: "fill", FlexDirection: "column"}}>{card}</box>
+	row := giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space2, Wrap: giode.WrapNoWrap, Align: giode.AlignStretch}
+	if b.index(b.dragging) > b.index(kind) {
+		return <row style={row}>
+			       {bar}
+			       {box}
+		       </row> // lands before this card
+	}
+	return <row style={row}>
+		       {box}
+		       {bar}
+	       </row> // lands after it
+}
+
+// editFrame wraps a card while editing: a grip, its width choices and
+// remove above it, inside a highlighted outline, and makes it draggable
+// onto the other cards.
+func (b *Board) editFrame(spec Spec, card giode.Element) giode.Element {
+	c := b.controlsFor(spec.Kind)
+	sizeButtons := make([]giode.Element, len(c.sizes))
+	for i, s := range c.sizes {
+		sizeButtons[i] = s
+	}
+	// The card shows its own title; the bar keeps to a grip and its
+	// icon so the actions fit on a small card.
+	bar := <row style={{Width: "fill", Gap: 2, Align: "center", Wrap: "nowrap"}}>
+		       <row style={{FlexGrow: 1, Gap: 6, Align: "center", Padding: giode.Inset{Left: 4}}}>
+			       <theme.Icon name="grip-vertical" size={14} c={theme.Muted} />
+			       <theme.Icon name={spec.Icon} size={14} c={theme.Muted} />
+		       </row>
+		       <row style={{Gap: 2, Padding: giode.UniformInset(2), Background: theme.Sunken, BorderRadius: theme.RadiusMd}}>{...sizeButtons}</row>
+		       {c.drop}
+	       </row>
+	c.frame = <box
+		          style={{
+			          Width: "fill", FlexGrow: 1, FlexDirection: "column", Gap: theme.Space2,
+			          Padding: giode.UniformInset(theme.Space2), BorderRadius: theme.RadiusLg + 4,
+			          BorderWidth: 1, BorderColor: theme.Primary, Background: theme.Tint(theme.Primary, 0.06),
+		          }}
+	          >
+		          {bar}
+		          {card}
+	          </box>
+	return c.target
+}
+
+// unavailable stands in for a card with nothing to show here.
+func unavailable(spec Spec) giode.Element {
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Align: giode.AlignCenter, Justify: giode.JustifyCenter}}>
+		       <theme.Icon name={spec.Icon} size={20} c={theme.Faint} />
+		       <text style={theme.Heading}>{spec.Title}</text>
+		       <text style={theme.Caption}>Nothing to show on this server</text>
+	       </widgets.Card>
+}

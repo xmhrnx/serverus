@@ -1,0 +1,80 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *ServerDialog) form() giode.Element {
+	p := d.selectedProtocol()
+	rows := []giode.Element{}
+	if d.err != "" {
+		rows = append(rows, <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.err} />)
+	}
+	if d.testMsg != "" {
+		if d.testOK {
+			rows = append(rows, <widgets.Banner icon="circle-check" c={theme.Success} message={d.testMsg} />)
+		} else {
+			rows = append(rows, <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.testMsg} />)
+		}
+	}
+	rows = append(rows,
+		<widgets.FormField label="Connection type" hint={d.selectedProtocol().Label() + protocolHint(d.selectedProtocol())}>{d.protocol}</widgets.FormField>,
+		<widgets.Columns weights={nil}>
+			<widgets.FormField label="Name" hint="">{d.name}</widgets.FormField>
+			<widgets.FormField label="Group" hint="Servers sharing a group are listed together">{d.group}</widgets.FormField>
+		</widgets.Columns>,
+	)
+	if p.NeedsHost() {
+		rows = append(rows, <widgets.Columns weights={[]int{4, 1}}>
+			                    <widgets.FormField label="Host" hint="">{d.host}</widgets.FormField>
+			                    <widgets.FormField label="Port" hint="">{d.port}</widgets.FormField>
+		                    </widgets.Columns>)
+	}
+	if p.NeedsCredentials() {
+		hint := ""
+		if p == domain.ProtocolFTP {
+			hint = "Leave empty to sign in anonymously"
+		}
+		rows = append(rows, <widgets.FormField label="User name" hint={hint}>{d.user}</widgets.FormField>)
+	}
+	if p == domain.ProtocolSSH {
+		rows = append(rows, <widgets.FormField label="Authentication" hint="">{d.auth}</widgets.FormField>)
+		switch domain.AuthMethods[d.auth.Selected()] {
+		case domain.AuthPassword:
+			rows = append(rows, <widgets.FormField label="Password" hint="Stored in the system keychain, never in the workspace file">{d.password}</widgets.FormField>)
+		case domain.AuthKey:
+			rows = append(rows,
+				<widgets.FormField label="Private key" hint="OpenSSH, PEM or PKCS#8; RSA, ECDSA and Ed25519">
+					<row style={{Gap: theme.Space2, Wrap: "nowrap", Align: "center", Width: "fill"}}>
+						<box style={{FlexGrow: 1}}>{d.keyPath}</box>
+						{d.browse}
+					</row>
+				</widgets.FormField>,
+				<widgets.FormField label="Passphrase" hint="">{d.passphrase}</widgets.FormField>,
+			)
+		case domain.AuthAgent:
+			rows = append(rows, <widgets.Banner
+				                    icon="info"
+				                    c={theme.Info}
+				                    message="Keys come from the running SSH agent: ssh-agent, the Windows OpenSSH agent, 1Password or Secretive."
+			                    />)
+		}
+		rows = append(rows, <widgets.FormField label="Jump host" hint="Reach this server through another one, like ssh -J">{d.jump}</widgets.FormField>)
+	}
+	if p == domain.ProtocolFTP {
+		rows = append(rows, <widgets.FormField label="Password" hint="Stored in the system keychain">{d.password}</widgets.FormField>, d.ftps)
+	}
+	if p.NeedsHost() {
+		rows = append(rows, <widgets.FormField label="MAC address" hint="Wakes the server with Wake-on-LAN after it's shut down">{d.mac}</widgets.FormField>)
+	}
+	rows = append(rows,
+		<widgets.FormField label="Color" hint="">{d.accent}</widgets.FormField>,
+		<widgets.FormField label="Tags" hint="Separate with commas">{d.tags}</widgets.FormField>,
+		<widgets.FormField label="Notes" hint="">{d.notes}</widgets.FormField>,
+	)
+	return <stack style={{Gap: theme.Space4, Width: "fill", Padding: giode.Inset{Right: theme.Space3}}}>{...rows}</stack>
+}

@@ -1,0 +1,18 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// legend is a chart key: a colored bar, a label and the current value.
+func legend(c giode.Color, label, value string) giode.Element {
+	return <row style={{Gap: 6, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{Width: 10, Height: 3, BorderRadius: 2, Background: c}} />
+		       <text style={theme.Caption}>{label}</text>
+		       <text
+			       style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: giode.FontWeightSemiBold, FontFamily: theme.Mono}}
+		       >{value}</text>
+	       </row>
+}

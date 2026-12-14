@@ -1,0 +1,24 @@
+package tunnels
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewDialog returns the editor; onSave persists a valid tunnel.
+func NewDialog(onSave func(domain.Tunnel) error) *Dialog {
+	d := &Dialog{onSave: onSave}
+	d.name = <widgets.TextField placeholder="PostgreSQL" />
+	d.bind = <widgets.TextField placeholder="127.0.0.1" />
+	d.local = <widgets.TextField placeholder="5432" keyboard={giode.KeyboardNumeric} />
+	d.host = <widgets.TextField placeholder="localhost" />
+	d.remote = <widgets.TextField placeholder="5432" keyboard={giode.KeyboardNumeric} />
+	d.auto = <giode.Input.Switch label="Open whenever the server connects" style={{Color: theme.Text, FontSize: theme.TextBase}} />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.save = <widgets.Button kind={widgets.Primary} label="Save tunnel" icon="check" onClick={d.submit} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

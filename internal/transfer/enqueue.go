@@ -19,6 +19,7 @@ func (q *Queue) Add(j *Job) {
 	go func() {
 		defer cancel()
 		if !q.acquire(ctx) {
+			_ = j.closeStreams()
 			j.setState(Canceled, nil)
 			q.changed()
 			return

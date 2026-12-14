@@ -3,7 +3,7 @@ package scenes
 import (
 	"math"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // towerLoop is how long the tower scene runs before it plays again.

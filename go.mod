@@ -12,9 +12,9 @@ require (
 	github.com/jlaffaye/ftp v0.2.4
 	github.com/pkg/sftp v1.13.12
 	github.com/shirou/gopsutil/v4 v4.26.10
-	github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202151401-3df05f786ee4
+	github.com/xmhrnx/giode/v2 v2.0.23-alpha.1
 	golang.org/x/crypto v0.58.0
-	golang.org/x/image v0.26.0
+	golang.org/x/image v0.45.0
 )
 
 require (
@@ -51,7 +51,7 @@ require (
 	github.com/yuin/goldmark v1.4.13 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0 // indirect
-	golang.org/x/net v0.60.0 // indirect
+	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/text v0.43.0 // indirect

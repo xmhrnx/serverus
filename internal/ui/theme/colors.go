@@ -1,6 +1,6 @@
 package theme
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // Semantic color tokens. They resolve against the active palette when
 // painted, so they follow light/dark switches.

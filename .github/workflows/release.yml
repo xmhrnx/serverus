@@ -27,9 +27,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libvulkan-dev
+      - run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+      - run: giode version
       - name: Test (giode.toml ci.test)
         run: |
-          go test ./...
+          giode test ./...
 
   linux:
     needs: test
@@ -50,7 +52,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libvulkan-dev nsis osslsigncode
-          go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+          go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+          giode version
       - name: Signing keys
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -99,7 +102,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - run: go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+      - run: go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+      - run: giode version
       - name: Signing certificate
         if: env.MACOS_CERT_BASE64 != ''
         env:

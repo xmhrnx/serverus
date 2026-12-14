@@ -3,10 +3,10 @@ package dialogs
 import (
 	"sync"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/checkbox"
-	"github.com/xmhrnx/giode/ui/components/dialog"
-	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 // SecretRequest describes what the prompt asks for.

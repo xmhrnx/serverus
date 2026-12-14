@@ -1,0 +1,18 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// FormField labels a control, with an optional hint underneath.
+func FormField(label, hint string, control giode.Element) giode.Element {
+	return <stack style={{Gap: 6, Width: "fill"}}>
+		       <text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium"}}>{label}</text>
+		       {control}
+		       <visible if={hint != ""}>
+			       <text style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS})}>{hint}</text>
+		       </visible>
+	       </stack>
+}

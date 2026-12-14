@@ -4,7 +4,7 @@ import (
 	"context"
 	"path/filepath"
 
-	picker "github.com/xmhrnx/giode/system/files"
+	picker "github.com/xmhrnx/giode/v2/system/files"
 )
 
 // pickUploads uploads files chosen in the system picker.

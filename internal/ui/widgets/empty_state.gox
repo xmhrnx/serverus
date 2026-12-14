@@ -1,0 +1,25 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// EmptyState fills a page that has nothing to show yet: an icon, a
+// headline, a sentence of explanation and the actions that get the user
+// going.
+func EmptyState(icon, title, message string, actions ...giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: theme.Space3, Padding: giode.UniformInset(theme.Space8)}}>
+		       <IconBadge icon={icon} c={theme.Primary} size={56} />
+		       <text style={theme.Title.With(giode.Styles{FontSize: theme.TextLg, TextAlign: giode.TextAlignCenter})}>{title}</text>
+		       <visible if={message != ""}>
+			       <box style={{MaxWidth: 420}}>
+				       <text style={theme.Caption.With(giode.Styles{FontSize: theme.TextBase, TextAlign: giode.TextAlignCenter, LineHeight: 20})}>{message}</text>
+			       </box>
+		       </visible>
+		       <visible if={len(actions) > 0}>
+			       <row style={{Gap: theme.Space2, Margin: giode.Inset{Top: theme.Space2}, Justify: "center"}}>{...actions}</row>
+		       </visible>
+	       </stack>
+}

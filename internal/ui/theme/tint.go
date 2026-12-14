@@ -1,6 +1,6 @@
 package theme
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // Tint is c mixed lightly into the surface: the soft backgrounds of
 // status pills and icon badges.

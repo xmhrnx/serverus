@@ -1,0 +1,28 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/biometric"
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// newAppLock is the switch for the app lock. Turning it on checks the
+// fingerprint, face or PIN once, so nobody locks themselves out.
+func (p *Page) newAppLock(on bool) *toggle.Switch {
+	return <giode.Input.Switch
+		       label="Lock Serverus with my fingerprint, face or PIN"
+		       style={{Color: theme.Text, FontSize: theme.TextBase}}
+		       setChecked={on}
+		       onChange={p.changeAppLock}
+	       />
+}
+
+// appLockRows is the switch, or why it isn't offered.
+func (p *Page) appLockRows() []giode.Element {
+	if biometric.Available() == biometric.None {
+		return []giode.Element{<text style={theme.Caption}>The app lock needs a fingerprint reader or face recognition set up on this device.</text>}
+	}
+	return []giode.Element{p.appLock, <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>Serverus asks for it when it starts, when you lock it from the sidebar or with Ctrl/Cmd+L, and after a minute minimized or in the background.</text>}
+}

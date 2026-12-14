@@ -1,0 +1,41 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/dialogs"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) newWorkspaceTools() *workspaceTools {
+	w := &workspaceTools{p: p}
+	w.importer = <widgets.Button kind={widgets.Secondary} label="Import ~/.ssh/config" icon="download" onClick={w.importSSH} />
+	w.backup = <widgets.Button kind={widgets.Secondary} label="Back up…" icon="save" onClick={w.askBackup} />
+	w.restore = <widgets.Button kind={widgets.Secondary} label="Restore…" icon="upload" onClick={w.pickRestore} />
+	w.seal = dialogs.NewFormDialog(p.env, "Back up", []dialogs.Field{
+		{Label: "Passphrase", Hint: "At least 8 characters; the backup can't be opened without it", Secret: true},
+		{Label: "Passphrase again", Secret: true},
+	}, "")
+	w.unseal = dialogs.NewFormDialog(p.env, "Restore", []dialogs.Field{{Label: "Passphrase", Secret: true}}, "")
+	return w
+}
+
+func (w *workspaceTools) section() giode.Element {
+	return <section icon="server" title="Workspace">
+		       <preference
+			       title="Import from SSH"
+			       hint="Adds the hosts in ~/.ssh/config, with their users, ports, keys and jump hosts"
+		       >
+			       {w.importer}
+		       </preference>
+		       <preference
+			       title="Back up"
+			       hint="An encrypted file with everything, passwords included, to move Serverus to another computer"
+		       >
+			       {w.backup}
+		       </preference>
+		       <preference title="Restore" hint="Brings a backup back">{w.restore}</preference>
+		       <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>Backups are encrypted with your passphrase (scrypt and AES-256-GCM); without it they can't be read, by anyone.</text>
+	       </section>
+}

@@ -1,0 +1,49 @@
+package terminal
+
+import (
+	"slices"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// syncSnippets rebuilds the snippet menu when the saved snippets change.
+func (p *Page) syncSnippets() {
+	snips := p.env.Repo.Snippets()
+	ids := make([]string, len(snips))
+	for i, s := range snips {
+		ids[i] = s.ID + s.Name + s.Command
+	}
+	if p.snippets != nil && slices.Equal(ids, p.snippetIDs) {
+		return
+	}
+	p.snippetIDs = ids
+	m := <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}} />
+	if len(snips) == 0 {
+		m.DisabledItem("No snippets yet")
+	}
+	for _, s := range snips {
+		cmd := s.Command
+		m.Item(s.Name, func() { p.SendText(cmd) })
+	}
+	p.snippets = m
+	p.snippetTrigger = m.Trigger(<widgets.NewToolButton icon="scroll-text" tooltipText="Insert a snippet" onClick={nil} />)
+
+	// Phones fold the tools into one menu, leaving the strip to the tabs.
+	more := <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		        <iconItem icon={theme.IconSource("copy")} label="Copy selection" onClick={p.copySelection} />
+		        <iconItem icon={theme.IconSource("clipboard-paste")} label="Paste" onClick={p.paste} />
+		        <iconItem icon={theme.IconSource("eraser")} label="Clear scrollback" onClick={p.clearScrollback} />
+	        </menu>
+	if len(snips) > 0 {
+		more.Separator()
+	}
+	for _, s := range snips {
+		cmd := s.Command
+		more.IconItem(theme.IconSource("scroll-text"), s.Name, func() { p.SendText(cmd) })
+	}
+	p.more = more
+	p.moreTrigger = more.Trigger(<widgets.NewToolButton icon="ellipsis-vertical" tooltipText="More" onClick={nil} />)
+}

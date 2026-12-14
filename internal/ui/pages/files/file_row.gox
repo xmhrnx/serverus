@@ -1,0 +1,52 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/transport"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// fileRow draws one entry of the listing.
+func fileRow(f transport.FileInfo, selected bool, ps giode.PressState) giode.Element {
+	bg := giode.Color("transparent")
+	switch {
+	case selected:
+		bg = theme.SelectedFill
+	case ps.Hovered:
+		bg = theme.HoverFill
+	}
+	icon, tint := fileIcon(f)
+	name := []giode.Element{
+		<theme.Icon name={icon} size={16} c={tint} />,
+		<box style={{FlexGrow: 1}}>
+			<text style={{Color: theme.Text, FontSize: theme.TextBase, TextOverflow: "ellipsis"}}>{f.Name}</text>
+		</box>,
+	}
+	if f.IsLink {
+		name = append(name, <theme.Icon name="link-2" size={12} c={theme.Faint} />)
+	}
+	size := format.Size(f.Size)
+	if f.IsDir {
+		size = "—"
+	}
+	cell := giode.Styles{Color: theme.Muted, FontSize: theme.TextSm, FontFamily: theme.Mono}
+	return <row
+		       style={{
+			       Width: "fill", Height: "fill", Align: "center", Wrap: "nowrap", Gap: theme.Space3,
+			       Padding: giode.SymmetricInset(theme.Space4, 0), Background: bg, BorderRadius: theme.RadiusSm,
+		       }}
+	       >
+		       <row style={{FlexGrow: 1, Gap: 10, Align: "center", Wrap: "nowrap"}}>{...name}</row>
+		       <box style={{Width: sizeWidth}}>
+			       <text style={cell}>{size}</text>
+		       </box>
+		       <box style={{Width: modifiedWidth}}>
+			       <text style={cell}>{format.Timestamp(f.ModTime)}</text>
+		       </box>
+		       <box style={{Width: modeWidth}}>
+			       <text style={cell}>{format.Mode(f.Mode)}</text>
+		       </box>
+	       </row>
+}

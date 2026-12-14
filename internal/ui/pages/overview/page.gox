@@ -1,0 +1,48 @@
+package overview
+
+import (
+	"errors"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/dashboard"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the dashboard for s. Each server's cards are arranged
+// on their own.
+func New(e *env.Env, s *session.Session, links Links) *Page {
+	p := &Page{env: e, session: s}
+	p.board = dashboard.New(e, domain.ServerDashboard(s.Server().ID), p.catalog(links), defaultCards...)
+	p.scroll = <scroll content={p.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6, Inset: 2}}} />
+	return p
+}
+
+// Layout draws the dashboard.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	if _, ok := p.session.Metrics(); !ok {
+		if err := p.session.MetricsErr(); err != nil {
+			return p.failure(err).Layout(gtx)
+		}
+		view := <widgets.Loading message="Collecting the first readings…" />
+		return view.Layout(gtx)
+	}
+	view := <widgets.WithOverlays content={p.scroll}>{...p.board.Overlays()}</widgets.WithOverlays>
+	return view.Layout(gtx)
+}
+
+func (p *Page) failure(err error) giode.Element {
+	if errors.Is(err, monitor.ErrNotLinux) {
+		return <widgets.EmptyState
+			       icon="activity"
+			       title="Monitoring isn't available here"
+			       message="Live resource monitoring reads Linux's /proc and /sys. The terminal, files and snippets still work on this server."
+		       />
+	}
+	return <widgets.EmptyState icon="circle-alert" title="Couldn't read the server's resources" message={err.Error()} />
+}

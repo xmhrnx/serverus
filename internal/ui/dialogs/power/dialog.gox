@@ -1,0 +1,27 @@
+package power
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the dialog.
+func New() *Dialog {
+	d := &Dialog{}
+	d.action = <giode.Input.Segmented props={"Shut down", "Restart"} styles={giode.Styles{Width: -1, FontSize: theme.TextSm}} />
+	labels := make([]string, len(delays))
+	for i, p := range delays {
+		labels[i] = p.label
+	}
+	d.delay = <giode.Input.Select
+		          props={giode.Styles{Width: -1, Background: theme.Sunken, Color: theme.Text, BorderColor: theme.Border, BorderRadius: theme.RadiusMd}, labels...}
+	          />
+	d.delay.SetSelected(3)
+	d.minutes = <widgets.TextField placeholder="Minutes, like 90" submit={func(string) { d.submit() }} />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.ok = <widgets.Button kind={widgets.Primary} label="Schedule" icon="timer" onClick={d.submit} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

@@ -1,0 +1,17 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewNameDialog returns the dialog.
+func NewNameDialog() *NameDialog {
+	d := &NameDialog{}
+	d.field = <widgets.TextField placeholder="Name" submit={func(string) { d.submit() }} />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.ok = <widgets.Button kind={widgets.Primary} label="Save" icon="" onClick={d.submit} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

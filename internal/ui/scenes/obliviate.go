@@ -3,7 +3,7 @@ package scenes
 import (
 	"math"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // obliviate: while files are deleted, Serverus makes the server forget

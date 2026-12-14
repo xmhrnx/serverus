@@ -1,7 +1,7 @@
 package theme
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // onColor is white or near-black, whichever reads better on c.

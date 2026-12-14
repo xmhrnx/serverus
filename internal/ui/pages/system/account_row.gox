@@ -1,0 +1,83 @@
+package system
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// openMenu shows the actions for a.
+func (u *users) openMenu(a ops.Account, e giode.ClickEvent) {
+	u.target = a
+	admin := "Make administrator"
+	if a.Admin {
+		admin = "Remove administrator rights"
+	}
+	lock := "Lock the password"
+	if a.Locked {
+		lock = "Unlock the password"
+	}
+	u.menu = <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		         <iconItem icon={theme.IconSource("key-round")} label="Set the password…" onClick={func() { u.askPassword(u.target) }} />
+		         <iconItem icon={theme.IconSource("shield")} label={admin} onClick={func() { u.setAdmin(u.target) }} />
+		         <iconItem icon={theme.IconSource("lock")} label={lock} onClick={func() { u.setLocked(u.target) }} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("trash-2")} label="Delete the user…" onClick={func() { u.remove(u.target) }} />
+	         </menu>
+	u.menu.OpenAtClick(e)
+}
+
+// accountRow is a's row; a click opens its actions.
+func (u *users) accountRow(a ops.Account) giode.Element {
+	u.current[a.Name] = a
+	name := a.Name
+	return u.rows.Get(name, func() *giode.PressableElement {
+		more := <widgets.NewToolButton icon="ellipsis-vertical" tooltipText="Actions" onClick={nil} />
+		open := func(e giode.ClickEvent) { u.openMenu(u.current[name], e) }
+		return <pressable
+			       content={func(ps giode.PressState) giode.Element {
+				       a := u.current[name]
+				       detail := fmt.Sprintf("uid %d  ·  %s  ·  %s", a.UID, a.Home, a.Shell)
+				       if len(a.Groups) > 0 {
+					       detail += "  ·  " + strings.Join(a.Groups, ", ")
+				       }
+				       bg := giode.Color("transparent")
+				       if ps.Hovered {
+					       bg = theme.HoverFill
+				       }
+				       return <row
+					              style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(6, 6), BorderRadius: theme.RadiusMd, Background: bg}}
+				              >
+					              <theme.Icon name="user-round" size={18} c={theme.Muted} />
+					              <stack style={{FlexGrow: 1, Gap: 2}}>
+						              <row style={{Gap: theme.Space2, Align: "center"}}>
+							              <text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium"}}>{a.Name}</text>
+							              <visible if={a.UID == 0}>
+								              <widgets.Pill label="root" c={theme.Danger} />
+							              </visible>
+							              <visible if={a.UID != 0 && a.Admin}>
+								              <widgets.Pill label="Administrator" c={theme.Primary} />
+							              </visible>
+							              <visible if={a.Locked}>
+								              <widgets.Pill label="Locked" c={theme.Warning} />
+							              </visible>
+						              </row>
+						              <text
+							              style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis, FontSize: theme.TextXS})}
+						              >{detail}</text>
+					              </stack>
+					              {more}
+				              </row>
+			       }}
+			       label={name}
+			       onClick={open}
+			       onSecondaryClick={open}
+			       onLongPress={open}
+		       />
+	})
+}

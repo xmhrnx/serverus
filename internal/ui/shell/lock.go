@@ -5,11 +5,8 @@ import (
 	"errors"
 	"runtime"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/system/biometric"
-
-	"github.com/xmhrnx/serverus/internal/ui/theme"
-	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/biometric"
 )
 
 // LockScreen covers the window until the device's biometric check (or
@@ -19,12 +16,6 @@ type LockScreen struct {
 	unlock  *giode.ButtonElement
 	asking  bool
 	message string
-}
-
-func newLockScreen(r *Root) *LockScreen {
-	l := &LockScreen{r: r}
-	l.unlock = widgets.Button(widgets.Primary, "Unlock", "lock").OnClick(l.ask)
-	return l
 }
 
 // Lock locks the app, when the app lock is on.
@@ -60,22 +51,4 @@ func (l *LockScreen) ask() {
 			}
 		})
 	}()
-}
-
-// Element is the lock screen.
-func (l *LockScreen) Element() giode.Element {
-	children := []giode.Element{
-		theme.Logo(84),
-		giode.Text("Serverus is locked", theme.Title.With(giode.Styles{FontSize: theme.Text2XL})),
-		giode.Text("Unlock with your fingerprint, face or device PIN.", theme.Caption),
-	}
-	if l.asking {
-		children = append(children, giode.Spinner(giode.Styles{Width: 22, Height: 22, Color: theme.Primary}))
-	} else {
-		children = append(children, l.unlock)
-	}
-	if l.message != "" {
-		children = append(children, giode.Text(l.message, theme.Caption.With(giode.Styles{Color: theme.Warning})))
-	}
-	return giode.Box(giode.Styles{Width: -1, Height: -1, FlexGrow: 1, Background: theme.Background, Align: giode.AlignCenter, Justify: giode.JustifyCenter, FlexDirection: giode.FlexDirectionColumn, Gap: theme.Space4}, children...)
 }

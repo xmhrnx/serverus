@@ -1,0 +1,24 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *ServerDialog) content() giode.Element {
+	title, subtitle := "Add a server", "Connect over SSH, Telnet or FTP, or manage this computer"
+	if !d.isNew {
+		title, subtitle = "Edit server", d.editing.Name
+	}
+	footer := []giode.Element{d.test, <box style={{FlexGrow: 1}} />, d.cancel, d.save}
+	return <widgets.DialogFrame
+		       icon="server"
+		       title={title}
+		       subtitle={subtitle}
+		       width={560}
+		       body={<box style={{Width: "fill", MaxHeight: 540}}>{d.body}</box>}
+	       >
+		       {...footer}
+	       </widgets.DialogFrame>
+}

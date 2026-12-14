@@ -1,0 +1,10 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+// FlushCard is a Card whose content touches its edges.
+func FlushCard(st giode.Styles, children ...giode.Element) giode.Element {
+	return <box style={flushBase.With(st)}>{...children}</box>
+}

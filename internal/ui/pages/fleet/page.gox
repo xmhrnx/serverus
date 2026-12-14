@@ -1,0 +1,74 @@
+package fleet
+
+import (
+	"fmt"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/dashboard"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the dashboard; open shows a server's workspace.
+func New(e *env.Env, open func(domain.Server)) *Page {
+	p := &Page{env: e, open: open}
+	p.servers = NewServersCard(e, open)
+	p.board = dashboard.New(e, domain.DashboardFleet, p.catalog(), defaultCards...)
+	p.connectAll = <widgets.Button kind={widgets.Secondary} label="Connect all" icon="plug" onClick={p.connectEvery} />
+	p.connectBtn = <widgets.NewToolButton icon="plug" tooltipText="Connect all" onClick={p.connectEvery} />
+	p.scroll = <scroll content={p.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6, Inset: 2}}} />
+	return p
+}
+
+func (p *Page) content() giode.Element {
+	rows := p.rows()
+	connected := 0
+	for _, r := range rows {
+		if r.state == session.Connected {
+			connected++
+		}
+	}
+	pad := giode.UniformInset(theme.Space6)
+	connect := giode.Element(p.connectAll)
+	if giode.Compact() {
+		pad, connect = giode.UniformInset(theme.Space3), p.connectBtn
+	}
+	caption := fmt.Sprintf("%s · %d connected", format.Count(len(rows), "server", "servers"), connected)
+	if p.board.Editing() {
+		caption = "Drag cards to move them, change their width or remove them, or add new ones."
+	}
+	header := <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+		          <stack style={{FlexGrow: 1, Gap: 3}}>
+			          <text style={theme.Title.With(giode.Styles{FontSize: theme.Text2XL})}>Overview</text>
+			          <text style={theme.Caption}>{caption}</text>
+		          </stack>
+		          <row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			          <visible if={connected < len(rows) && !p.board.Editing()}>{connect}</visible>
+			          <p.board.Controls />
+		          </row>
+	          </row>
+	return <stack style={{Gap: theme.Space4, Padding: pad, Width: "fill"}}>
+		       {header}
+		       <p.board.Grid />
+	       </stack>
+}
+
+// Layout draws the dashboard.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	if len(p.env.Repo.Servers()) == 0 {
+		view := <widgets.EmptyState
+			        icon="layout-dashboard"
+			        title="No servers yet"
+			        message="Add a server and its readings show up here, next to every other server's."
+		        />
+		return view.Layout(gtx)
+	}
+	view := <widgets.WithOverlays content={p.scroll}>{...p.board.Overlays()}</widgets.WithOverlays>
+	return view.Layout(gtx)
+}

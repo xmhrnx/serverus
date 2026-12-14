@@ -1,11 +1,8 @@
 package shell
 
 import (
-	"gioui.org/layout"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/scroll"
-
-	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 )
 
 // NavTabs is the row of page tabs under the server's header.
@@ -17,35 +14,5 @@ type NavTabs struct {
 	specs  []pageSpec
 }
 
-// NewNavTabs returns the tab row; choose runs when a tab is clicked.
-func NewNavTabs(active func() PageKind, choose func(PageKind)) *NavTabs {
-	n := &NavTabs{items: map[PageKind]*giode.PressableElement{}, active: active, choose: choose}
-	n.scroll = giode.Scroll(n.row, giode.Styles{ScrollBar: giode.ScrollBar{Hidden: true}}).Axis(giode.Horizontal)
-	for _, s := range pageSpecs {
-		spec := s
-		n.items[spec.kind] = giode.Pressable(func(ps giode.PressState) giode.Element {
-			return navTab(spec, n.active() == spec.kind, ps.Hovered)
-		}).Label(spec.label).OnClick(func(giode.ClickEvent) { n.choose(spec.kind) })
-	}
-	return n
-}
-
 // SetPages sets which tabs show.
 func (n *NavTabs) SetPages(specs []pageSpec) { n.specs = specs }
-
-func (n *NavTabs) row() giode.Element {
-	tabs := make([]giode.Element, 0, len(n.specs))
-	for _, s := range n.specs {
-		tabs = append(tabs, n.items[s.kind])
-	}
-	return giode.Row(giode.Styles{Gap: 2, Padding: giode.Inset{Left: theme.Space4, Right: theme.Space4}, Wrap: giode.WrapNoWrap}, tabs...)
-}
-
-// Layout draws the tabs; they scroll sideways when the window is too
-// narrow for all of them.
-func (n *NavTabs) Layout(gtx layout.Context) layout.Dimensions {
-	return giode.Stack(giode.Styles{Width: -1},
-		giode.Box(giode.Styles{Width: -1}, n.scroll),
-		giode.Divider(giode.Styles{Color: theme.SubtleBorder}),
-	).Layout(gtx)
-}

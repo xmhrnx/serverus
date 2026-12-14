@@ -1,6 +1,6 @@
 package scenes
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // Scene is a short animation; Draw paints it t seconds after it began.
 type Scene struct {

@@ -16,7 +16,10 @@ func (d *Dialer) dial(ctx context.Context, s domain.Server, depth int) (*Conn, e
 	if depth > maxJumpDepth {
 		return nil, errors.New("too many jump hosts: check that they don't loop")
 	}
-	cfg, err := d.clientConfig(s)
+	// Agent signers need their socket until authentication finishes.
+	handshake, cancel := context.WithCancel(ctx)
+	defer cancel()
+	cfg, err := d.clientConfig(handshake, s)
 	if err != nil {
 		return nil, err
 	}

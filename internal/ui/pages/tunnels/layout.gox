@@ -1,0 +1,51 @@
+package tunnels
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	if len(p.env.Repo.Tunnels(p.session.Server().ID)) == 0 {
+		view := <widgets.WithOverlays
+			        content={<widgets.EmptyState
+				                 icon="cable"
+				                 title="No tunnels yet"
+				                 message="Reach a database, admin panel or any service that only listens on the server's private network, as if it ran on this computer."
+			                 >
+				                 {p.add}
+			                 </widgets.EmptyState>}
+		        >
+			        {p.dialog}
+		        </widgets.WithOverlays>
+		return view.Layout(gtx)
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill"}}>
+			                 {p.header()}
+			                 <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{p.scroll}</box>
+		                 </stack>}
+	        >
+		        {p.dialog}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}
+
+// header explains tunnels next to the add button; on a phone the button
+// shrinks to an icon so the sentence keeps its width.
+func (p *Page) header() giode.Element {
+	add, pad := giode.Element(p.add), giode.Inset{Left: theme.Space4, Right: theme.Space4, Top: theme.Space4}
+	if giode.Compact() {
+		add, pad = p.addIcon, giode.Inset{Left: theme.Space3, Right: theme.Space2, Top: theme.Space2}
+	}
+	return <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: pad}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Caption}>Forward local ports through this server. Tunnels close when it disconnects.</text>
+		       </box>
+		       {add}
+	       </row>
+}

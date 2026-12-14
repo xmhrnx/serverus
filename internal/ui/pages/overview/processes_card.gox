@@ -1,0 +1,48 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// Render builds the card.
+func (c *ProcessesCard) Render() giode.Element {
+	procs, ok, err := c.data.get()
+	children := []giode.Element{<widgets.CardHeader icon="list" accent={theme.Primary} title="Top processes" caption="By CPU, refreshed every 3 s">{c.open}</widgets.CardHeader>}
+	switch {
+	case !ok && err != nil:
+		children = append(children, <text style={theme.Caption}>{err.Error()}</text>)
+	case !ok:
+		children = append(children, <text style={theme.Caption}>Reading…</text>)
+	}
+	for i, p := range procs {
+		if i == processesShown {
+			break
+		}
+		children = append(children, <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+			                            <stack style={{FlexGrow: 1, Gap: 2}}>
+				                            <text
+					                            style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium", MaxLines: 1, TextOverflow: "ellipsis"}}
+				                            >{p.Name}</text>
+				                            <text
+					                            style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+				                            >{fmt.Sprintf("%d · %s", p.PID, p.User)}</text>
+			                            </stack>
+			                            <stack style={{Width: 90, Gap: 4}}>
+				                            <text style={{Color: theme.Muted, FontSize: theme.TextXS, FontFamily: theme.Mono}}>{"CPU " + format.Percent(p.CPU)}</text>
+				                            <charts.Meter percent={min(100, p.CPU)} c={theme.Primary} height={4} />
+			                            </stack>
+			                            <stack style={{Width: 70, Gap: 4}}>
+				                            <text style={{Color: theme.Muted, FontSize: theme.TextXS, FontFamily: theme.Mono}}>{"RAM " + format.Percent(p.Memory)}</text>
+				                            <charts.Meter percent={p.Memory} c={theme.Accent} height={4} />
+			                            </stack>
+		                            </row>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>{...children}</widgets.Card>
+}

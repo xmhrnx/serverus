@@ -1,0 +1,40 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// DisksCard lists mounted file systems with their usage.
+func DisksCard(s monitor.Snapshot) giode.Element {
+	rows := []giode.Element{
+		<widgets.CardHeader
+			icon="hard-drive"
+			accent={theme.Info}
+			title="Storage"
+			caption={fmt.Sprintf("%d file systems  ·  read %s  ·  write %s", len(s.Disks), format.Rate(s.DiskReadRate), format.Rate(s.DiskWriteRate))}
+		/>,
+	}
+	for _, d := range s.Disks {
+		p := d.Percent()
+		rows = append(rows, <stack style={{Gap: 6, Width: "fill"}}>
+			                    <row style={{Gap: theme.Space2, Width: "fill", Wrap: "nowrap", Align: "center"}}>
+				                    <text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium", FontFamily: theme.Mono}}>{d.Mount}</text>
+				                    <widgets.Pill label={d.FSType} c={theme.Muted} />
+				                    <box style={{FlexGrow: 1}}>
+					                    <text style={theme.Caption.With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{d.Device}</text>
+				                    </box>
+				                    <text style={{Color: theme.Muted, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{fmt.Sprintf("%s / %s", format.Bytes(d.Used), format.Bytes(d.Total))}</text>
+			                    </row>
+			                    <charts.Meter percent={p} c={theme.Level(p)} height={6} />
+		                    </stack>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...rows}</widgets.Card>
+}

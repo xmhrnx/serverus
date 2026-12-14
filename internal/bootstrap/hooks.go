@@ -1,7 +1,7 @@
 package bootstrap
 
 import (
-	"github.com/xmhrnx/giode/system/notification"
+	"github.com/xmhrnx/giode/v2/system/notification"
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/session"
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"

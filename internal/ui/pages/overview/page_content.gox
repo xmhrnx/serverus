@@ -1,0 +1,28 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func (p *Page) content() giode.Element {
+	pad := giode.UniformInset(theme.Space6)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space3)
+	}
+	hint := "Live readings and their last few minutes"
+	if p.board.Editing() {
+		hint = "Drag cards to move them, change their width or remove them, or add new ones. The layout is shared by every server."
+	}
+	header := <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+		          <box style={{FlexGrow: 1}}>
+			          <text style={theme.Caption.With(giode.Styles{MaxLines: 2})}>{hint}</text>
+		          </box>
+		          {p.board.Controls()}
+	          </row>
+	return <stack style={{Gap: theme.Space4, Padding: pad, Width: "fill"}}>
+		       {header}
+		       {p.board.Grid()}
+	       </stack>
+}

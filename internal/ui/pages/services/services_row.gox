@@ -1,0 +1,48 @@
+package services
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// serviceRow draws one unit.
+func serviceRow(s ops.Service, selected bool, ps giode.PressState, actions giode.Element) giode.Element {
+	bg := giode.Color("transparent")
+	switch {
+	case selected:
+		bg = theme.SelectedFill
+	case ps.Hovered:
+		bg = theme.HoverFill
+	}
+	tone := stateTone(s)
+	enabled := giode.Element(<box />)
+	if s.Enabled != "" {
+		c := theme.Muted
+		if s.Enabled == "enabled" {
+			c = theme.Primary
+		}
+		enabled = <widgets.Pill label={s.Enabled} c={c} />
+	}
+	return <row
+		       style={{
+			       Width: "fill", Height: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap",
+			       Padding: giode.SymmetricInset(theme.Space4, 0), Background: bg, BorderRadius: theme.RadiusSm,
+		       }}
+	       >
+		       <widgets.StatusDot c={tone} size={10} />
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <text
+				       style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium", FontFamily: theme.Mono, TextOverflow: "ellipsis"}}
+			       >{s.Unit}</text>
+			       <text style={theme.Caption.With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{s.Description}</text>
+		       </stack>
+		       <box style={{Width: 140, Display: widgets.HiddenOnPhones()}}>
+			       <widgets.Pill label={s.Active + " · " + s.Sub} c={tone} />
+		       </box>
+		       <box style={{Width: 90, Display: widgets.HiddenOnPhones()}}>{enabled}</box>
+		       {actions}
+	       </row>
+}

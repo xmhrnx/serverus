@@ -1,0 +1,48 @@
+package system
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (f *firewall) row(i int) giode.Element {
+	if i >= len(f.rules) {
+		return <box />
+	}
+	r := f.rules[i]
+	del := f.deletes.Get(r.ID, func() *widgets.ToolButton {
+		id := r.ID
+		return <widgets.NewToolButton
+			       icon="trash-2"
+			       tooltipText="Delete the rule"
+			       onClick={func() {
+				       for _, x := range f.rules {
+					       if x.ID == id {
+						       f.remove(x)
+					       }
+				       }
+			       }}
+			       tint={theme.Danger}
+		       />
+	})
+	c := theme.Success
+	if r.Action != "ALLOW" {
+		c = theme.Danger
+	}
+	to := r.To
+	if r.V6 {
+		to += " (IPv6)"
+	}
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.Space3, 4)}}
+	       >
+		       <widgets.Pill label={r.Action} c={c} />
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium", FontFamily: theme.Mono}}>{to}</text>
+			       <text style={theme.Caption}>{"from " + r.From}</text>
+		       </stack>
+		       {del}
+	       </row>
+}

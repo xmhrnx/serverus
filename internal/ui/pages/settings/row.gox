@@ -1,0 +1,29 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// preference is one preference: its title and hint on the left, the control
+// on the right.
+func preference(title, hint string, control giode.Element) giode.Element {
+	text := []giode.Element{<text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium"}}>{title}</text>}
+	if hint != "" {
+		text = append(text, <text style={theme.Caption}>{hint}</text>)
+	}
+	if giode.Compact() {
+		// On a phone the control goes under its title, full width.
+		return <stack style={{Width: "fill", Gap: theme.Space2, Padding: giode.SymmetricInset(0, 6)}}>
+			       <stack style={{Gap: 3}}>{...text}</stack>
+			       <box style={{Width: "fill"}}>{control}</box>
+		       </stack>
+	}
+	return <row
+		       style={{Width: "fill", Gap: theme.Space4, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(0, 6)}}
+	       >
+		       <stack style={{FlexGrow: 1, Gap: 3}}>{...text}</stack>
+		       {control}
+	       </row>
+}

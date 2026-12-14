@@ -1,0 +1,48 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func themedButton(kind ButtonKind, label, icon string, extra giode.Styles) *giode.ButtonElement {
+	base := buttonBase.With(extra)
+	var b *giode.ButtonElement
+	switch kind {
+	case Secondary:
+		b = <giode.Button
+			    style={base.With(giode.Styles{Background: theme.Text, Color: theme.Text, BorderColor: theme.Border})}
+			    variant={giode.VariantOutlined}
+		    >
+			    {label}
+		    </giode.Button>
+	case Ghost:
+		b = <giode.Button
+			    style={base.With(giode.Styles{Background: theme.Text, Color: theme.Muted})}
+			    variant={giode.VariantGhost}
+		    >
+			    {label}
+		    </giode.Button>
+	case Danger:
+		b = <giode.Button style={base.With(giode.Styles{Background: theme.Danger, Color: "#ffffff"})}>{label}</giode.Button>
+	default:
+		b = <giode.Button style={base.With(giode.Styles{Background: theme.Primary, Color: theme.OnPrimary})}>{label}</giode.Button>
+	}
+	if icon != "" {
+		b.Icon(<theme.Icon name={icon} size={15} c="" />)
+	}
+	return b
+}
+
+// Button returns a themed button of the given kind, with an optional
+// leading icon.
+func Button(kind ButtonKind, label, icon string) *giode.ButtonElement {
+	return <themedButton kind={kind} label={label} icon={icon} extra={giode.Styles{}} />
+}
+
+// WideButton is Button filling the width it's given, for the actions
+// of a phone's bottom sheet.
+func WideButton(kind ButtonKind, label, icon string) *giode.ButtonElement {
+	return <themedButton kind={kind} label={label} icon={icon} extra={giode.Styles{Width: -1, Justify: giode.JustifyCenter}} />
+}

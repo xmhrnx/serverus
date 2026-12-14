@@ -1,0 +1,48 @@
+package fleet
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// historyCard draws one metric of every connected server over the last
+// few minutes, each in the server's color.
+func historyCard(icon, title string, rows []row, pick func(monitor.Charts) []float64, ceiling float64, value func(row) string) giode.Element {
+	var series []charts.Series
+	var keys []giode.Element
+	for i, r := range liveRows(rows) {
+		if i == historyLines {
+			break
+		}
+		c := giode.Color(r.server.Accent)
+		if c == "" {
+			c = giode.Color(domain.AccentFor(r.server.ID))
+		}
+		series = append(series, charts.Series{Values: pick(r.charts), Color: c})
+		keys = append(keys, <row style={{Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			                    <box style={{Width: 10, Height: 3, BorderRadius: 2, Background: c}} />
+			                    <text style={theme.Caption}>{r.server.Name}</text>
+			                    <text
+				                    style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: giode.FontWeightSemiBold, FontFamily: theme.Mono}}
+			                    >{value(r)}</text>
+		                    </row>)
+	}
+	children := []giode.Element{<widgets.CardHeader
+		                            icon={icon}
+		                            accent={theme.Primary}
+		                            title={title}
+		                            caption="Every connected server, last few minutes"
+	                            />}
+	if len(series) == 0 {
+		children = append(children, <text style={theme.Caption}>Connect servers to see them here.</text>)
+	} else {
+		children = append(children, <charts.Area props={150, monitor.HistoryLength, ceiling, series...} />,
+			<row style={{Gap: theme.Space4, Width: "fill"}}>{...keys}</row>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...children}</widgets.Card>
+}

@@ -1,0 +1,28 @@
+package services
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) body() giode.Element {
+	if _, ok := p.data.Get(); !ok {
+		if err := p.data.Err(); err != nil {
+			if err == ops.ErrNoSystemd {
+				return <widgets.EmptyState
+					       icon="layers"
+					       title="No systemd here"
+					       message="This server manages services some other way (OpenRC, runit, SysV init). Use the terminal to manage them."
+				       />
+			}
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't list services" message={err.Error()} />
+		}
+		return <widgets.Loading message="Asking systemd…" />
+	}
+	if len(p.visible()) == 0 {
+		return <widgets.EmptyState icon="layers" title="No services match" message="Try another filter." />
+	}
+	return p.list
+}

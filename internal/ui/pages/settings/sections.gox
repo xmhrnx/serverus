@@ -1,0 +1,64 @@
+package settings
+
+import (
+	"path/filepath"
+	"runtime"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/platform"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) content() giode.Element {
+	version := giode.AppVersion
+	if version == "" {
+		version = "development build"
+	}
+	pad := giode.UniformInset(theme.Space6)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space3)
+	}
+	return <box style={{Width: "fill", Justify: "center", Padding: pad}}>
+		       <stack style={{Gap: theme.Space4, Width: "fill", MaxWidth: 760}}>
+			       <text style={theme.Title.With(giode.Styles{FontSize: theme.Text2XL})}>Settings</text>
+			       <section icon="sun" title="Appearance">
+				       <preference title="Theme" hint="">{p.theme}</preference>
+				       <preference title="Background" hint={p.tone.Name()}>{p.tone}</preference>
+				       <preference title="Accent color" hint={p.highlight.Name()}>{p.highlight}</preference>
+				       {p.muggle}
+				       <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>Without Muggle mode, Serverus and friends act out a scene while something takes a while: in the corner for a new server and for transfers, and in the prompt for a shutdown, a restart or a delete.</text>
+				       <preference title="Terminal text size" hint="Applies to new terminal tabs">{p.fontSize}</preference>
+			       </section>
+			       <visible if={platform.Desktop}>
+				       <p.windowSection />
+				       <shortcutsSection />
+			       </visible>
+			       <section icon="activity" title="Monitoring">
+				       <preference title="Refresh metrics" hint="How often servers are sampled while connected">{p.interval}</preference>
+				       {p.notify}
+			       </section>
+			       <p.alerts.section />
+			       <section icon="terminal" title="Terminal & files">
+				       <preference title="Scrollback" hint="Lines each terminal remembers; applies to new tabs">{p.scrollback}</preference>
+				       <preference title="Simultaneous transfers" hint="Uploads and downloads that run at once; the rest wait their turn">{p.transfers}</preference>
+				       {p.hidden}
+				       {p.record}
+				       <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>{"Recordings keep what servers print, with its timing, as asciicast files (asciinema play replays them) in " + filepath.Join(p.dataDir, "recordings") + ". What you type isn't kept, so passwords aren't either."}</text>
+			       </section>
+			       <p.workspace.section />
+			       <section icon="shield-check" title="Safety">
+				       {p.confirm}
+				       <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>Passwords and key passphrases are kept in the system keychain (Keychain, Credential Manager, Secret Service), never in the workspace file. Host keys are verified on first connection and pinned.</text>
+				       {...p.appLockRows()}
+			       </section>
+			       <section icon="info" title="About">
+				       <widgets.KeyValue key="Version" value={version} />
+				       <widgets.KeyValue key="Platform" value={runtime.GOOS + "/" + runtime.GOARCH} />
+				       <widgets.KeyValue key="Data folder" value={p.dataDir} />
+				       <widgets.KeyValue key="Built with" value={"giode · Gio · Go " + runtime.Version()[2:]} />
+			       </section>
+		       </stack>
+	       </box>
+}

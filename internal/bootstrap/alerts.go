@@ -3,7 +3,7 @@ package bootstrap
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/system/notification"
+	"github.com/xmhrnx/giode/v2/system/notification"
 
 	"github.com/xmhrnx/serverus/internal/alerts"
 	"github.com/xmhrnx/serverus/internal/session"

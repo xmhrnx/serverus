@@ -1,0 +1,41 @@
+package overview
+
+import (
+	"fmt"
+	"sort"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// SensorsCard shows every temperature, warmest first, in columns across
+// the card. The dashboard only shows it when the machine has sensors.
+func SensorsCard(s monitor.Snapshot) giode.Element {
+	sensors := append([]monitor.Sensor(nil), s.Sensors...)
+	sort.Slice(sensors, func(i, j int) bool { return sensors[i].Celsius > sensors[j].Celsius })
+	more := ""
+	if len(sensors) > maxSensorsShown {
+		more = fmt.Sprintf("+ %d more", len(sensors)-maxSensorsShown)
+		sensors = sensors[:maxSensorsShown]
+	}
+	cells := make([]giode.Element, len(sensors))
+	for i, x := range sensors {
+		cells[i] = <sensorReading x={x} />
+	}
+	children := []giode.Element{
+		<widgets.CardHeader
+			icon="thermometer"
+			accent={theme.Warning}
+			title="Temperatures"
+			caption={fmt.Sprintf("%d sensors", len(s.Sensors))}
+		/>,
+		<widgets.Grid minWidth={200} gap={theme.Space5}>{...cells}</widgets.Grid>,
+	}
+	if more != "" {
+		children = append(children, <text style={theme.Caption}>{more}</text>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1}}>{...children}</widgets.Card>
+}

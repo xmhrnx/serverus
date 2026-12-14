@@ -1,0 +1,50 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewSidebar returns the sidebar.
+func NewSidebar(e *env.Env, actions SidebarActions) *Sidebar {
+	s := &Sidebar{env: e, actions: actions}
+	s.search = <widgets.NewSearchField placeholder="Search servers" onChange={nil} />
+	s.add = <widgets.NewToolButton icon="plus" tooltipText="Add a server" onClick={actions.Add} />
+	s.items = giode.NewKeyedCache[string, *giode.PressableElement]()
+	s.list = <scroll content={s.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 5}}} />
+	s.settings = <pressable
+		             content={func(ps giode.PressState) giode.Element {
+			             bg := giode.Color("transparent")
+			             if ps.Hovered {
+				             bg = theme.HoverFill
+			             }
+			             return <row
+				                    style={{Width: "fill", Gap: 10, Align: "center", Padding: giode.SymmetricInset(12, 10), BorderRadius: theme.RadiusMd, Background: bg}}
+			                    >
+				                    <theme.Icon name="settings" size={16} c={theme.Muted} />
+				                    <text style={{Color: theme.Text, FontSize: theme.TextBase}}>Settings</text>
+			                    </row>
+		             }}
+		             label="Settings"
+		             onClick={func(giode.ClickEvent) { actions.Settings() }}
+	             />
+
+	s.overview = navItem("layout-dashboard", "Overview", "Overview of every server", actions.OnOverview, actions.Overview)
+	s.activity = navItem("history", "Activity", "What Serverus has done", actions.OnActivity, actions.Activity)
+
+	s.menu = <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		         <iconItem icon={theme.IconSource("plug")} label="Connect" onClick={func() { s.env.Sessions.Get(s.target).Connect() }} />
+		         <iconItem icon={theme.IconSource("rotate-cw")} label="Reconnect" onClick={func() { s.env.Sessions.Get(s.target).Reconnect() }} />
+		         <iconItem icon={theme.IconSource("unplug")} label="Disconnect" onClick={func() { s.env.Sessions.Get(s.target).Disconnect() }} />
+		         <iconItem icon={theme.IconSource("sunrise")} label="Wake up" onClick={func() { s.wake(s.target) }} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("pencil")} label="Edit…" onClick={func() { actions.Edit(s.target) }} />
+		         <iconItem icon={theme.IconSource("copy")} label="Duplicate…" onClick={func() { actions.Duplicate(s.target) }} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("trash-2")} label="Delete" onClick={func() { actions.Delete(s.target) }} />
+	         </menu>
+	return s
+}

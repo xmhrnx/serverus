@@ -1,6 +1,6 @@
 package widgets
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // HiddenOnPhones is a Display value that removes an element on phones
 // (the compact layout) and keeps it elsewhere.

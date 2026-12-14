@@ -4,11 +4,11 @@ package settings
 import (
 	"time"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/dropdown"
-	"github.com/xmhrnx/giode/ui/components/scroll"
-	"github.com/xmhrnx/giode/ui/components/segmented"
-	"github.com/xmhrnx/giode/ui/components/toggle"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/env"

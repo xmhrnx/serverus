@@ -7,19 +7,48 @@ import (
 )
 
 // run copies source to destination, counting bytes as they go.
-func (j *Job) run(ctx context.Context) error {
-	src, err := j.OpenSource()
-	if err != nil {
+func (j *Job) run(ctx context.Context) (err error) {
+	defer func() {
+		if closeErr := j.closeStreams(); err == nil {
+			err = closeErr
+		}
+	}()
+	if err := ctx.Err(); err != nil {
 		return err
 	}
-	defer src.Close()
-	dst, err := j.OpenDest()
-	if err != nil {
+	if j.src == nil {
+		src, err := j.OpenSource()
+		if err != nil {
+			return err
+		}
+		j.src = src
+	}
+	// Opening the source can block. Avoid truncating the destination
+	// if cancellation happened while we waited.
+	if err := ctx.Err(); err != nil {
 		return err
 	}
-	err = j.copy(ctx, dst, src)
-	if cerr := dst.Close(); err == nil {
-		err = cerr
+	if j.dst == nil {
+		dst, err := j.OpenDest()
+		if err != nil {
+			return err
+		}
+		j.dst = dst
+	}
+	return j.copy(ctx, j.dst, j.src)
+}
+
+func (j *Job) closeStreams() error {
+	var err error
+	if j.dst != nil {
+		err = j.dst.Close()
+		j.dst = nil
+	}
+	if j.src != nil {
+		if closeErr := j.src.Close(); err == nil {
+			err = closeErr
+		}
+		j.src = nil
 	}
 	return err
 }

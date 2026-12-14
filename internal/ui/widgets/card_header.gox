@@ -1,0 +1,43 @@
+package widgets
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// CardHeader is the title row of a card: an icon badge, a title with an
+// optional caption, and trailing elements (a value, legends, actions) on
+// the right. On a narrow card the trailing elements move to a line of
+// their own under the title, so neither squeezes the other.
+func CardHeader(icon string, accent giode.Color, title, caption string, trailing ...giode.Element) giode.Element {
+	oneLine := giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis}
+	text := []giode.Element{<text style={theme.Heading.With(oneLine)}>{title}</text>}
+	if caption != "" {
+		text = append(text, <text style={theme.Caption.With(oneLine)}>{caption}</text>)
+	}
+	head := []giode.Element{}
+	if icon != "" {
+		head = append(head, <IconBadge icon={icon} c={accent} size={32} />)
+	}
+	head = append(head, <stack style={{Gap: 2, FlexGrow: 1}}>{...text}</stack>)
+	row := giode.Styles{Gap: theme.Space3, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Width: -1}
+	if len(trailing) == 0 {
+		return <row style={row}>{...head}</row>
+	}
+	return <raw
+		       fn={func(gtx layout.Context) layout.Dimensions {
+			       width := int(gtx.Metric.PxToDp(gtx.Constraints.Max.X))
+			       if width >= stackBelow(len(trailing)) {
+				       view := <row style={row}>{...append(head, trailing...)}</row>
+				       return view.Layout(gtx)
+			       }
+			       view := <stack style={{Width: "fill", Gap: theme.Space2}}>
+				               <row style={row}>{...head}</row>
+				               <row style={{Width: "fill", Gap: theme.Space3, Align: "center"}}>{...trailing}</row>
+			               </stack>
+			       return view.Layout(gtx)
+		       }}
+	       />
+}

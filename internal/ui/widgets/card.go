@@ -1,7 +1,7 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 )
@@ -16,10 +16,4 @@ var cardBase = giode.Styles{
 	BorderRadius:  theme.RadiusLg,
 	Padding:       giode.UniformInset(theme.Space5),
 	Gap:           theme.Space4,
-}
-
-// Card is a surface grouping related content. st overrides the base
-// look (padding, width, FlexGrow).
-func Card(st giode.Styles, children ...giode.Element) giode.Element {
-	return giode.Box(cardBase.With(st), children...)
 }

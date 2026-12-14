@@ -1,0 +1,34 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/dialogs/power"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewPowerControl returns the power actions for sess.
+func NewPowerControl(e *env.Env, sess *session.Session) *PowerControl {
+	p := &PowerControl{env: e, sess: sess, schedule: <power.New />}
+	p.wake = <widgets.Button kind={widgets.Secondary} label="Wake up" icon="sunrise" onClick={p.Wake} />
+	p.buildMenu()
+	return p
+}
+
+func (p *PowerControl) buildMenu() {
+	m := <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		     <iconItem icon={theme.IconSource("rotate-cw")} label="Restart…" onClick={func() { p.confirmNow(ops.PowerReboot) }} />
+		     <iconItem icon={theme.IconSource("power-off")} label="Shut down…" onClick={func() { p.confirmNow(ops.PowerOff) }} />
+		     <separator />
+		     <iconItem icon={theme.IconSource("timer")} label="Schedule a shutdown…" onClick={p.askSchedule} />
+	     </menu>
+	if p.hasPending {
+		m.IconItem(theme.IconSource("timer-off"), "Cancel the scheduled "+lower(p.pending.Action.Label()), p.cancelScheduled)
+	}
+	p.menu, p.menuFor = m, p.hasPending
+	p.trigger = m.Trigger(<widgets.NewToolButton icon="power" tooltipText="Power" onClick={nil} />)
+}

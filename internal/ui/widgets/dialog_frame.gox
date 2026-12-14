@@ -1,0 +1,37 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// DialogFrame lays out a dialog's content: an icon and title with a
+// subtitle, the body, and the buttons right-aligned in the footer. width
+// is the dialog's width in dp on a large window.
+func DialogFrame(icon, title, subtitle string, width int, body giode.Element, footer ...giode.Element) giode.Element {
+	wrap := giode.WrapNoWrap
+	if giode.Compact() {
+		wrap = giode.WrapWrap
+	}
+	return <stack style={{Gap: theme.Space5, Width: "fill", MaxWidth: properties.MaxWidth(width)}}>
+		       <row style={{Gap: theme.Space3, Align: "center", Wrap: "nowrap", Width: "fill"}}>
+			       <visible if={icon != ""}>
+				       <IconBadge icon={icon} c={theme.Primary} size={40} />
+			       </visible>
+			       <stack style={{Gap: 3, FlexGrow: 1}}>
+				       <text style={theme.Title.With(giode.Styles{FontSize: theme.TextLg})}>{title}</text>
+				       <visible if={subtitle != ""}>
+					       <text style={theme.Caption}>{subtitle}</text>
+				       </visible>
+			       </stack>
+		       </row>
+		       <visible if={body != nil}>{body}</visible>
+		       <visible if={len(footer) > 0}>
+			       <row style={{Width: "fill", Gap: theme.Space2, Justify: "end", Align: "center", Wrap: wrap, Margin: giode.Inset{Top: theme.Space2}}}>
+				       {...footer}
+			       </row>
+		       </visible>
+	       </stack>
+}

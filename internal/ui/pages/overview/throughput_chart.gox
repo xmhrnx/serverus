@@ -1,0 +1,24 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// ThroughputChart plots network traffic in and out.
+func ThroughputChart(s monitor.Snapshot, c monitor.Charts) giode.Element {
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>
+		       <widgets.CardHeader icon="arrow-up-down" accent={theme.Info} title="Network traffic" caption="All interfaces">
+			       <legend c={theme.Info} label="In" value={format.Rate(s.NetRxRate)} />
+			       <legend c={theme.Warning} label="Out" value={format.Rate(s.NetTxRate)} />
+		       </widgets.CardHeader>
+		       <charts.Area
+			       props={150, monitor.HistoryLength, 0, charts.Series{Values: c.NetRx, Color: theme.Info, Fill: true}, charts.Series{Values: c.NetTx, Color: theme.Warning}}
+		       />
+	       </widgets.Card>
+}

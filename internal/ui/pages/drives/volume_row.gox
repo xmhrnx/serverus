@@ -1,0 +1,18 @@
+package drives
+
+import (
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewVolumeRow returns a row for the page's volumes.
+func NewVolumeRow(p *Page) *VolumeRow {
+	r := &VolumeRow{page: p}
+	r.mount = <widgets.Button kind={widgets.Primary} label="Mount" icon="plug" onClick={func() { p.Mount(r.volume) }} />
+	r.unmount = <widgets.Button kind={widgets.Secondary} label="Unmount" icon="unplug" onClick={func() { p.Unmount(r.volume) }} />
+	r.open = <widgets.NewToolButton icon="folder-open" tooltipText="Open in Files" onClick={func() { p.Open(r.volume) }} />
+	r.mountTo = <widgets.NewToolButton icon="folder-input" tooltipText="Mount to a folder…" onClick={func() { p.MountTo(r.volume) }} />
+	r.mountIcon = <widgets.NewToolButton icon="plug" tooltipText="Mount" onClick={func() { p.Mount(r.volume) }} tint={theme.Primary} />
+	r.unmountIcon = <widgets.NewToolButton icon="unplug" tooltipText="Unmount" onClick={func() { p.Unmount(r.volume) }} />
+	return r
+}

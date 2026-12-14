@@ -1,0 +1,43 @@
+package shell
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// NewNavTabs returns the tab row; choose runs when a tab is clicked.
+func NewNavTabs(active func() PageKind, choose func(PageKind)) *NavTabs {
+	n := &NavTabs{items: map[PageKind]*giode.PressableElement{}, active: active, choose: choose}
+	n.scroll = <scroll content={n.row} style={{ScrollBar: giode.ScrollBar{Hidden: true}}} axis={giode.Horizontal} />
+	for _, s := range pageSpecs {
+		spec := s
+		n.items[spec.kind] = <pressable
+			                     content={func(ps giode.PressState) giode.Element {
+				                     return <navTab s={spec} active={n.active() == spec.kind} hovered={ps.Hovered} />
+			                     }}
+			                     label={spec.label}
+			                     onClick={func(giode.ClickEvent) { n.choose(spec.kind) }}
+		                     />
+	}
+	return n
+}
+
+func (n *NavTabs) row() giode.Element {
+	tabs := make([]giode.Element, 0, len(n.specs))
+	for _, s := range n.specs {
+		tabs = append(tabs, n.items[s.kind])
+	}
+	return <row style={{Gap: 2, Padding: giode.Inset{Left: theme.Space4, Right: theme.Space4}, Wrap: "nowrap"}}>{...tabs}</row>
+}
+
+// Layout draws the tabs; they scroll sideways when the window is too
+// narrow for all of them.
+func (n *NavTabs) Layout(gtx layout.Context) layout.Dimensions {
+	view := <stack style={{Width: "fill"}}>
+		        <box style={{Width: "fill"}}>{n.scroll}</box>
+		        <divider style={{Color: theme.SubtleBorder}} />
+	        </stack>
+	return view.Layout(gtx)
+}

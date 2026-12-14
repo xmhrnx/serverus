@@ -38,8 +38,11 @@ func (s *Session) finish(err error) {
 		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrClosedPipe) {
 			s.err = err
 		}
-		s.shell.Close()
-		s.Screen.Close()
+		closeErr := s.shell.Close()
+		if closeErr == io.EOF || closeErr == io.ErrClosedPipe {
+			closeErr = nil
+		}
+		s.err = errors.Join(s.err, closeErr, s.Screen.Close())
 		close(s.done)
 		if s.Screen.onChange != nil {
 			s.Screen.onChange()

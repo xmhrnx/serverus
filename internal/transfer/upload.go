@@ -4,15 +4,16 @@ import (
 	"io"
 	"os"
 	"path"
+	"path/filepath"
 
 	"github.com/xmhrnx/serverus/internal/transport"
 )
 
-func uploadJob(serverID string, fsys transport.FileSystem, local, remote string, size int64, onDone func()) *Job {
+func uploadJob(serverID string, fsys transport.FileSystem, dir, rel, remote string, size int64, onDone func()) *Job {
 	return &Job{
 		ServerID: serverID, Direction: Upload, Name: path.Base(remote),
-		From: local, To: remote, Size: size,
-		OpenSource: func() (io.ReadCloser, error) { return os.Open(local) },
+		From: filepath.Join(dir, rel), To: remote, Size: size,
+		OpenSource: func() (io.ReadCloser, error) { return os.OpenInRoot(dir, rel) },
 		OpenDest:   func() (io.WriteCloser, error) { return fsys.Create(remote) },
 		OnDone:     onDone,
 	}
@@ -24,8 +25,13 @@ func (q *Queue) UploadStream(serverID string, fsys transport.FileSystem, r io.Re
 	remote := path.Join(dir, name)
 	q.Add(&Job{
 		ServerID: serverID, Direction: Upload, Name: name, From: name, To: remote, Size: size,
-		OpenSource: func() (io.ReadCloser, error) { return r, nil },
-		OpenDest:   func() (io.WriteCloser, error) { return fsys.Create(remote) },
-		OnDone:     onDone,
+		src: r,
+		OpenDest: func() (io.WriteCloser, error) {
+			if err := validateName(name); err != nil {
+				return nil, err
+			}
+			return fsys.Create(remote)
+		},
+		OnDone: onDone,
 	})
 }

@@ -1,0 +1,16 @@
+package theme
+
+import (
+	_ "image/png" // the app icon is a PNG
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+// Logo draws the app icon at size dp.
+func Logo(size int) giode.Element {
+	if logo == nil {
+		return <box style={{Width: properties.Width(size), Height: properties.Height(size)}} />
+	}
+	return <image image={logo} style={{Width: properties.Width(size), Height: properties.Height(size), Fit: giode.FitContain}} />
+}

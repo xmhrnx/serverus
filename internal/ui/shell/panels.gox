@@ -1,0 +1,60 @@
+package shell
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (s *Sidebar) content() giode.Element {
+	groups, byGroup := s.filtered()
+	rows := []giode.Element{}
+	for _, g := range groups {
+		rows = append(rows, groupHeader(g, len(byGroup[g])))
+		for _, srv := range byGroup[g] {
+			rows = append(rows, s.item(srv))
+		}
+	}
+	if len(rows) == 0 {
+		rows = append(rows, <box style={{Padding: giode.UniformInset(theme.Space4)}}>
+			                    <text style={theme.Caption}>No servers match the search.</text>
+		                    </box>)
+	}
+	return <stack
+		       style={{Width: "fill", Gap: 2, Padding: giode.Inset{Left: theme.Space3, Right: theme.Space3, Bottom: theme.Space3}}}
+	       >
+		       {...rows}
+	       </stack>
+}
+
+// Layout draws the sidebar.
+func (s *Sidebar) Layout(gtx layout.Context) layout.Dimensions {
+	view := <widgets.WithOverlays
+		        content={<stack
+			                 style={{
+				                 Width: theme.SidebarWidth, Height: "fill", Background: theme.Sidebar,
+			                 }}
+		                 >
+			                 <row
+				                 style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap", Padding: giode.Inset{Left: theme.Space4, Right: theme.Space3, Top: theme.Space4, Bottom: theme.Space2}}}
+			                 >
+				                 <box style={{FlexGrow: 1}}>{s.search}</box>
+				                 {s.add}
+			                 </row>
+			                 <stack
+				                 style={{Width: "fill", Gap: 2, Padding: giode.Inset{Left: theme.Space3, Right: theme.Space3, Bottom: theme.Space2}}}
+			                 >
+				                 {s.overview}
+				                 {s.activity}
+			                 </stack>
+			                 <box style={{FlexGrow: 1, Width: "fill", Height: "fill"}}>{s.list}</box>
+			                 <divider style={{Color: theme.SubtleBorder}} />
+			                 <row style={{Width: "fill", Gap: 2, Align: "center", Wrap: "nowrap", Padding: giode.UniformInset(theme.Space3)}}>{...append([]giode.Element{<box style={{FlexGrow: 1}}>{s.settings}</box>}, s.tools()...)}</row>
+		                 </stack>}
+	        >
+		        {s.menu}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

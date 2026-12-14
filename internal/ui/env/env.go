@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/audit"
 	"github.com/xmhrnx/serverus/internal/session"
@@ -109,5 +109,7 @@ func (e *Env) Record(server, action, detail string, err error) {
 	if err != nil {
 		entry.Error = err.Error()
 	}
-	_ = e.Activity.Record(entry)
+	if writeErr := e.Activity.Record(entry); writeErr != nil {
+		e.App.Post(func() { e.Fail("Save activity", writeErr) })
+	}
 }

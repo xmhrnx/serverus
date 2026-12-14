@@ -1,0 +1,53 @@
+package docker
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// containerRow draws one container.
+func containerRow(c ops.Container, selected bool, ps giode.PressState, actions giode.Element) giode.Element {
+	bg := giode.Color("transparent")
+	switch {
+	case selected:
+		bg = theme.SelectedFill
+	case ps.Hovered:
+		bg = theme.HoverFill
+	}
+	usage := ""
+	if c.CPU != "" {
+		usage = "CPU " + c.CPU + "  ·  " + c.Memory
+	}
+	ports := c.Ports
+	if ports == "" {
+		ports = "no published ports"
+	}
+	return <row
+		       style={{
+			       Width: "fill", Height: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap",
+			       Padding: giode.SymmetricInset(theme.Space4, 0), Background: bg, BorderRadius: theme.RadiusSm,
+		       }}
+	       >
+		       <widgets.IconBadge icon="container" c={stateTone(c)} size={34} />
+		       <stack style={{FlexGrow: 2, Gap: 2, Width: "fill"}}>
+			       <text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium", TextOverflow: "ellipsis"}}>{c.Name}</text>
+			       <text style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono, TextOverflow: giode.TextOverflowEllipsis})}>{c.Image}</text>
+			       <text
+				       style={{Color: stateTone(c), FontSize: theme.TextXS, Display: widgets.ShownOnPhones(), TextOverflow: "ellipsis"}}
+			       >{c.Status}</text>
+		       </stack>
+		       <stack style={{FlexGrow: 2, Gap: 2, Width: "fill", Display: widgets.HiddenOnPhones()}}>
+			       <text style={{Color: stateTone(c), FontSize: theme.TextSm, TextOverflow: "ellipsis"}}>{c.Status}</text>
+			       <text
+				       style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, FontFamily: theme.Mono, TextOverflow: giode.TextOverflowEllipsis})}
+			       >{ports}</text>
+		       </stack>
+		       <box style={{Width: 200, Display: widgets.HiddenOnPhones()}}>
+			       <text style={{Color: theme.Muted, FontSize: theme.TextXS, FontFamily: theme.Mono, TextOverflow: "ellipsis"}}>{usage}</text>
+		       </box>
+		       {actions}
+	       </row>
+}

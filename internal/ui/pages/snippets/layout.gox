@@ -1,0 +1,33 @@
+package snippets
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	search, add := giode.Element(<box style={{Width: 320}}>{p.search}</box>), giode.Element(p.add)
+	pad := giode.Inset{Left: theme.Space4, Right: theme.Space4, Top: theme.Space4}
+	if giode.Compact() {
+		search, add = <box style={{Width: "fill"}}>{p.search}</box>, p.addIcon
+		pad = giode.Inset{Left: theme.Space2, Right: theme.Space2, Top: theme.Space2}
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill"}}>
+			                 <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: pad}}>
+				                 <box style={{FlexGrow: 1}}>{search}</box>
+				                 {add}
+			                 </row>
+			                 <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{p.scroll}</box>
+		                 </stack>}
+	        >
+		        {p.edit}
+		        {p.broadcast}
+		        {p.output}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

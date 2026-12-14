@@ -1,0 +1,122 @@
+package system
+
+import (
+	"errors"
+	"time"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func newLogs(p *Page) *logs {
+	l := &logs{p: p, data: async.NewResource[[]ops.LogEntry](p.env.Invalidate)}
+	sel := giode.Styles{Width: 190, Background: theme.Sunken, Color: theme.Text, BorderColor: theme.Border, BorderRadius: theme.RadiusMd}
+	labels := func(n int, at func(int) string) []string {
+		out := make([]string, n)
+		for i := range out {
+			out[i] = at(i)
+		}
+		return out
+	}
+	l.priority = <giode.Input.Select
+		             props={sel, labels(len(priorities), func(i int) string { return priorities[i].label })...}
+		             onChange={func(int) { l.load() }}
+	             />
+	l.period = <giode.Input.Select
+		           props={sel, labels(len(periods), func(i int) string { return periods[i].label })...}
+		           onChange={func(int) { l.load() }}
+	           />
+	l.period.SetSelected(1)
+	l.unit = <widgets.CodeField placeholder="Any service (nginx.service)" submit={func(string) { l.load() }} />
+	l.grep = <widgets.NewSearchField placeholder="Search the messages" onChange={nil} />
+	l.follow = <widgets.NewToolButton
+		           icon="play"
+		           tooltipText="Follow: read new messages every few seconds"
+		           onClick={func() { l.live = !l.live }}
+	           />
+	l.refresh = <widgets.NewToolButton icon="refresh-cw" tooltipText="Search" onClick={l.load} />
+	l.list = <virtualList
+		         count={func() int { return len(l.entries) }}
+		         itemHeight={40}
+		         item={l.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		         clickFocusesRow={false}
+	         />
+	return l
+}
+
+func (l *logs) Layout(gtx layout.Context) layout.Dimensions {
+	if _, ok := l.data.Get(); !ok && !l.data.Loading() && l.data.Err() == nil {
+		l.load()
+	}
+	if l.live && !l.data.Loading() && time.Since(l.data.LoadedAt()) >= followEvery {
+		l.load()
+	}
+	if l.live {
+		l.follow.SetIcon("circle-stop")
+		l.follow.Tint(theme.Primary)
+	} else {
+		l.follow.SetIcon("play")
+		l.follow.Tint(theme.Muted)
+	}
+	l.entries, _ = l.data.Get()
+	var body giode.Element = l.list
+	err := l.data.Err()
+	switch {
+	case errors.Is(err, ops.ErrNoSystemd):
+		body = <widgets.EmptyState
+			       icon="scroll-text"
+			       title="No systemd journal"
+			       message="This server keeps its logs some other way. Look in /var/log in Files."
+		       />
+	case err != nil && len(l.entries) == 0:
+		body = <widgets.EmptyState icon="circle-alert" title="Couldn't read the journal" message={err.Error()} />
+	case !l.data.LoadedAt().IsZero() && len(l.entries) == 0:
+		body = <widgets.EmptyState
+			       icon="search"
+			       title="No messages"
+			       message="Nothing matches. Try a longer period or fewer filters."
+		       />
+	case len(l.entries) == 0:
+		body = <widgets.Loading message="Reading the journal…" />
+	}
+	var filters giode.Element
+	if giode.Compact() {
+		filters = <stack style={{Width: "fill", Gap: theme.Space2}}>
+			          <row style={{Width: "fill", Gap: theme.Space2, Wrap: "nowrap"}}>
+				          <box style={{FlexGrow: 1}}>{l.grep}</box>
+				          {l.refresh}
+				          {l.follow}
+			          </row>
+			          <row style={{Width: "fill", Gap: theme.Space2}}>
+				          {l.priority}
+				          {l.period}
+				          <box style={{Width: "fill"}}>{l.unit}</box>
+			          </row>
+		          </stack>
+	} else {
+		filters = <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			          <box style={{FlexGrow: 1, Width: "fill"}}>{l.grep}</box>
+			          <box style={{Width: 200}}>{l.unit}</box>
+			          {l.priority}
+			          {l.period}
+			          {l.refresh}
+			          {l.follow}
+		          </row>
+	}
+	content := <stack style={{Width: "fill", Height: "fill", Gap: theme.Space3}}>
+		           {filters}
+		           <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1, Padding: giode.UniformInset(6)}}>{body}</widgets.FlushCard>
+	           </stack>
+	view := <widgets.WithOverlays content={content}>
+		        <visible if={l.live && !l.data.Loading() && !l.data.LoadedAt().IsZero()}>
+			        <widgets.RefreshAt t={l.data.LoadedAt().Add(followEvery)} />
+		        </visible>
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

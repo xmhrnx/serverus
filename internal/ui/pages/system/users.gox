@@ -1,0 +1,97 @@
+package system
+
+import (
+	"fmt"
+	"strings"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func newUsers(p *Page) *users {
+	u := &users{p: p, data: async.NewResource[ops.AccountsInfo](p.env.Invalidate)}
+	u.add = <widgets.Button kind={widgets.Primary} label="Add user" icon="user-plus" onClick={u.askAdd} />
+	u.refresh = <widgets.NewToolButton icon="refresh-cw" tooltipText="Refresh" onClick={u.load} />
+	u.system = <widgets.NewToolButton icon="eye-off" tooltipText="Show system accounts" onClick={func() { u.all = !u.all }} />
+
+	u.signOut = giode.NewKeyedCache[loginKey, *giode.ButtonElement]()
+	u.rows = giode.NewKeyedCache[string, *giode.PressableElement]()
+	u.current = map[string]ops.Account{}
+	u.scroll = <scroll content={u.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+	return u
+}
+
+func (u *users) content() giode.Element {
+	info, ok := u.data.Get()
+	if !ok {
+		if err := u.data.Err(); err != nil {
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't read the users" message={err.Error()} />
+		}
+		return <widgets.Loading message="Reading the users…" />
+	}
+	people := []giode.Element{<widgets.CardHeader icon="users" accent={theme.Primary} title="Users" caption="Click one for its actions">
+		                          {u.system}
+		                          {u.refresh}
+		                          {u.add}
+	                          </widgets.CardHeader>}
+	for _, a := range info.Accounts {
+		if u.all || a.Person() {
+			people = append(people, u.accountRow(a))
+		}
+	}
+	online := []giode.Element{<widgets.CardHeader
+		                          icon="plug"
+		                          accent={theme.Success}
+		                          title="Signed in now"
+		                          caption={fmt.Sprintf("%d sessions", len(info.Online))}
+	                          />}
+	for _, l := range info.Online {
+		btn := u.signOut.Get(loginKey{l.User, l.Terminal}, func() *giode.ButtonElement {
+			return <widgets.Button kind={widgets.Ghost} label="Sign out" icon="unplug" onClick={func() { u.endSession(l) }} />
+		})
+		from := l.From
+		if from == "" {
+			from = "this machine"
+		}
+		online = append(online, <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+			                        <stack style={{FlexGrow: 1, Gap: 2}}>
+				                        <text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium"}}>{l.User + "  ·  " + l.Terminal}</text>
+				                        <text style={theme.Caption}>{"since " + l.Since + " from " + from}</text>
+			                        </stack>
+			                        {btn}
+		                        </row>)
+	}
+	recent := <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space2}}>
+		          <widgets.CardHeader icon="history" accent={theme.Info} title="Recent sign-ins" caption="From last" />
+		          <text style={{Color: theme.Muted, FontSize: theme.TextXS, FontFamily: theme.Mono, LineHeight: 17}}>{strings.Join(info.Recent, "\n")}</text>
+	          </widgets.Card>
+	return <stack style={{Width: "fill", Gap: theme.Space3, Padding: giode.Inset{Right: theme.Space2}}}>
+		       <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space2}}>{...people}</widgets.Card>
+		       <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...online}</widgets.Card>
+		       {recent}
+	       </stack>
+}
+
+func (u *users) Layout(gtx layout.Context) layout.Dimensions {
+	if _, ok := u.data.Get(); !ok && !u.data.Loading() && u.data.Err() == nil {
+		u.load()
+	}
+	if u.all {
+		u.system.SetIcon("eye")
+		u.system.SetTooltip("Hide system accounts")
+	} else {
+		u.system.SetIcon("eye-off")
+		u.system.SetTooltip("Show system accounts")
+	}
+	overlays := []giode.Element{}
+	if u.menu != nil {
+		overlays = append(overlays, u.menu)
+	}
+	view := <widgets.WithOverlays content={u.scroll}>{...overlays}</widgets.WithOverlays>
+	return view.Layout(gtx)
+}

@@ -1,0 +1,20 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// Pill is a small rounded label tinted with c: states, tags, counts.
+func Pill(label string, c giode.Color) giode.Element {
+	return <box
+		       style={{
+			       Background:   theme.Tint(c, 0.16),
+			       BorderRadius: theme.RadiusFull,
+			       Padding:      giode.SymmetricInset(8, 2),
+		       }}
+	       >
+		       <text style={{Color: c, FontSize: theme.TextXS, FontWeight: giode.FontWeightSemiBold}}>{label}</text>
+	       </box>
+}

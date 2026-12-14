@@ -4,12 +4,11 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/sheet"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/sheet"
 
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ui/env"
-	"github.com/xmhrnx/serverus/internal/ui/theme"
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
@@ -38,33 +37,6 @@ type Board struct {
 	picker   *sheet.Sheet
 	// dragging is the kind of the card being dragged, "" when none.
 	dragging string
-}
-
-// New returns a board saved as name, offering specs, showing defaults
-// (kinds, at their specs' sizes) until the user arranges it.
-func New(e *env.Env, name string, specs []Spec, defaults ...string) *Board {
-	b := &Board{env: e, name: name, specs: specs, byKind: map[string]Spec{}}
-	for _, s := range specs {
-		b.byKind[s.Kind] = s
-	}
-	for _, k := range defaults {
-		if s, ok := b.byKind[k]; ok {
-			b.defaults = append(b.defaults, domain.DashboardCard{Kind: k, Size: s.Size})
-		}
-	}
-	b.edit = widgets.Button(widgets.Secondary, "Customize", "layout-dashboard").OnClick(func() { b.editing = true })
-	b.editTool = widgets.NewToolButton("layout-dashboard", "Customize the cards", func() { b.editing = true })
-	b.done = widgets.Button(widgets.Primary, "Done", "check").OnClick(func() { b.editing = false })
-	b.add = widgets.Button(widgets.Secondary, "Add a card", "plus").OnClick(b.openPicker)
-	b.reset = widgets.Button(widgets.Ghost, "Reset", "rotate-ccw").OnClick(b.confirmReset)
-	b.addTool = widgets.NewToolButton("plus", "Add a card", b.openPicker).Tint(theme.Primary)
-	b.resetTool = widgets.NewToolButton("rotate-ccw", "Reset to the default cards", b.confirmReset)
-	b.doneTool = widgets.NewToolButton("check", "Done", func() { b.editing = false }).Tint(theme.Primary)
-	b.controls = giode.NewKeyedCache[string, *controls]()
-	b.picks = giode.NewKeyedCache[string, *giode.ButtonElement]()
-	b.picker = giode.Sheet(&b.picking, b.pickerContent, giode.Styles{Background: theme.Surface, Color: theme.Text}).
-		Title("Add a card").Adaptive(true)
-	return b
 }
 
 // Editing reports whether the board is being customized.

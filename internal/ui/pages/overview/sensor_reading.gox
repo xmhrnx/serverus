@@ -1,0 +1,29 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// sensorReading is one sensor: its name and temperature over a bar
+// filled toward its critical point.
+func sensorReading(x monitor.Sensor) giode.Element {
+	c := []giode.Color{theme.Success, theme.Warning, theme.Danger}[x.Level()]
+	crit := x.Critical
+	if crit <= 0 {
+		crit = 100
+	}
+	return <stack style={{Gap: 5, Width: "fill"}}>
+		       <row style={{Justify: giode.JustifySpaceBetween, Width: "fill", Wrap: "nowrap", Gap: theme.Space2}}>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{x.Name}</text>
+			       </box>
+			       <text style={{Color: c, FontSize: theme.TextSm, FontWeight: giode.FontWeightSemiBold, FontFamily: theme.Mono}}>{format.Celsius(x.Celsius)}</text>
+		       </row>
+		       <charts.Meter percent={x.Celsius / crit * 100} c={c} height={5} />
+	       </stack>
+}

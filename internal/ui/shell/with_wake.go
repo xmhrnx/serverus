@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // withWake adds the Wake-on-LAN button to actions when the server has a

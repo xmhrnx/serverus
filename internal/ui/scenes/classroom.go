@@ -3,7 +3,7 @@ package scenes
 import (
 	"math"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // classroom: the dungeon classroom. Serverus walks in from the door,

@@ -1,0 +1,19 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func (d *OutputDialog) text() giode.Element {
+	s, _ := d.data.Get()
+	if s == "" {
+		s = "(no output)"
+	}
+	return <box style={{Padding: giode.UniformInset(theme.Space3), Width: "fill"}}>
+		       <selectionArea key="output">
+			       <text style={theme.Code.With(giode.Styles{LineHeight: 18})}>{s}</text>
+		       </selectionArea>
+	       </box>
+}

@@ -25,8 +25,7 @@ func (s *shell) Read(p []byte) (int, error) {
 			}
 		}
 		if err != nil {
-			s.c.err = err
-			s.c.Close()
+			s.c.closeWithError(err)
 			return 0, err
 		}
 	}

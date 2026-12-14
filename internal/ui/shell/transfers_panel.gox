@@ -1,0 +1,17 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewTransfersPanel returns the panel.
+func NewTransfersPanel(e *env.Env) *TransfersPanel {
+	t := &TransfersPanel{env: e}
+	t.scroll = <scroll content={t.list} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 5}}} />
+	t.clear = <widgets.Button kind={widgets.Ghost} label="Clear finished" icon="" onClick={e.Transfers.ClearFinished} />
+	t.cancels = giode.NewKeyedCache[int, *widgets.ToolButton]()
+	return t
+}

@@ -1,0 +1,19 @@
+package shell
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// groupHeader labels a group of servers in the sidebar.
+func groupHeader(name string, count int) giode.Element {
+	return <row
+		       style={{Width: "fill", Justify: giode.JustifySpaceBetween, Padding: giode.Inset{Left: 10, Right: 10, Top: theme.Space4, Bottom: 6}}}
+	       >
+		       <text style={theme.Overline}>{name}</text>
+		       <text style={theme.Overline}>{fmt.Sprint(count)}</text>
+	       </row>
+}

@@ -1,0 +1,14 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+// WakeButton is the wake action for the disconnected panel, nil when
+// the server can't be woken.
+func (p *PowerControl) WakeButton() giode.Element {
+	if !p.sess.Server().CanWake() {
+		return nil
+	}
+	return p.wake
+}

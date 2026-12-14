@@ -1,0 +1,38 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NetworkCard lists interfaces with their current rates and totals.
+func NetworkCard(s monitor.Snapshot) giode.Element {
+	rows := []giode.Element{<widgets.CardHeader
+		                        icon="network"
+		                        accent={theme.Accent}
+		                        title="Interfaces"
+		                        caption={fmt.Sprintf("%d active", len(s.Net))}
+	                        />}
+	for _, n := range s.Net {
+		rows = append(rows, <row
+			                    style={{Gap: theme.Space3, Width: "fill", Wrap: "nowrap", Align: "center", Padding: giode.SymmetricInset(0, 4)}}
+		                    >
+			                    <theme.Icon name="wifi" size={15} c={theme.Muted} />
+			                    <stack style={{Gap: 2, FlexGrow: 1}}>
+				                    <text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium", FontFamily: theme.Mono}}>{n.Interface}</text>
+				                    <text style={theme.Caption}>{fmt.Sprintf("Total ↓ %s  ↑ %s", format.Bytes(n.RxTotal), format.Bytes(n.TxTotal))}</text>
+			                    </stack>
+			                    <stack style={{Gap: 2, Align: giode.AlignEnd}}>
+				                    <text style={{Color: theme.Info, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{"↓ " + format.Rate(n.RxRate)}</text>
+				                    <text style={{Color: theme.Warning, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{"↑ " + format.Rate(n.TxRate)}</text>
+			                    </stack>
+		                    </row>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...rows}</widgets.Card>
+}

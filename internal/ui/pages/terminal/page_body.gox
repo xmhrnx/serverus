@@ -1,0 +1,38 @@
+package terminal
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) body() giode.Element {
+	t := p.current()
+	if t == nil {
+		return <widgets.EmptyState icon="terminal" title="No shells open" message="">{p.reopen}</widgets.EmptyState>
+	}
+	switch {
+	case t.opening && t.shell == nil:
+		return <widgets.Loading message="Starting a shell…" />
+	case t.err != nil:
+		return <widgets.EmptyState icon="circle-alert" title="Couldn't start a shell" message={t.err.Error()}>
+			       {p.reopen}
+			       {p.closeEnded}
+		       </widgets.EmptyState>
+	case t.ended():
+		msg := "The shell exited."
+		if err := t.shell.Err(); err != nil {
+			msg = err.Error()
+		}
+		return <box style={{Width: "fill", Height: "fill"}}>
+			       {t.view}
+			       <box
+				       style={{Position: giode.PositionAbsolute, Left: giode.Flush, Right: giode.Flush, Bottom: theme.Space6, Justify: "center"}}
+			       >
+				       {p.endedCard(msg)}
+			       </box>
+		       </box>
+	}
+	return t.view
+}

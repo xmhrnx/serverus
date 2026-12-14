@@ -1,0 +1,95 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/platform"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/transport"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the file manager for s, starting in the home directory.
+func New(e *env.Env, s *session.Session) *Page {
+	p := &Page{env: e, session: s}
+	p.data = async.NewResource[listing](e.Invalidate)
+	p.filter = <widgets.NewSearchField placeholder="Filter this folder" onChange={nil} />
+	p.crumbs = NewBreadcrumb(func() string { return p.cwd }, p.navigate)
+	current := func() (int, bool) { return int(p.sortBy), p.desc }
+	sortBy := func(c int) { p.sort(column(c)) }
+	p.headers = []*widgets.SortHeader{
+		<widgets.NewSortHeader props={"Name", int(byName), 0, current, sortBy} />,
+		<widgets.NewSortHeader props={"Size", int(bySize), sizeWidth, current, sortBy} />,
+		<widgets.NewSortHeader props={"Modified", int(byModified), modifiedWidth, current, sortBy} />,
+	}
+	p.rows = giode.NewKeyedCache[string, *giode.PressableElement]()
+	p.list = <virtualList
+		         count={func() int { return len(p.visible()) }}
+		         itemHeight={38}
+		         item={p.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		         clickFocusesRow={false}
+		         onActivate={func(i int) {
+			         if v := p.visible(); i < len(v) {
+				         p.activate(v[i])
+			         }
+		         }}
+	         />
+	p.phoneList = <virtualList
+		              count={func() int { return len(p.visible()) }}
+		              itemHeight={54}
+		              item={p.row}
+		              style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		              clickFocusesRow={false}
+		              onActivate={func(i int) {
+			              if v := p.visible(); i < len(v) {
+				              p.activate(v[i])
+			              }
+		              }}
+	              />
+
+	p.backBtn = <widgets.NewToolButton icon="arrow-left" tooltipText="Back" onClick={p.goBack} />
+	p.upBtn = <widgets.NewToolButton
+		          icon="arrow-up"
+		          tooltipText="Parent folder"
+		          onClick={func() { p.navigate(transport.Parent(p.cwd)) }}
+	          />
+	p.homeBtn = <widgets.NewToolButton icon="house" tooltipText="Home folder" onClick={p.goHome} />
+	p.refreshBtn = <widgets.NewToolButton icon="refresh-cw" tooltipText="Refresh" onClick={p.refresh} />
+	p.hiddenBtn = <widgets.NewToolButton icon="eye-off" tooltipText="Show hidden files" onClick={p.toggleHidden} />
+	p.newFolder = <widgets.NewToolButton icon="folder-plus" tooltipText="New folder" onClick={p.askNewFolder} />
+	p.newFile = <widgets.NewToolButton icon="file-plus" tooltipText="New file" onClick={p.askNewFile} />
+	p.upload = <widgets.Button kind={widgets.Primary} label="Upload" icon="upload" onClick={p.pickUploads} />
+	p.uploadIcon = <widgets.NewToolButton icon="upload" tooltipText="Upload" onClick={p.pickUploads} tint={theme.Primary} />
+	p.uploadMenu = <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		               <iconItem icon={theme.IconSource("file-plus")} label="Upload files…" onClick={p.pickUploads} />
+		               <iconItem icon={theme.IconSource("folder-plus")} label="Upload a folder…" onClick={p.pickFolderUpload} />
+	               </menu>
+	p.uploadTool, p.uploadWide = p.uploadIcon, p.upload
+	if platform.Desktop {
+		// Phones hand apps no folder paths, so they upload files only.
+		p.uploadTool = p.uploadMenu.Trigger(<widgets.NewToolButton icon="upload" tooltipText="Upload" onClick={nil} tint={theme.Primary} />)
+		p.uploadWide = p.uploadMenu.Trigger(<widgets.Button kind={widgets.Primary} label="Upload" icon="upload" />)
+	}
+
+	p.names = NewNameDialog()
+	p.chmod = NewChmodDialog()
+	p.sudo = &Sudo{env: e, files: p.rootFiles}
+	p.editor = NewEditorDialog(e, p.sudo)
+	p.menu = <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		         <iconItem icon={theme.IconSource("folder-open")} label="Open" onClick={func() { p.activate(p.target) }} />
+		         <iconItem icon={theme.IconSource("pencil")} label="Edit" onClick={func() { p.edit(p.target) }} />
+		         <iconItem icon={theme.IconSource("download")} label="Download" onClick={func() { p.download(p.target, false) }} />
+		         <iconItem icon={theme.IconSource("folder")} label="Download to…" onClick={func() { p.download(p.target, true) }} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("tag")} label="Rename…" onClick={func() { p.askRename(p.target) }} />
+		         <iconItem icon={theme.IconSource("lock")} label="Permissions…" onClick={func() { p.askChmod(p.target) }} />
+		         <iconItem icon={theme.IconSource("copy")} label="Copy path" onClick={func() { p.env.App.SetClipboard(p.pathOf(p.target)) }} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("trash-2")} label="Delete" onClick={func() { p.confirmDelete(p.target) }} />
+	         </menu>
+	return p
+}

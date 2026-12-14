@@ -30,15 +30,22 @@ func New(opts sshx.Options) *Connector {
 
 // Dial connects to s.
 func (c *Connector) Dial(ctx context.Context, s domain.Server) (transport.Conn, error) {
+	var conn transport.Conn
+	var err error
 	switch s.Protocol {
 	case domain.ProtocolSSH:
 		return c.ssh.Dial(ctx, s)
 	case domain.ProtocolLocal:
 		return local.Open(), nil
 	case domain.ProtocolTelnet:
-		return telnet.Dial(ctx, s)
+		conn, err = telnet.Dial(ctx, s)
 	case domain.ProtocolFTP:
-		return ftpx.Dial(ctx, s, c.creds)
+		conn, err = ftpx.Dial(ctx, s, c.creds)
+	default:
+		return nil, fmt.Errorf("unknown protocol %q", s.Protocol)
 	}
-	return nil, fmt.Errorf("unknown protocol %q", s.Protocol)
+	if err != nil {
+		return nil, err
+	}
+	return conn, nil
 }

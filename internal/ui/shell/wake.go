@@ -1,8 +1,6 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
-
 	"github.com/xmhrnx/serverus/internal/wol"
 )
 
@@ -16,13 +14,4 @@ func (p *PowerControl) Wake() {
 		}
 		p.env.Info("Sent the wake-up call to " + srv.Name + "; connect once it has started")
 	})
-}
-
-// WakeButton is the wake action for the disconnected panel, nil when
-// the server can't be woken.
-func (p *PowerControl) WakeButton() giode.Element {
-	if !p.sess.Server().CanWake() {
-		return nil
-	}
-	return p.wake
 }

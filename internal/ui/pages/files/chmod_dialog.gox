@@ -1,0 +1,28 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewChmodDialog returns the dialog.
+func NewChmodDialog() *ChmodDialog {
+	d := &ChmodDialog{}
+	for i := range d.bits {
+		d.bits[i] = <giode.Input.Checkbox label="" style={{Background: theme.Primary, BorderColor: theme.Border}} />
+	}
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.ok = <widgets.Button
+		       kind={widgets.Primary}
+		       label="Apply"
+		       icon="check"
+		       onClick={func() {
+			       d.open = false
+			       d.onOK(d.mode())
+		       }}
+	       />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

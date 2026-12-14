@@ -1,0 +1,23 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewMountDialog returns the dialog; mount does the work.
+func NewMountDialog(mount func(v ops.Volume, dir string, overlay bool, done func(error))) *MountDialog {
+	d := &MountDialog{mount: mount}
+	d.folder = <widgets.CodeField placeholder="/mnt/data" submit={func(string) { d.submit() }} />
+	d.overlay = <giode.Input.Checkbox
+		            label="Mount even if the folder has files (they're hidden until it's unmounted)"
+		            style={{Color: theme.Text, Background: theme.Primary, BorderColor: theme.Border, FontSize: theme.TextSm}}
+	            />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.ok = <widgets.Button kind={widgets.Primary} label="Mount" icon="folder-input" onClick={d.submit} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

@@ -1,0 +1,105 @@
+package activity
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the page.
+func New(e *env.Env) *Page {
+	p := &Page{env: e}
+	p.filter = <widgets.NewSearchField placeholder="Search servers, actions and details" onChange={nil} />
+	p.show = <giode.Input.Segmented props={"Everything", "Failures"} styles={giode.Styles{FontSize: theme.TextSm}} />
+	p.export = <widgets.Button kind={widgets.Secondary} label="Export CSV" icon="download" onClick={p.exportCSV} />
+	p.list = <virtualList
+		         count={func() int { return len(p.shown) }}
+		         itemHeight={56}
+		         item={p.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		         clickFocusesRow={false}
+	         />
+	return p
+}
+
+func (p *Page) row(i int) giode.Element {
+	if i >= len(p.shown) {
+		return <box />
+	}
+	e := p.shown[i]
+	icon, c := "circle-check", theme.Success
+	detail := e.Detail
+	if e.Action == "Alert" {
+		icon, c = "bell-ring", theme.Warning
+	}
+	if !e.OK() {
+		icon, c = "circle-alert", theme.Danger
+		if detail != "" {
+			detail += "  ·  "
+		}
+		detail += e.Error
+	}
+	server := e.Server
+	if server == "" {
+		server = "Serverus"
+	}
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.Space3, 6)}}
+	       >
+		       <theme.Icon name={icon} size={16} c={c} />
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				       <text style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium"}}>{e.Action}</text>
+				       <widgets.Pill label={server} c={theme.Muted} />
+			       </row>
+			       <text
+				       style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis, FontFamily: theme.Mono, FontSize: theme.TextXS})}
+			       >{detail}</text>
+		       </stack>
+		       <text style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono})}>{when(e.Time)}</text>
+	       </row>
+}
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	p.shown = p.visible()
+	pad := giode.UniformInset(theme.Space6)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space3)
+	}
+	var body giode.Element = p.list
+	if len(p.shown) == 0 {
+		body = <widgets.EmptyState
+			       icon="history"
+			       title="Nothing here yet"
+			       message="What Serverus does on your servers shows up here: connections, power, services, processes, files, drives, users, firewall, updates and more."
+		       />
+	}
+	tools := <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+		         <box style={{FlexGrow: 1, Width: "fill", MaxWidth: 420}}>{p.filter}</box>
+		         {p.show}
+		         <box style={{FlexGrow: 1}} />
+		         {p.export}
+	         </row>
+	if giode.Compact() {
+		tools = <stack style={{Width: "fill", Gap: theme.Space2}}>
+			        {p.filter}
+			        <row style={{Width: "fill", Gap: theme.Space2, Justify: giode.JustifySpaceBetween}}>
+				        {p.show}
+				        {p.export}
+			        </row>
+		        </stack>
+	}
+	view := <stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space4}}>
+		        <stack style={{Gap: 3}}>
+			        <text style={theme.Title.With(giode.Styles{FontSize: theme.Text2XL})}>Activity</text>
+			        <text style={theme.Caption}>Everything Serverus has done on your servers, newest first</text>
+		        </stack>
+		        {tools}
+		        <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1, Padding: giode.UniformInset(6)}}>{body}</widgets.FlushCard>
+	        </stack>
+	return view.Layout(gtx)
+}

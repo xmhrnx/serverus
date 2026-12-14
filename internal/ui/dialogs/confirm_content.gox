@@ -1,0 +1,40 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (c *Confirm) content() giode.Element {
+	icon, btn := "circle-alert", c.ok
+	if c.req.Destructive {
+		icon, btn = "triangle-alert", c.danger
+	}
+	body := <stack style={{Width: "fill", Gap: theme.Space4}}>
+		        <visible if={c.req.Scene != nil && !c.muggle()}>
+			        <box style={{Width: "fill", BorderRadius: theme.RadiusMd, Overflow: "hidden", Justify: "center"}}>
+				        <scenes.Player scene={*c.req.Scene} start={c.opened} w={380} h={211} />
+			        </box>
+		        </visible>
+		        <text style={theme.Body.With(giode.Styles{Color: theme.Muted, LineHeight: 20})}>{c.req.Message}</text>
+	        </stack>
+	working := c.req.Working
+	if working == "" {
+		working = "Working…"
+	}
+	return <widgets.DialogFrame icon={icon} title={c.req.Title} subtitle="" width={420} body={body}>
+		       <visible if={!c.running}>
+			       {c.cancel}
+			       {btn}
+		       </visible>
+		       <visible if={c.running}>
+			       <row style={{Gap: theme.Space2, Align: "center"}}>
+				       <spinner style={{Width: 18, Height: 18, Color: theme.Primary}} />
+				       <text style={theme.Caption}>{working}</text>
+			       </row>
+		       </visible>
+	       </widgets.DialogFrame>
+}

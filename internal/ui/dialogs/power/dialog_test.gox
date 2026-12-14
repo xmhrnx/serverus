@@ -1,0 +1,42 @@
+package power
+
+import (
+	"testing"
+	"time"
+)
+
+func TestScheduleDelay(t *testing.T) {
+	d := <New />
+	d.Show("example", nil)
+	if got, ok := d.wait(); !ok || got != time.Hour {
+		t.Fatalf("default delay = %v, valid = %v", got, ok)
+	}
+	d.delay.SetSelected(len(delays) - 1)
+	for _, tc := range []struct {
+		name, input string
+		want        time.Duration
+	}{
+		{"empty", "", 0},
+		{"negative", "-1", 0},
+		{"zero", "0", 0},
+		{"minutes", " 90 ", 90 * time.Minute},
+		{"one week", "10080", 7 * 24 * time.Hour},
+		{"too long", "10081", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d.minutes.SetText(tc.input)
+			if got, ok := d.wait(); got != tc.want || ok != (tc.want > 0) {
+				t.Fatalf("delay = %v, valid = %v, want %v", got, ok, tc.want)
+			}
+		})
+	}
+	d.submit()
+	if !d.open || d.err == "" {
+		t.Fatal("invalid input should keep the dialog open with an error")
+	}
+	d.minutes.SetText("15")
+	d.submit()
+	if d.open {
+		t.Fatal("valid input should close the dialog")
+	}
+}

@@ -1,0 +1,47 @@
+package services
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/dialogs"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the services page for s.
+func New(e *env.Env, s *session.Session) *Page {
+	p := &Page{env: e, session: s}
+	p.data = async.NewResource[[]ops.Service](e.Invalidate)
+	p.filter = <widgets.NewSearchField placeholder="Filter services" onChange={nil} />
+	p.show = <giode.Input.Segmented props={"All", "Running", "Failed", "Stopped"} styles={giode.Styles{FontSize: theme.TextSm}} />
+	p.rows = giode.NewKeyedCache[string, *giode.PressableElement]()
+	p.restarts = giode.NewKeyedCache[string, *widgets.ToolButton]()
+	p.logsBtns = giode.NewKeyedCache[string, *widgets.ToolButton]()
+	p.list = <virtualList
+		         count={func() int { return len(p.visible()) }}
+		         itemHeight={52}
+		         item={p.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		         clickFocusesRow={false}
+	         />
+	p.refresh = <widgets.NewToolButton icon="refresh-cw" tooltipText="Refresh" onClick={p.load} />
+	p.output = dialogs.NewOutputDialog(e)
+	act := func(a ops.ServiceAction) func() { return func() { p.do(p.target, a) } }
+	p.menu = <menu style={{Background: theme.Surface, Color: theme.Text, BorderRadius: theme.RadiusMd}}>
+		         <iconItem icon={theme.IconSource("play")} label="Start" onClick={act(ops.ServiceStart)} />
+		         <iconItem icon={theme.IconSource("square")} label="Stop" onClick={act(ops.ServiceStop)} />
+		         <iconItem icon={theme.IconSource("rotate-cw")} label="Restart" onClick={act(ops.ServiceRestart)} />
+		         <iconItem icon={theme.IconSource("refresh-cw")} label="Reload configuration" onClick={act(ops.ServiceReload)} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("power")} label="Start at boot" onClick={act(ops.ServiceEnable)} />
+		         <iconItem icon={theme.IconSource("circle-stop")} label="Don't start at boot" onClick={act(ops.ServiceDisable)} />
+		         <separator />
+		         <iconItem icon={theme.IconSource("scroll-text")} label="Logs" onClick={func() { p.showLogs(p.target) }} />
+		         <iconItem icon={theme.IconSource("info")} label="Status" onClick={func() { p.showStatus(p.target) }} />
+	         </menu>
+	return p
+}

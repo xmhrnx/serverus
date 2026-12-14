@@ -1,0 +1,47 @@
+package overview
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// SystemHeader shows who the machine is: host name, OS and kernel, and
+// chips with uptime, load, processes and the CPU.
+func SystemHeader(s monitor.Snapshot, latency time.Duration) giode.Element {
+	chips := []giode.Element{
+		<infoChip icon="clock" label={"Up " + format.Duration(s.System.Uptime)} />,
+		<infoChip icon="activity" label={fmt.Sprintf("Load %.2f · %.2f · %.2f", s.Load[0], s.Load[1], s.Load[2])} />,
+		<infoChip icon="list" label={fmt.Sprintf("%d processes", s.Processes)} />,
+	}
+	if s.System.CPUModel != "" {
+		chips = append(chips, <infoChip icon="cpu" label={fmt.Sprintf("%d × %s", s.System.Cores, s.System.CPUModel)} />)
+	}
+	if latency > 0 {
+		chips = append(chips, <infoChip icon="zap" label={format.Latency(latency) + " round trip"} />)
+	}
+	sub := s.System.OS
+	if s.System.Kernel != "" {
+		sub += "  ·  " + s.System.Kernel
+	}
+	return <widgets.Card
+		       st={giode.Styles{
+			       BackgroundGradient: giode.Linear(120, theme.Tint(theme.Primary, 0.14), theme.Raised, theme.Raised),
+		       }}
+	       >
+		       <row style={{Gap: theme.Space4, Align: "center", Wrap: "nowrap", Width: "fill"}}>
+			       <widgets.IconBadge icon="monitor" c={theme.Primary} size={48} />
+			       <stack style={{Gap: 4, FlexGrow: 1}}>
+				       <text style={theme.Title}>{s.System.Hostname}</text>
+				       <text style={theme.Caption.With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{sub}</text>
+			       </stack>
+		       </row>
+		       <row style={{Gap: theme.Space2, Width: "fill"}}>{...chips}</row>
+	       </widgets.Card>
+}

@@ -1,0 +1,23 @@
+package overview
+
+import (
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Render builds the card.
+func (c *NotesCard) Render() giode.Element {
+	notes := strings.TrimSpace(c.session.Server().Notes)
+	body := <text style={theme.Body.With(giode.Styles{LineHeight: 20})}>{notes}</text>
+	if notes == "" {
+		body = <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>No notes yet. Keep credentials hints, maintenance windows or contacts here with Edit.</text>
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>
+		       <widgets.CardHeader icon="notebook-pen" accent={theme.Muted} title="Notes" caption="">{c.edit}</widgets.CardHeader>
+		       {body}
+	       </widgets.Card>
+}

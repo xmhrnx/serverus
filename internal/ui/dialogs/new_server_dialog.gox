@@ -1,0 +1,65 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/transport"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewServerDialog returns the editor. onSaved runs on the UI goroutine
+// after a server is saved.
+func NewServerDialog(e *env.Env, creds transport.Credentials, dialers DialerFactory, onSaved func(domain.Server)) *ServerDialog {
+	d := &ServerDialog{env: e, creds: creds, dialers: dialers, onSaved: onSaved}
+	d.name = <widgets.TextField placeholder="Production web" />
+	d.group = <widgets.TextField placeholder="Servers" />
+	d.host = <widgets.TextField placeholder="203.0.113.10 or web.example.com" keyboard={giode.KeyboardURL} />
+	d.port = <widgets.TextField placeholder="22" keyboard={giode.KeyboardNumeric} />
+	d.user = <widgets.TextField placeholder="root" />
+	d.password = <widgets.TextField placeholder="Password" password={true} />
+	d.keyPath = <widgets.CodeField placeholder="~/.ssh/id_ed25519" />
+	d.passphrase = <widgets.TextField placeholder="Leave empty if the key has none" password={true} />
+	d.tags = <widgets.TextField placeholder="web, eu-west, critical" />
+	d.mac = <widgets.CodeField placeholder="Learned when you first connect over SSH" />
+	d.notes = <widgets.TextField placeholder="Anything worth remembering about this server" lines={3, 6} />
+
+	labels := make([]string, len(domain.Protocols))
+	for i, p := range domain.Protocols {
+		labels[i] = p.ShortLabel()
+	}
+	d.protocol = <giode.Input.Segmented
+		             props={labels...}
+		             styles={giode.Styles{Width: -1, FontSize: theme.TextSm}}
+		             onChange={func(int) { d.syncPort() }}
+	             />
+	authLabels := make([]string, len(domain.AuthMethods))
+	for i, m := range domain.AuthMethods {
+		authLabels[i] = m.Label()
+	}
+	d.auth = <giode.Input.Segmented props={authLabels...} styles={giode.Styles{Width: -1, FontSize: theme.TextSm}} />
+	d.ftps = <giode.Input.Switch label="Use explicit TLS (FTPS)" style={{Color: theme.Text, FontSize: theme.TextBase}} />
+	d.accent = NewAccentPicker()
+	d.jump = <giode.Input.Select
+		         props={giode.Styles{Width: -1, Background: theme.Sunken, Color: theme.Text, BorderColor: theme.Border, BorderRadius: theme.RadiusMd}, "None — connect directly"}
+	         />
+
+	d.browse = <widgets.Button kind={widgets.Secondary} label="Browse…" icon="folder-open" onClick={d.pickKey} />
+	d.test = <widgets.Button kind={widgets.Ghost} label="Test connection" icon="plug" onClick={d.testConnection} />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.save = <widgets.Button kind={widgets.Primary} label="Save server" icon="check" onClick={d.submit} />
+	d.body = <scroll content={d.form} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} fitContent={true} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	d.sheetCancel = <widgets.WideButton kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.sheetSave = <widgets.WideButton kind={widgets.Primary} label="Save server" icon="check" onClick={d.submit} />
+	d.sheet = <sheet
+		          open={&d.open}
+		          content={d.form}
+		          style={{Background: theme.Surface, Color: theme.Text}}
+		          footer={d.sheetFooter}
+		          detents={giode.DetentLarge}
+	          />
+	return d
+}

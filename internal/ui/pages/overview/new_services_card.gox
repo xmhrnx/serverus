@@ -1,0 +1,23 @@
+package overview
+
+import (
+	"context"
+	"time"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/session"
+)
+
+// NewServicesCard returns the card for s; open shows the Services page.
+func NewServicesCard(notify func(), s *session.Session, open func()) *ServicesCard {
+	return &ServicesCard{
+		data: newLive(notify, 15*time.Second, func(ctx context.Context) ([]ops.Service, error) {
+			ex, err := s.Executor()
+			if err != nil {
+				return nil, err
+			}
+			return ops.Services{Exec: ex}.List(ctx)
+		}),
+		open: <cardLink label="All" open={open} />,
+	}
+}

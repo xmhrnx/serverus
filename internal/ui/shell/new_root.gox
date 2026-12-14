@@ -1,0 +1,72 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/biometric"
+
+	"github.com/xmhrnx/serverus/internal/ui/dialogs"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/pages/activity"
+	"github.com/xmhrnx/serverus/internal/ui/pages/fleet"
+	"github.com/xmhrnx/serverus/internal/ui/pages/settings"
+	"github.com/xmhrnx/serverus/internal/ui/scenes"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewRoot builds the window's content.
+func NewRoot(e *env.Env, cfg Config) *Root {
+	r := &Root{env: e, views: map[string]*ServerView{}, prompts: cfg.Prompts, tray: cfg.Tray}
+	r.confirm = <dialogs.NewConfirm props={e} />
+	r.scenes = <scenes.NewOverlay props={e.Scenes} />
+	r.lock = <newLockScreen props={r} />
+	r.locked = e.Repo.Settings().AppLock && biometric.Available() != biometric.None
+	e.SetConfirmer(r.confirm.Show)
+	r.editor = <dialogs.NewServerDialog props={e, cfg.Creds, cfg.Dialers, r.saved} />
+	r.sidebar = <NewSidebar e={e} actions={SidebarActions{
+		            Select:     r.selectServer,
+		            Add:        r.editor.Add,
+		            Edit:       r.editor.Edit,
+		            Duplicate:  r.editor.Duplicate,
+		            Delete:     r.confirmDelete,
+		            Settings:   func() { r.goTo(placeSettings) },
+		            IsSelected: func(id string) bool { return r.place == placeServer && r.selected == id },
+		            Overview:   r.showOverview,
+		            OnOverview: func() bool { return r.place == placeFleet },
+		            Activity:   func() { r.goTo(placeActivity) },
+		            OnActivity: func() bool { return r.place == placeActivity },
+	            }} />
+	r.welcome = <NewWelcome props={r.editor.Add} />
+	r.settings = <settings.New props={e, cfg.DataDir, r.applySettings} />
+	r.fleet = <fleet.New props={e, r.selectServer} />
+	r.activity = <activity.New props={e} />
+	r.transfers = <NewTransfersPanel props={e} />
+	r.drawer = <drawer
+		           open={&r.drawerOn}
+		           side={giode.SideRight}
+		           width={380}
+		           content={func() giode.Element { return r.transfers }}
+		           style={{Background: theme.Surface}}
+	           />
+	r.nav = <drawer
+		        open={&r.navOn}
+		        side={giode.SideLeft}
+		        width={theme.SidebarWidth}
+		        content={func() giode.Element { return r.sidebar }}
+	        />
+	r.navBtn = <widgets.NewToolButton icon="list" tooltipText="Servers" onClick={func() { r.navOn = !r.navOn }} />
+	r.transBtn = <widgets.NewToolButton icon="arrow-up-down" tooltipText="Transfers" onClick={func() { r.drawerOn = !r.drawerOn }} />
+	r.themeBtn = <widgets.NewToolButton icon="sun" tooltipText="Switch theme" onClick={r.toggleTheme} />
+	r.sidebar.SetTools(
+		<widgets.NewToolButton icon="arrow-up-down" tooltipText="Transfers" onClick={func() { r.drawerOn = !r.drawerOn }} />,
+		<widgets.NewToolButton icon="sun" tooltipText="Switch theme" onClick={r.toggleTheme} />,
+		<widgets.NewToolButton icon="lock" tooltipText="Lock Serverus" onClick={r.Lock} />,
+	)
+	if servers := e.Repo.Servers(); len(servers) > 0 {
+		r.selectServer(servers[0])
+		if len(servers) > 1 {
+			r.place = placeFleet // one server opens straight to it
+		}
+	}
+	return r
+}

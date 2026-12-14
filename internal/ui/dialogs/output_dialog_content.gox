@@ -1,0 +1,41 @@
+package dialogs
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *OutputDialog) content() giode.Element {
+	var body giode.Element
+	_, have := d.data.Get()
+	switch {
+	case !have && d.data.Loading():
+		body = <widgets.Loading message="Loading…" />
+	case !have && d.data.Err() != nil:
+		body = <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.data.Err().Error()} />
+	default:
+		body = d.scroll
+	}
+	return <widgets.DialogFrame
+		       icon={d.icon}
+		       title={d.title}
+		       subtitle={d.sub}
+		       width={960}
+		       body={<box
+			             style={{Width: "fill", Height: 520, Background: theme.Sunken, BorderRadius: theme.RadiusMd, BorderColor: theme.Border, BorderWidth: 1, Overflow: giode.OverflowHidden}}
+		             >
+			             {body}
+		             </box>}
+	       >
+		       {d.refresh}
+		       {d.copyBtn}
+		       <box style={{FlexGrow: 1}} />
+		       {d.close}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the dialog while it's open.
+func (d *OutputDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }

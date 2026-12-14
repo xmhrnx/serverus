@@ -1,0 +1,35 @@
+package power
+
+import (
+	"time"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *Dialog) content() giode.Element {
+	wait, valid := d.wait()
+	body := <stack style={{Gap: theme.Space4, Width: "fill"}}>
+		        <widgets.FormField label="Action" hint="">{d.action}</widgets.FormField>
+		        <widgets.FormField label="When" hint="">{d.delay}</widgets.FormField>
+		        <visible if={delays[d.delay.Selected()].wait == 0}>
+			        <widgets.FormField label="Minutes from now" hint="">{d.minutes}</widgets.FormField>
+		        </visible>
+		        <visible if={valid}>
+			        <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>At {time.Now().Add(wait).Format("Mon 15:04")} your time. Signed-in users are warned, and you can cancel it until then.</text>
+		        </visible>
+		        <visible if={d.err != ""}>
+			        <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.err} />
+		        </visible>
+	        </stack>
+	return <widgets.DialogFrame icon="timer" title="Schedule a shutdown" subtitle={d.server} width={420} body={body}>
+		       {d.cancel}
+		       {d.ok}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the dialog while it's open.
+func (d *Dialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }

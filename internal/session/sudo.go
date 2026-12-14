@@ -13,6 +13,7 @@ type sudoExecutor struct {
 	run transport.Executor
 	in  transport.InputRunner
 	s   *Session
+	gen int
 }
 
 func (e sudoExecutor) Run(ctx context.Context, command string) (transport.Output, error) {
@@ -28,21 +29,27 @@ func (e sudoExecutor) SudoPassword(retry bool) (string, bool) {
 	s := e.s
 	s.sudoMu.Lock()
 	defer s.sudoMu.Unlock()
-	if !retry && s.sudoPassword != "" {
-		return s.sudoPassword, true
+	s.mu.RLock()
+	pw, active := s.sudoPassword, s.generation == e.gen && s.conn != nil
+	s.mu.RUnlock()
+	if !active {
+		return "", false
 	}
-	pw, ok := s.hooks.SudoPassword(s, retry)
-	if ok {
-		s.sudoPassword = pw
-	} else {
-		s.sudoPassword = ""
+	if !retry && pw != "" {
+		return pw, true
 	}
-	return pw, ok
-}
 
-// forgetSudo drops the remembered password, when the connection ends.
-func (s *Session) forgetSudo() {
-	s.sudoMu.Lock()
-	s.sudoPassword = ""
-	s.sudoMu.Unlock()
+	// Never block Disconnect on the UI's answer, or cache an answer
+	// that arrived after disconnecting or switching connections.
+	pw, ok := s.hooks.SudoPassword(s, retry)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.generation != e.gen || s.conn == nil {
+		return "", false
+	}
+	if !ok {
+		pw = ""
+	}
+	s.sudoPassword = pw
+	return pw, ok
 }

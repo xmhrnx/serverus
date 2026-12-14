@@ -1,0 +1,33 @@
+package processes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) header() giode.Element {
+	cells := make([]giode.Element, len(p.headers))
+	for i, h := range p.headers {
+		cells[i] = h.Cell()
+	}
+	return <row
+		       style={{Width: "fill", Gap: theme.Space3, Wrap: "nowrap", Align: "center", Padding: giode.Inset{Left: 22, Right: 22, Top: 10, Bottom: 10}}}
+	       >
+		       {...cells}
+	       </row>
+}
+
+func (p *Page) body(compact bool) giode.Element {
+	if _, ok := p.data.Get(); !ok {
+		if err := p.data.Err(); err != nil {
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't list processes" message={err.Error()} />
+		}
+		return <widgets.Loading message="Listing processes…" />
+	}
+	if compact {
+		return p.compactList
+	}
+	return p.list
+}

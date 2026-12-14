@@ -1,8 +1,7 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 )
@@ -16,9 +15,4 @@ var fieldStyle = giode.Styles{
 	BorderRadius: theme.RadiusMd,
 	Padding:      giode.SymmetricInset(12, 9),
 	FontSize:     theme.TextBase,
-}
-
-// TextField returns a themed single-line text field.
-func TextField(placeholder string) *input.Input {
-	return giode.Input.Text(placeholder, fieldStyle)
 }

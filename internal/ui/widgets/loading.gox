@@ -1,0 +1,15 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// Loading is a centered spinner with a message.
+func Loading(message string) giode.Element {
+	return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: theme.Space3}}>
+		       <spinner style={{Width: 28, Height: 28, Color: theme.Primary}} />
+		       <text style={theme.Caption}>{message}</text>
+	       </stack>
+}

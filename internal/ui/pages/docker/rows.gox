@@ -1,0 +1,79 @@
+package docker
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) row(i int) giode.Element {
+	v := p.visible()
+	if i >= len(v) {
+		return <box />
+	}
+	id := v[i].ID
+	toggle := p.toggles.Get(id, func() *widgets.ToolButton {
+		return <widgets.NewToolButton
+			       icon="play"
+			       tooltipText="Start"
+			       onClick={func() {
+				       if c, ok := p.lookup(id); ok {
+					       if c.Running() {
+						       p.do(c, ops.ContainerStop)
+					       } else {
+						       p.do(c, ops.ContainerStart)
+					       }
+				       }
+			       }}
+		       />
+	})
+	logs := p.logs.Get(id, func() *widgets.ToolButton {
+		return <widgets.NewToolButton
+			       icon="scroll-text"
+			       tooltipText="Logs"
+			       onClick={func() {
+				       if c, ok := p.lookup(id); ok {
+					       p.showLogs(c)
+				       }
+			       }}
+		       />
+	})
+	pr := p.rows.Get(id, func() *giode.PressableElement {
+		openMenu := func(e giode.ClickEvent) {
+			if c, ok := p.lookup(id); ok {
+				p.selected, p.target = id, c
+				p.menu.OpenAtClick(e)
+			}
+		}
+		return <pressable
+			       content={func(ps giode.PressState) giode.Element {
+				       c, ok := p.lookup(id)
+				       if !ok {
+					       return <box />
+				       }
+				       if c.Running() {
+					       toggle.SetIcon("square")
+					       toggle.SetTooltip("Stop")
+				       } else {
+					       toggle.SetIcon("play")
+					       toggle.SetTooltip("Start")
+				       }
+				       return <containerRow
+					              c={c}
+					              selected={p.selected == id}
+					              ps={ps}
+					              actions={<row style={{Gap: 2, Wrap: "nowrap"}}>
+						                       {toggle}
+						                       {logs}
+					                       </row>}
+				              />
+			       }}
+			       onClick={func(giode.ClickEvent) { p.selected = id }}
+			       onSecondaryClick={openMenu}
+			       onLongPress={openMenu}
+		       />
+	})
+	pr.Label(v[i].Name)
+	return pr
+}

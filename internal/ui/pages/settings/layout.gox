@@ -1,0 +1,16 @@
+package settings
+
+import (
+	"gioui.org/layout"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	view := <widgets.WithOverlays content={p.scroll}>
+		        {p.workspace.seal}
+		        {p.workspace.unseal}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

@@ -1,0 +1,29 @@
+package files
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *NameDialog) content() giode.Element {
+	body := []giode.Element{d.field}
+	if d.err != "" {
+		body = append(body, <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.err} />)
+	}
+	return <widgets.DialogFrame
+		       icon={d.icon}
+		       title={d.title}
+		       subtitle=""
+		       width={400}
+		       body={<stack style={{Gap: theme.Space3, Width: "fill"}}>{...body}</stack>}
+	       >
+		       {d.cancel}
+		       {d.ok}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the dialog while it's open.
+func (d *NameDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }

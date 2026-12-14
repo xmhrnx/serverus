@@ -1,16 +1,11 @@
 package bootstrap
 
 import (
-	"sync/atomic"
-
-	"github.com/xmhrnx/giode/system/securestore"
-
 	"fmt"
-	"image"
-	"log"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/securestore"
 
 	"github.com/xmhrnx/serverus/assets"
 	"github.com/xmhrnx/serverus/internal/audit"
@@ -24,15 +19,11 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"
 	"github.com/xmhrnx/serverus/internal/ui/scenes"
-	"github.com/xmhrnx/serverus/internal/ui/shell"
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 	"github.com/xmhrnx/serverus/internal/ui/tray"
 )
 
 // Run starts the app and returns when its window closes.
-// awaySince is when the app last left the screen, in Unix nanoseconds.
-var awaySince atomic.Int64
-
 func Run() error {
 	dir, err := dataDir()
 	if err != nil {
@@ -59,7 +50,7 @@ func Run() error {
 	e := &env.Env{
 		Repo:    repo,
 		Secrets: storage.Secrets{Store: secureStore{}},
-		Toasts:  giode.Toaster().Placement(giode.ToastBottomEnd).Max(4).Duration(5 * time.Second),
+		Toasts:  newToaster(),
 	}
 	e.Activity = audit.Open(dir)
 	e.DataDir = dir
@@ -71,52 +62,10 @@ func Run() error {
 			e.App.Invalidate()
 		}
 	})
-	var root *shell.Root
-	e.App = giode.New(giode.Config{
-		Title:     "Serverus",
-		Size:      image.Pt(1380, 880),
-		MinSize:   image.Pt(980, 640),
-		Resizable: true,
-		// The system draws the window frame, colored to match the app
-		// and light or dark with its theme.
-		NativeFrame: giode.NativeFrame{
-			Appearance: giode.FrameAppearanceTheme,
-			TitleBar:   theme.Sidebar,
-			TitleText:  theme.Text,
-			Border:     theme.Border,
-			Corners:    giode.FrameCornersRound,
-		},
-		MinimizeToTray: settings.MinimizeToTray,
-		CloseToTray:    settings.CloseToTray,
-		// Started at login, wait in the tray rather than open a window.
-		StartInTray:        giode.StartInTrayAtLogin,
-		SingleInstanceLock: &giode.SingleInstanceLock{UniqueID: AppID},
-		Center:             true,
-		Background:         "theme.background",
-		Icon:               assets.Icon,
-		Logger:             log.Default(),
-		LogLevel:           giode.LogLevelWarning,
-		OnFileDrop: func(paths []string) {
-			if root != nil {
-				root.HandleDrop(paths)
-			}
-		},
-		// The app lock comes back after a minute away (minimized, or in
-		// the background on a phone).
-		OnBackground: func() { awaySince.Store(time.Now().UnixNano()) },
-		OnForeground: func() {
-			if t := awaySince.Swap(0); t != 0 && time.Since(time.Unix(0, t)) > time.Minute && root != nil {
-				e.App.Post(root.Lock)
-			}
-		},
-		OnShutdown: func() {
-			if e.Sessions != nil {
-				e.Sessions.DisconnectAll()
-			}
-		},
-	})
+	var w window
+	e.App = w.newApp(e)
 
-	prompts := shell.Prompts{Secret: dialogs.NewSecretPrompt(e.App), HostKey: dialogs.NewHostKeyPrompt(e.App)}
+	prompts := newPrompts(e.App)
 	creds := &dialogs.Credentials{Secrets: e.Secrets, Prompt: prompts.Secret}
 	knownHosts := storage.OpenKnownHosts(dir)
 	dialerWith := func(c transport.Credentials) transport.Dialer {
@@ -139,6 +88,6 @@ func Run() error {
 
 	applyInstallerOptions(e.App, repo)
 	go watchAlerts(e)
-	root = shell.NewRoot(e, shell.Config{DataDir: dir, Prompts: prompts, Creds: creds, Dialers: dialerWith, Tray: trayIcon})
-	return e.App.Run(func() giode.Element { return root })
+	w.root = newRoot(e, prompts, creds, dialerWith, trayIcon)
+	return e.App.Run(func() giode.Element { return w.root })
 }

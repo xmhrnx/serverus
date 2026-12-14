@@ -1,0 +1,53 @@
+package shell
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/transfer"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+func (t *TransfersPanel) job(j *transfer.Job) giode.Element {
+	st := j.Status()
+	icon, tone := "upload", theme.Primary
+	if j.Direction == transfer.Download {
+		icon, tone = "download", theme.Accent
+	}
+	detail := ""
+	switch st.State {
+	case transfer.Running:
+		detail = fmt.Sprintf("%s of %s · %s", format.Size(st.Transferred), format.Size(j.Size), format.Rate(st.Rate()))
+	case transfer.Done:
+		detail, tone = fmt.Sprintf("%s · %s", format.Size(j.Size), format.Rate(st.Rate())), theme.Success
+	case transfer.Failed:
+		detail, tone = st.Err.Error(), theme.Danger
+	default:
+		detail = st.State.Label()
+	}
+	trailing := giode.Element(<box />)
+	if !st.State.Finished() {
+		id := j.ID
+		trailing = t.cancels.Get(id, func() *widgets.ToolButton {
+			return <widgets.NewToolButton icon="x" tooltipText="Cancel" onClick={func() { t.env.Transfers.Cancel(id) }} />
+		})
+	}
+	children := []giode.Element{
+		<row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+			<widgets.IconBadge icon={icon} c={tone} size={30} />
+			<stack style={{FlexGrow: 1, Gap: 2}}>
+				<text style={{Color: theme.Text, FontSize: theme.TextBase, FontWeight: "medium", TextOverflow: "ellipsis"}}>{j.Name}</text>
+				<text style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, TextOverflow: giode.TextOverflowEllipsis})}>{detail}</text>
+			</stack>
+			{trailing}
+		</row>,
+	}
+	if st.State == transfer.Running || st.State == transfer.Queued {
+		children = append(children, <charts.Meter percent={st.Progress(j.Size) * 100} c={tone} height={4} />)
+	}
+	return <stack style={{Width: "fill", Gap: theme.Space2, Padding: giode.SymmetricInset(0, theme.Space2)}}>{...children}</stack>
+}

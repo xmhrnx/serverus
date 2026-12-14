@@ -1,0 +1,49 @@
+package drives
+
+import (
+	"fmt"
+	"time"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	if !p.data.Loading() && (p.data.LoadedAt().IsZero() && p.data.Err() == nil || time.Since(p.data.LoadedAt()) > rescanEvery && len(p.busy) == 0) {
+		p.load()
+	}
+	pad := giode.UniformInset(theme.Space4)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space2)
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space3}}>
+			                 {p.toolbar()}
+			                 <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{p.scroll}</box>
+		                 </stack>}
+	        >
+		        {p.mountTo}
+		        {p.inUse}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}
+
+func (p *Page) toolbar() giode.Element {
+	all, _ := p.data.Get()
+	external := 0
+	for _, d := range all {
+		if d.External() {
+			external++
+		}
+	}
+	summary := <widgets.Pill label={fmt.Sprintf("%d external", external)} c={theme.Primary} />
+	return <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+		       {p.show}
+		       <row style={{FlexGrow: 1, Gap: theme.Space2, Justify: "end", Align: "center"}}>{summary}</row>
+		       {p.refresh}
+	       </row>
+}

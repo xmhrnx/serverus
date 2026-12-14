@@ -1,11 +1,9 @@
 package files
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/dialog"
-	"github.com/xmhrnx/giode/ui/components/input"
-
-	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 // NameDialog asks for a file or folder name: new folder, new file,
@@ -20,16 +18,6 @@ type NameDialog struct {
 	ok     *giode.ButtonElement
 	onOK   func(name string) error
 	dialog *dialog.Dialog
-}
-
-// NewNameDialog returns the dialog.
-func NewNameDialog() *NameDialog {
-	d := &NameDialog{}
-	d.field = widgets.TextField("Name").Submit(func(string) { d.submit() })
-	d.cancel = widgets.Button(widgets.Secondary, "Cancel", "").OnClick(func() { d.open = false })
-	d.ok = widgets.Button(widgets.Primary, "Save", "").OnClick(d.submit)
-	d.dialog = giode.Dialog(&d.open, d.content, widgets.DialogPanel)
-	return d
 }
 
 // Ask opens the dialog prefilled with value; onOK validates and applies

@@ -1,0 +1,80 @@
+package system
+
+import (
+	"errors"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/async"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func newFirewall(p *Page) *firewall {
+	f := &firewall{p: p, data: async.NewResource[ops.FirewallStatus](p.env.Invalidate)}
+	f.add = <widgets.Button kind={widgets.Primary} label="Add rule" icon="plus" onClick={f.askRule} />
+	f.toggle = <widgets.Button kind={widgets.Secondary} label="Turn on" icon="shield" onClick={f.flip} />
+	f.load2 = <widgets.Button kind={widgets.Primary} label="Read the firewall" icon="shield" onClick={f.load} />
+	f.refresh = <widgets.NewToolButton icon="refresh-cw" tooltipText="Refresh" onClick={f.load} />
+	f.deletes = giode.NewKeyedCache[string, *widgets.ToolButton]()
+	f.list = <virtualList
+		         count={func() int { return len(f.rules) }}
+		         itemHeight={44}
+		         item={f.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		         clickFocusesRow={false}
+	         />
+	return f
+}
+
+func (f *firewall) Layout(gtx layout.Context) layout.Dimensions {
+	st, ok := f.data.Get()
+	f.rules = st.Rules
+	err := f.data.Err()
+	var body giode.Element = f.list
+	switch {
+	case errors.Is(err, ops.ErrNoFirewall):
+		body = <widgets.EmptyState icon="shield" title="No firewall tool" message={err.Error()} />
+	case !ok && err != nil:
+		body = <widgets.EmptyState icon="circle-alert" title="Couldn't read the firewall" message={err.Error()}>{f.load2}</widgets.EmptyState>
+	case !ok && f.data.Loading():
+		body = <widgets.Loading message="Reading the firewall…" />
+	case !ok:
+		body = <widgets.EmptyState
+			       icon="shield"
+			       title="Firewall"
+			       message="Reading the rules needs root; Serverus asks for the sudo password if sudo wants one."
+		       >
+			       {f.load2}
+		       </widgets.EmptyState>
+	case len(st.Rules) == 0:
+		body = <widgets.EmptyState icon="shield" title="No rules" message="Add a rule to allow or deny a port.">{f.add}</widgets.EmptyState>
+	}
+	head := []giode.Element{}
+	if ok {
+		state, c := "Off", theme.Warning
+		f.toggle.Label("Turn on")
+		if st.Active {
+			state, c = "On", theme.Success
+			f.toggle.Label("Turn off")
+		}
+		head = append(head, <widgets.Pill label={st.Tool} c={theme.Muted} />, <widgets.Pill label={state} c={c} />)
+		if st.Default != "" {
+			head = append(head, <text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{"Default: " + st.Default}</text>)
+		}
+	}
+	actions := []giode.Element{f.refresh}
+	if ok {
+		actions = append(actions, f.toggle, f.add)
+	}
+	view := <stack style={{Width: "fill", Height: "fill", Gap: theme.Space3}}>
+		        <row style={{Width: "fill", Gap: theme.Space2, Align: "center"}}>
+			        <row style={{FlexGrow: 1, Gap: theme.Space2, Align: "center"}}>{...head}</row>
+			        <row style={{Gap: theme.Space2, Align: "center"}}>{...actions}</row>
+		        </row>
+		        <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1, Padding: giode.UniformInset(6)}}>{body}</widgets.FlushCard>
+	        </stack>
+	return view.Layout(gtx)
+}

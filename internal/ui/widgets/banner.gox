@@ -1,0 +1,28 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// Banner is an inline notice: an icon, a message and optional actions,
+// tinted with c (theme.Danger for errors, theme.Warning, theme.Info).
+func Banner(icon string, c giode.Color, message string, actions ...giode.Element) giode.Element {
+	return <row
+		       style={{
+			       Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap",
+			       Padding:      giode.SymmetricInset(theme.Space4, theme.Space3),
+			       Background:   theme.Tint(c, 0.10),
+			       BorderColor:  theme.Tint(c, 0.35),
+			       BorderWidth:  1,
+			       BorderRadius: theme.RadiusMd,
+		       }}
+	       >
+		       <theme.Icon name={icon} size={18} c={c} />
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Body.With(giode.Styles{LineHeight: 19})}>{message}</text>
+		       </box>
+		       {...actions}
+	       </row>
+}

@@ -1,0 +1,34 @@
+package shell
+
+import (
+	"slices"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the workspace.
+func (v *ServerView) Layout(gtx layout.Context) layout.Dimensions {
+	specs := availablePages(v.sess.Server().Protocol)
+	v.nav.SetPages(specs)
+	if !slices.ContainsFunc(specs, func(s pageSpec) bool { return s.kind == v.active }) && len(specs) > 0 {
+		v.active = specs[0].kind
+	}
+	var body giode.Element = v.panel
+	if st, _ := v.sess.State(); st == session.Connected {
+		body = v.page(v.active)
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill"}}>
+			                 {v.topbar}
+			                 {v.nav}
+			                 <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{body}</box>
+		                 </stack>}
+	        >
+		        {...v.power.Overlays()}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

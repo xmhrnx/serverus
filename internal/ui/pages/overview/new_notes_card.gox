@@ -1,0 +1,10 @@
+package overview
+
+import (
+	"github.com/xmhrnx/serverus/internal/session"
+)
+
+// NewNotesCard returns the card for s; edit opens the server editor.
+func NewNotesCard(s *session.Session, edit func()) *NotesCard {
+	return &NotesCard{session: s, edit: <cardLink label="Edit" open={edit} />}
+}

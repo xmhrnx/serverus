@@ -1,0 +1,53 @@
+package system
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func newTextDialog(e *env.Env) *textDialog {
+	d := &textDialog{env: e}
+	d.text = <giode.Input.Text
+		         placeholder=""
+		         style={{
+			         Background: theme.Sunken, Color: theme.Text, BorderColor: theme.Border, BorderWidth: 1, BorderRadius: theme.RadiusMd,
+			         Padding: giode.UniformInset(theme.Space3), FontFamily: theme.Mono, FontSize: theme.TextSm, Height: 320, Width: "fill", LineHeight: 19,
+		         }}
+		         multiline={true}
+		         submitOn={giode.SubmitNever}
+	         />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { d.open = false }} />
+	d.ok = <widgets.Button kind={widgets.Primary} label="Save" icon="save" onClick={d.run} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}
+
+func (d *textDialog) content() giode.Element {
+	rows := []giode.Element{d.text}
+	if d.hint != "" {
+		rows = append(rows, <text style={theme.Caption.With(giode.Styles{LineHeight: 17})}>{d.hint}</text>)
+	}
+	if d.err != "" {
+		rows = append(rows, <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.err} />)
+	}
+	footer := []giode.Element{d.cancel, d.ok}
+	if d.working {
+		footer = []giode.Element{<spinner style={{Width: 20, Height: 20, Color: theme.Primary}} />}
+	}
+	return <widgets.DialogFrame
+		       icon="file-text"
+		       title={d.title}
+		       subtitle={d.sub}
+		       width={640}
+		       body={<stack style={{Width: "fill", Gap: theme.Space3}}>{...rows}</stack>}
+	       >
+		       {...footer}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the dialog while it's open.
+func (d *textDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }

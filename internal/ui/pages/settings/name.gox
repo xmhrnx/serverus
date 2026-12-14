@@ -1,0 +1,16 @@
+package settings
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Layout draws the circles, wrapping on narrow screens.
+func (s *Swatches) Layout(gtx layout.Context) layout.Dimensions {
+	items := make([]giode.Element, len(s.buttons))
+	for i, b := range s.buttons {
+		items[i] = b
+	}
+	view := <row style={{Gap: 4, Align: "center"}}>{...items}</row>
+	return view.Layout(gtx)
+}

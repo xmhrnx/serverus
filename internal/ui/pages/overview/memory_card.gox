@@ -1,0 +1,66 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// MemoryCard breaks memory down into what programs use, what the
+// kernel caches (and gives back when asked) and what's free, with swap
+// and its history.
+func MemoryCard(s monitor.Snapshot, c monitor.Charts) giode.Element {
+	m := s.Memory
+	total := float64(max(1, m.Total))
+	used := float64(m.Used())
+	cache := float64(m.Buffers + m.Cached)
+	free := max(0, total-used-cache)
+	parts := []struct {
+		label string
+		value float64
+		color giode.Color
+	}{
+		{"Used", used, theme.Accent},
+		{"Cache & buffers", cache, theme.Info},
+		{"Free", free, theme.SubtleBorder},
+	}
+	bar := []giode.Element{}
+	keys := []giode.Element{}
+	for _, p := range parts {
+		if p.value > 0 {
+			bar = append(bar, <box style={{FlexGrow: properties.FlexGrow(p.value / total * 1000), Height: 12, Background: p.color}} />)
+		}
+		keys = append(keys, <legend c={p.color} label={p.label} value={format.Bytes(uint64(p.value))} />)
+	}
+	children := []giode.Element{
+		<widgets.CardHeader
+			icon="memory-stick"
+			accent={theme.Accent}
+			title="Memory"
+			caption={fmt.Sprintf("%s total", format.Bytes(m.Total))}
+		/>,
+		<row style={{Width: "fill", Wrap: "nowrap", BorderRadius: theme.RadiusSm, Overflow: giode.OverflowHidden, Gap: 2}}>{...bar}</row>,
+		<row style={{Gap: theme.Space4, Width: "fill"}}>{...keys}</row>,
+	}
+	if m.SwapTotal > 0 {
+		children = append(children,
+			<divider style={{Color: theme.SubtleBorder}} />,
+			<row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+				<stack style={{Gap: 6, FlexGrow: 1}}>
+					<text style={theme.Caption}>{fmt.Sprintf("Swap  %s of %s", format.Bytes(m.SwapUsed()), format.Bytes(m.SwapTotal))}</text>
+					<charts.Meter percent={s.SwapPercent} c={theme.Level(s.SwapPercent)} height={6} />
+				</stack>
+				<charts.Sparkline values={c.Swap} width={96} height={32} c={theme.Warning} />
+			</row>)
+	} else {
+		children = append(children, <text style={theme.Caption}>No swap</text>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...children}</widgets.Card>
+}

@@ -1,0 +1,32 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *MountDialog) content() giode.Element {
+	rows := []giode.Element{
+		<widgets.FormField label="Folder on the server" hint="Created if it doesn't exist">{d.folder}</widgets.FormField>,
+		d.overlay,
+	}
+	if d.err != "" {
+		rows = append(rows, <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.err} />)
+	}
+	footer := []giode.Element{d.cancel, d.ok}
+	if d.working {
+		footer = []giode.Element{<spinner style={{Width: 20, Height: 20, Color: theme.Primary}} />}
+	}
+	body := <stack style={{Gap: theme.Space4, Width: "fill"}}>{...rows}</stack>
+	return <widgets.DialogFrame
+		       icon="folder-input"
+		       title={"Mount " + d.volume.Title()}
+		       subtitle={d.volume.Path}
+		       width={460}
+		       body={body}
+	       >
+		       {...footer}
+	       </widgets.DialogFrame>
+}

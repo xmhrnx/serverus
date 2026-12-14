@@ -9,8 +9,13 @@ import (
 
 // Close ends the connection.
 func (c *Conn) Close() error {
+	return c.closeWithError(nil)
+}
+
+func (c *Conn) closeWithError(cause error) error {
 	var err error
 	c.closeOnce.Do(func() {
+		c.err = cause
 		err = c.nc.Close()
 		close(c.done)
 	})

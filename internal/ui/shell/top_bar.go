@@ -1,10 +1,9 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/session"
-	"github.com/xmhrnx/serverus/internal/ui/theme"
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
@@ -19,18 +18,4 @@ type TopBar struct {
 	// Icon-only versions of the connect actions, for phones.
 	connectIcon    *widgets.ToolButton
 	disconnectIcon *widgets.ToolButton
-}
-
-// NewTopBar returns the header for sess; onEdit opens the editor.
-func NewTopBar(sess *session.Session, power *PowerControl, onEdit func()) *TopBar {
-	return &TopBar{
-		sess:       sess,
-		power:      power,
-		connect:    widgets.Button(widgets.Primary, "Connect", "plug").OnClick(sess.Connect),
-		disconnect: widgets.Button(widgets.Secondary, "Disconnect", "unplug").OnClick(sess.Disconnect),
-		edit:       widgets.NewToolButton("pencil", "Edit server", onEdit),
-
-		connectIcon:    widgets.NewToolButton("plug", "Connect", sess.Connect).Tint(theme.Primary),
-		disconnectIcon: widgets.NewToolButton("unplug", "Disconnect", sess.Disconnect),
-	}
 }

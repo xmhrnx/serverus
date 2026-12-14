@@ -1,0 +1,40 @@
+package terminal
+
+import (
+	"slices"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) tabRow() giode.Element {
+	chips := make([]giode.Element, 0, len(p.tabs)+1)
+	for _, t := range p.tabs {
+		t := t
+		closer := p.closers.Get(t.id, func() *widgets.ToolButton {
+			return <widgets.NewToolButton
+				       icon="x"
+				       tooltipText="Close tab"
+				       onClick={func() { giode.AfterLayout(func() { p.closeTab(t.id) }) }}
+			       />
+		})
+		chip := p.chips.Get(t.id, func() *giode.PressableElement {
+			return <pressable
+				       content={func(s giode.PressState) giode.Element {
+					       return <tabChip title={t.title()} active={p.current() == t} hovered={s.Hovered} ended={t.ended()} closeBtn={closer} />
+				       }}
+				       label={t.title()}
+				       onClick={func(giode.ClickEvent) {
+					       if j := slices.Index(p.tabs, t); j >= 0 {
+						       p.active = j
+						       t.view.Focus()
+					       }
+				       }}
+			       />
+		})
+		chips = append(chips, chip)
+	}
+	chips = append(chips, p.newTab)
+	return <row style={{Gap: 6, Align: "center", Wrap: "nowrap"}}>{...chips}</row>
+}

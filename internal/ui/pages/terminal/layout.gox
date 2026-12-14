@@ -1,0 +1,59 @@
+package terminal
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the tab strip and the active terminal.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	if len(p.tabs) == 0 {
+		p.addTab()
+	}
+	p.syncSnippets()
+	pad := giode.UniformInset(theme.Space4)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space2)
+	}
+	content := <stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space2}}>
+		           <p.strip />
+		           <box
+			           style={{
+				           Width: "fill", FlexGrow: 1, Height: "fill", BorderRadius: theme.RadiusLg, Overflow: giode.OverflowHidden,
+				           BorderColor: theme.SubtleBorder, BorderWidth: 1, Background: theme.TerminalBackground(),
+			           }}
+		           >
+			           <p.body />
+		           </box>
+		           <visible if={giode.TouchInput() || giode.Compact()}>{p.keyBar}</visible>
+	           </stack>
+	view := <widgets.WithOverlays
+		        content={content}
+	        >
+		        {p.snippets}
+		        {p.more}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}
+
+// strip is the tab row and the tools; the tabs scroll sideways when
+// there are more than fit.
+func (p *Page) strip() giode.Element {
+	tabs := <box style={{FlexGrow: 1, Width: "fill"}}>{p.tabScroll}</box>
+	if giode.Compact() {
+		return <row style={{Width: "fill", Align: "center", Gap: theme.Space1, Wrap: "nowrap"}}>
+			       {tabs}
+			       {p.moreTrigger}
+		       </row>
+	}
+	return <row style={{Width: "fill", Align: "center", Gap: theme.Space2, Wrap: "nowrap"}}>
+		       {tabs}
+		       {p.snippetTrigger}
+		       {p.copyBtn}
+		       {p.pasteBtn}
+		       {p.clearBtn}
+	       </row>
+}

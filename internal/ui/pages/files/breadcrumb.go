@@ -3,7 +3,7 @@ package files
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // Breadcrumb shows the current path as clickable segments.

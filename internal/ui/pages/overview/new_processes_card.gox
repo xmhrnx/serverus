@@ -1,0 +1,23 @@
+package overview
+
+import (
+	"context"
+	"time"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/session"
+)
+
+// NewProcessesCard returns the card for s; open shows the Processes page.
+func NewProcessesCard(notify func(), s *session.Session, open func()) *ProcessesCard {
+	return &ProcessesCard{
+		data: newLive(notify, 3*time.Second, func(ctx context.Context) ([]ops.Process, error) {
+			procs, err := s.Processes()
+			if err != nil {
+				return nil, err
+			}
+			return procs.List(ctx)
+		}),
+		open: <cardLink label="All" open={open} />,
+	}
+}

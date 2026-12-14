@@ -1,0 +1,42 @@
+package shell
+
+import (
+	"fmt"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func (t *TransfersPanel) list() giode.Element {
+	jobs := t.env.Transfers.Jobs()
+	if len(jobs) == 0 {
+		return <box style={{Padding: giode.SymmetricInset(0, theme.Space6)}}>
+			       <text style={theme.Caption}>Uploads and downloads appear here.</text>
+		       </box>
+	}
+	rows := make([]giode.Element, 0, len(jobs)*2)
+	for i, j := range jobs {
+		if i > 0 {
+			rows = append(rows, <divider style={{Color: theme.SubtleBorder}} />)
+		}
+		rows = append(rows, t.job(j))
+	}
+	return <stack style={{Width: "fill", Padding: giode.Inset{Right: theme.Space2}}}>{...rows}</stack>
+}
+
+// Layout draws the panel.
+func (t *TransfersPanel) Layout(gtx layout.Context) layout.Dimensions {
+	view := <stack style={{Width: "fill", Height: "fill", Gap: theme.Space4, Padding: giode.UniformInset(theme.Space5)}}>
+		        <row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+			        <stack style={{FlexGrow: 1, Gap: 2}}>
+				        <text style={theme.Title.With(giode.Styles{FontSize: theme.TextLg})}>Transfers</text>
+				        <text style={theme.Caption}>{fmt.Sprintf("%d active", t.env.Transfers.Active())}</text>
+			        </stack>
+			        {t.clear}
+		        </row>
+		        <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{t.scroll}</box>
+	        </stack>
+	return view.Layout(gtx)
+}

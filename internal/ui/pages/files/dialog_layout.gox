@@ -1,0 +1,38 @@
+package files
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *EditorDialog) content() giode.Element {
+	var body giode.Element
+	switch {
+	case d.loading:
+		body = <widgets.Loading message="Opening…" />
+	case d.err != "":
+		body = <widgets.Banner icon="circle-alert" c={theme.Danger} message={d.err} />
+	default:
+		body = d.text
+	}
+	subtitle := d.path
+	if !d.loading && d.err == "" && d.text.Text() != d.orig {
+		subtitle += "  ·  modified"
+	}
+	return <widgets.DialogFrame
+		       icon="file-text"
+		       title="Edit file"
+		       subtitle={subtitle}
+		       width={920}
+		       body={<box style={{Width: "fill", Height: 520}}>{body}</box>}
+	       >
+		       {d.cancel}
+		       {d.save}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the editor while it's open.
+func (d *EditorDialog) Layout(gtx layout.Context) layout.Dimensions { return d.dialog.Layout(gtx) }

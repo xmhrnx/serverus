@@ -1,0 +1,51 @@
+package dialogs
+
+import (
+	"fmt"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (h *HostKeyPrompt) content() giode.Element {
+	title, msg, btn := "Verify the server", fmt.Sprintf(
+		"This is the first connection to %s. Check that the fingerprint below matches the server's before trusting it.", h.server.Address()), h.trust
+	var banner giode.Element
+	if h.changed {
+		title, btn = "The host key changed", h.danger
+		msg = fmt.Sprintf("%s presents a different key than last time.", h.server.Address())
+		banner = <widgets.Banner
+			         icon="triangle-alert"
+			         c={theme.Danger}
+			         message="Someone could be intercepting the connection. Only continue if you know the server was reinstalled or its keys were replaced."
+		         />
+	}
+	body := []giode.Element{<text style={theme.Body.With(giode.Styles{Color: theme.Muted, LineHeight: 20})}>{msg}</text>}
+	if banner != nil {
+		body = append(body, banner)
+	}
+	body = append(body, <box
+		                    style={{
+			                    Width: "fill", Background: theme.Sunken, BorderRadius: theme.RadiusMd, Padding: giode.UniformInset(theme.Space3),
+			                    BorderColor: theme.Border, BorderWidth: 1,
+		                    }}
+	                    >
+		                    <text style={theme.Code} selectable="hostkey">{h.fingerprint}</text>
+	                    </box>)
+	return <widgets.DialogFrame
+		       icon="shield-check"
+		       title={title}
+		       subtitle={h.server.Name}
+		       width={480}
+		       body={<stack style={{Gap: theme.Space4, Width: "fill"}}>{...body}</stack>}
+	       >
+		       {h.reject}
+		       {btn}
+	       </widgets.DialogFrame>
+}
+
+// Layout draws the prompt while it's open.
+func (h *HostKeyPrompt) Layout(gtx layout.Context) layout.Dimensions { return h.dialog.Layout(gtx) }

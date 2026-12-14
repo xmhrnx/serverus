@@ -1,0 +1,36 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func newLockScreen(r *Root) *LockScreen {
+	l := &LockScreen{r: r}
+	l.unlock = <widgets.Button kind={widgets.Primary} label="Unlock" icon="lock" onClick={l.ask} />
+	return l
+}
+
+// Element is the lock screen.
+func (l *LockScreen) Element() giode.Element {
+	children := []giode.Element{
+		<theme.Logo size={84} />,
+		<text style={theme.Title.With(giode.Styles{FontSize: theme.Text2XL})}>Serverus is locked</text>,
+		<text style={theme.Caption}>Unlock with your fingerprint, face or device PIN.</text>,
+	}
+	if l.asking {
+		children = append(children, <spinner style={{Width: 22, Height: 22, Color: theme.Primary}} />)
+	} else {
+		children = append(children, l.unlock)
+	}
+	if l.message != "" {
+		children = append(children, <text style={theme.Caption.With(giode.Styles{Color: theme.Warning})}>{l.message}</text>)
+	}
+	return <box
+		       style={{Width: "fill", Height: "fill", FlexGrow: 1, Background: theme.Background, Align: "center", Justify: "center", FlexDirection: "column", Gap: theme.Space4}}
+	       >
+		       {...children}
+	       </box>
+}

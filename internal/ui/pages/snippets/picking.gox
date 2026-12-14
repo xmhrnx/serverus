@@ -1,0 +1,18 @@
+package snippets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+func (d *BroadcastDialog) pick(srv domain.Server) *checkbox.Checkbox {
+	return d.picks.Get(srv.ID, func() *checkbox.Checkbox {
+		return <giode.Input.Checkbox
+			       label={srv.Name}
+			       style={{Color: theme.Text, Background: theme.Primary, BorderColor: theme.Border, FontSize: theme.TextBase}}
+		       />
+	})
+}

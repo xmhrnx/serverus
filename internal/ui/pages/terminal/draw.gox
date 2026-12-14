@@ -1,0 +1,20 @@
+package terminal
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (b *KeyBar) row() giode.Element {
+	keys := []giode.Element{b.ctrl}
+	for _, k := range b.keys {
+		keys = append(keys, k)
+	}
+	return <row style={{Gap: 6, Wrap: "nowrap"}}>{...keys}</row>
+}
+
+// Layout draws the bar.
+func (b *KeyBar) Layout(gtx layout.Context) layout.Dimensions {
+	view := <box style={{Width: "fill"}}>{b.scroll}</box>
+	return view.Layout(gtx)
+}

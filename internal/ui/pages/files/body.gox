@@ -1,0 +1,35 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) body() giode.Element {
+	if err := p.data.Err(); err != nil {
+		if _, ok := p.data.Get(); !ok || !p.data.Loading() {
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't open the folder" message={err.Error()} />
+		}
+	}
+	l, ok := p.data.Get()
+	if !ok || (p.data.Loading() && l.dir != p.cwd && p.cwd != "") {
+		return <widgets.Loading message="Reading the folder…" />
+	}
+	if len(p.visible()) == 0 {
+		if p.filter.Text() != "" {
+			return <widgets.EmptyState icon="search" title="No matches" message="Nothing in this folder matches the filter." />
+		}
+		return <widgets.EmptyState
+			       icon="folder-open"
+			       title="This folder is empty"
+			       message="Drop files on the window or use Upload to add some."
+		       >
+			       {p.upload}
+		       </widgets.EmptyState>
+	}
+	if giode.Compact() {
+		return p.phoneList
+	}
+	return p.list
+}

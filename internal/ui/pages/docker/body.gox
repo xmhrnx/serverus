@@ -1,0 +1,35 @@
+package docker
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (p *Page) body() giode.Element {
+	if _, ok := p.data.Get(); !ok {
+		if err := p.data.Err(); err != nil {
+			switch err {
+			case ops.ErrNoDocker:
+				return <widgets.EmptyState
+					       icon="container"
+					       title="Docker isn't installed"
+					       message="Install Docker on this server to manage its containers here."
+				       />
+			case ops.ErrDockerDown:
+				return <widgets.EmptyState
+					       icon="container"
+					       title="Docker isn't running"
+					       message="The Docker CLI is installed, but its daemon isn't answering. Start it with: sudo systemctl start docker"
+				       />
+			}
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't list containers" message={err.Error()} />
+		}
+		return <widgets.Loading message="Asking Docker…" />
+	}
+	if len(p.visible()) == 0 {
+		return <widgets.EmptyState icon="container" title="No containers" message="Containers you run on this server show up here." />
+	}
+	return p.list
+}

@@ -1,0 +1,63 @@
+package system
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/dialogs"
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// New returns the page for s.
+func New(e *env.Env, s *session.Session) *Page {
+	p := &Page{env: e, session: s}
+	p.tabs = <giode.Input.Segmented
+		         props={"Updates", "Logs", "Users", "Firewall", "Schedule"}
+		         styles={giode.Styles{FontSize: theme.TextSm}}
+	         />
+	p.form = dialogs.NewFormDialog(e, "Save", []dialogs.Field{{Label: "New password", Placeholder: "At least 8 characters", Secret: true}}, "")
+	p.userForm = dialogs.NewFormDialog(e, "Add user", []dialogs.Field{
+		{Label: "User name", Hint: "Lowercase letters, digits, - and _", Placeholder: "hermione"},
+		{Label: "Password", Placeholder: "Leave empty to set one later", Secret: true},
+	}, "Administrator: may use sudo")
+	p.ruleForm = dialogs.NewFormDialog(e, "Add rule", []dialogs.Field{
+		{Label: "Port", Hint: "A port and protocol (443/tcp), a range (8000:8100/tcp) or a service (https)", Placeholder: "443/tcp"},
+		{Label: "From", Hint: "An address or network; empty for anywhere", Placeholder: "192.168.1.0/24"},
+	}, "Deny instead of allow")
+	p.editor = newTextDialog(e)
+	p.output = dialogs.NewOutputDialog(e)
+	p.sections = []section{newUpdates(p), newLogs(p), newUsers(p), newFirewall(p), newSchedule(p)}
+	return p
+}
+
+// Layout draws the page.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	pad := giode.UniformInset(theme.Space4)
+	if giode.Compact() {
+		pad = giode.UniformInset(theme.Space2)
+	}
+	tabs := giode.Element(p.tabs)
+	if giode.Compact() {
+		tabs = <scroll
+			       content={func() giode.Element { return p.tabs }}
+			       style={{ScrollBar: giode.ScrollBar{Hidden: true}}}
+			       axis={giode.Horizontal}
+		       />
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space3}}>
+			                 {tabs}
+			                 <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{p.sections[p.tabs.Selected()]}</box>
+		                 </stack>}
+	        >
+		        {p.form}
+		        {p.userForm}
+		        {p.ruleForm}
+		        {p.editor}
+		        {p.output}
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

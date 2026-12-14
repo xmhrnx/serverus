@@ -3,7 +3,7 @@ package scenes
 import (
 	"math"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // levitateLoop is how long the levitation plays before it starts over.

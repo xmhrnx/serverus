@@ -1,0 +1,20 @@
+package settings
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// section groups preferences in a card under a heading.
+func section(icon, title string, rows ...giode.Element) giode.Element {
+	children := []giode.Element{<widgets.CardHeader icon={icon} accent={theme.Primary} title={title} caption="" />}
+	for i, r := range rows {
+		if i > 0 {
+			children = append(children, <divider style={{Color: theme.SubtleBorder}} />)
+		}
+		children = append(children, r)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...children}</widgets.Card>
+}

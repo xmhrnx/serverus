@@ -1,0 +1,32 @@
+package files
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewEditorDialog returns the editor; sudo opens and saves files the
+// user can't, after asking.
+func NewEditorDialog(e *env.Env, sudo *Sudo) *EditorDialog {
+	d := &EditorDialog{env: e, sudo: sudo}
+	d.text = <giode.Input.Text
+		         placeholder=""
+		         style={{
+			         Background: theme.Sunken, Color: theme.Text, BorderColor: theme.Border, BorderWidth: 1, BorderRadius: theme.RadiusMd,
+			         Padding: giode.UniformInset(theme.Space3), FontFamily: theme.Mono, FontSize: theme.TextSm, Height: "fill", LineHeight: 19, TabWidth: 4,
+		         }}
+		         multiline={true}
+		         submitOn={giode.SubmitNever}
+	         />
+	d.cancel = <widgets.Button kind={widgets.Secondary} label="Close" icon="" onClick={d.close} />
+	d.save = <widgets.Button kind={widgets.Primary} label="Save" icon="save" onClick={d.write} />
+	d.dialog = <dialog
+		           open={&d.open}
+		           content={d.content}
+		           style={widgets.DialogPanel.With(giode.Styles{Padding: giode.UniformInset(theme.Space5)})}
+	           />
+	return d
+}

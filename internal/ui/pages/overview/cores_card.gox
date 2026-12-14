@@ -1,0 +1,36 @@
+package overview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// CoresCard shows each core's load as a bar.
+func CoresCard(s monitor.Snapshot) giode.Element {
+	cells := make([]giode.Element, len(s.CorePercents))
+	for i, p := range s.CorePercents {
+		cells[i] = <stack style={{Gap: 6, Width: 132}}>
+			           <row style={{Justify: giode.JustifySpaceBetween, Width: "fill", Wrap: "nowrap"}}>
+				           <text style={theme.Caption}>{fmt.Sprintf("Core %d", i)}</text>
+				           <text style={{Color: theme.Text, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{format.Percent(p)}</text>
+			           </row>
+			           <charts.Meter percent={p} c={coreColor(p)} height={6} />
+		           </stack>
+	}
+	return <widgets.Card st={giode.Styles{Width: -1}}>
+		       <widgets.CardHeader
+			       icon="cpu"
+			       accent={theme.Primary}
+			       title="Cores"
+			       caption={fmt.Sprintf("%d logical CPUs", len(s.CorePercents))}
+		       />
+		       <row style={{Gap: theme.Space4, Width: "fill"}}>{...cells}</row>
+	       </widgets.Card>
+}

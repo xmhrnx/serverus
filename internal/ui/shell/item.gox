@@ -1,0 +1,37 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+)
+
+func (s *Sidebar) item(srv domain.Server) giode.Element {
+	p := s.items.Get(srv.ID, func() *giode.PressableElement {
+		id := srv.ID
+		openMenu := func(e giode.ClickEvent) {
+			if cur, ok := s.env.Repo.Server(id); ok {
+				s.target = cur
+				s.menu.OpenAtClick(e)
+			}
+		}
+		return <pressable
+			       content={func(ps giode.PressState) giode.Element {
+				       cur, ok := s.env.Repo.Server(id)
+				       if !ok {
+					       return <box />
+				       }
+				       return <serverItem s={cur} sess={s.env.Sessions.Get(cur)} selected={s.actions.IsSelected(id)} ps={ps} />
+			       }}
+			       onClick={func(e giode.ClickEvent) {
+				       if cur, ok := s.env.Repo.Server(id); ok {
+					       s.actions.Select(cur)
+				       }
+			       }}
+			       onSecondaryClick={openMenu}
+			       onLongPress={openMenu}
+		       />
+	})
+	p.Label(srv.Name)
+	return p
+}

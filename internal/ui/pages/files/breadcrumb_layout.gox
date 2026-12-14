@@ -1,0 +1,47 @@
+package files
+
+import (
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// Layout draws the segments.
+func (b *Breadcrumb) Layout(gtx layout.Context) layout.Dimensions {
+	labels, paths := crumbs(b.path())
+	items := []giode.Element{}
+	for i := range labels {
+		label, target := labels[i], paths[i]
+		last := i == len(labels)-1
+		seg := b.segments.Get(target, func() *giode.PressableElement {
+			return <pressable
+				       content={func(ps giode.PressState) giode.Element {
+					       fg, bg := theme.Muted, giode.Color("transparent")
+					       if ps.Hovered {
+						       fg, bg = theme.Text, theme.HoverFill
+					       }
+					       return <box style={{Padding: giode.SymmetricInset(6, 3), BorderRadius: theme.RadiusSm, Background: bg}}>
+						              <text style={{Color: fg, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{label}</text>
+					              </box>
+				       }}
+				       label={label}
+				       onClick={func(giode.ClickEvent) { b.navigate(target) }}
+			       />
+		})
+		if last {
+			items = append(items, <box style={{Padding: giode.SymmetricInset(6, 3)}}>
+				                      <text
+					                      style={{Color: theme.Text, FontSize: theme.TextSm, FontFamily: theme.Mono, FontWeight: giode.FontWeightSemiBold}}
+				                      >{label}</text>
+			                      </box>)
+		} else {
+			items = append(items, seg)
+		}
+		if !last && label != "/" {
+			items = append(items, <theme.Icon name="chevron-right" size={13} c={theme.Faint} />)
+		}
+	}
+	view := <row style={{Gap: 0, Align: "center"}}>{...items}</row>
+	return view.Layout(gtx)
+}

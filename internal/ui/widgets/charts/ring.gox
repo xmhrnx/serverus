@@ -1,0 +1,39 @@
+package charts
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// Ring is a circular gauge filled to percent (0-100), with an optional
+// label centered inside.
+func Ring(percent float64, size, thickness int, c giode.Color, center ...giode.Element) giode.Element {
+	p := float32(max(0, min(100, percent)))
+	gauge := <canvas
+		         style={{Width: properties.Width(size), Height: properties.Height(size)}}
+		         draw={func(pt *giode.Painter) {
+			         mid := pt.Width() / 2
+			         r := mid - float32(thickness)/2
+			         pt.Arc(mid, mid, r, float32(thickness), 0, 360, theme.Tint(c, 0.14))
+			         if p > 0 {
+				         pt.Arc(mid, mid, r, float32(thickness), 0, 360*p/100, c)
+			         }
+		         }}
+	         />
+	if len(center) == 0 {
+		return gauge
+	}
+	return <box style={{Width: properties.Width(size), Height: properties.Height(size)}}>
+		       {gauge}
+		       <box
+			       style={{
+				       Position: giode.PositionAbsolute, Top: giode.Flush, Left: giode.Flush, Right: giode.Flush, Bottom: giode.Flush,
+				       Align: "center", Justify: "center", FlexDirection: "column",
+			       }}
+		       >
+			       {...center}
+		       </box>
+	       </box>
+}

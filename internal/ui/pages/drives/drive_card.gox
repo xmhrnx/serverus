@@ -1,0 +1,13 @@
+package drives
+
+import (
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewDriveCard returns a card for the page's drives.
+func NewDriveCard(p *Page) *DriveCard {
+	c := &DriveCard{page: p}
+	c.eject = <widgets.Button kind={widgets.Secondary} label="Eject" icon="power-off" onClick={func() { p.Eject(c.drive) }} />
+	c.ejectIcon = <widgets.NewToolButton icon="power-off" tooltipText="Eject" onClick={func() { p.Eject(c.drive) }} />
+	return c
+}

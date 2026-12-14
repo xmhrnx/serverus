@@ -1,0 +1,21 @@
+package widgets
+
+import (
+	"time"
+
+	"gioui.org/layout"
+	"gioui.org/op"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+// RefreshAt schedules a redraw at t, for views that change with time
+// (polling lists, "5 min ago" labels). It takes no space.
+func RefreshAt(t time.Time) giode.Element {
+	return <raw
+		       fn={func(gtx layout.Context) layout.Dimensions {
+			       gtx.Execute(op.InvalidateCmd{At: t})
+			       return layout.Dimensions{}
+		       }}
+	       />
+}

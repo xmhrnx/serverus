@@ -1,0 +1,29 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewConfirm returns the confirmation dialog.
+func NewConfirm(e *env.Env) *Confirm {
+	c := &Confirm{env: e}
+	c.cancel = <widgets.Button kind={widgets.Secondary} label="Cancel" icon="" onClick={func() { c.open = false }} />
+	run := func() {
+		c.pending = false
+		if c.req.OnConfirm != nil {
+			giode.AfterLayout(c.req.OnConfirm)
+		}
+		if c.req.Run != nil {
+			c.start()
+			return
+		}
+		c.open = false
+	}
+	c.ok = <widgets.Button kind={widgets.Primary} label="Confirm" icon="" onClick={run} />
+	c.danger = <widgets.Button kind={widgets.Danger} label="Delete" icon="" onClick={run} />
+	c.dialog = <dialog open={&c.open} content={c.content} style={widgets.DialogPanel} />
+	return c
+}

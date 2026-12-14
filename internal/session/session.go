@@ -39,8 +39,8 @@ type Session struct {
 	cancel      context.CancelFunc
 	generation  int
 
-	sudoMu       sync.Mutex
 	sudoPassword string
+	sudoMu       sync.Mutex // serializes prompts only; mu protects the password
 }
 
 // Server returns the server's current configuration.

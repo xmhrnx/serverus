@@ -1,0 +1,21 @@
+package snippets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+
+	"github.com/xmhrnx/serverus/internal/ui/env"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewBroadcastDialog returns the dialog.
+func NewBroadcastDialog(e *env.Env) *BroadcastDialog {
+	d := &BroadcastDialog{env: e}
+	d.picks = giode.NewKeyedCache[string, *checkbox.Checkbox]().Retain(100000)
+	d.scroll = <scroll content={d.body} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+	d.run = <widgets.Button kind={widgets.Primary} label="Run on selected" icon="send" onClick={d.start} />
+	d.back = <widgets.Button kind={widgets.Ghost} label="Choose servers" icon="arrow-left" onClick={func() { d.results = nil }} />
+	d.close = <widgets.Button kind={widgets.Secondary} label="Close" icon="" onClick={func() { d.open = false }} />
+	d.dialog = <dialog open={&d.open} content={d.content} style={widgets.DialogPanel} />
+	return d
+}

@@ -1,0 +1,54 @@
+package snippets
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+func (d *BroadcastDialog) body() giode.Element {
+	if d.results != nil {
+		cards := make([]giode.Element, len(d.results))
+		for i, r := range d.results {
+			cards[i] = resultCard(r)
+		}
+		return <stack style={{Gap: theme.Space3, Width: "fill", Padding: giode.Inset{Right: theme.Space3}}}>{...cards}</stack>
+	}
+	rows := []giode.Element{}
+	for _, srv := range d.servers {
+		rows = append(rows, <row
+			                    style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(0, 4)}}
+		                    >
+			                    <box style={{FlexGrow: 1}}>{d.pick(srv)}</box>
+			                    <text style={theme.Caption}>{srv.Subtitle()}</text>
+		                    </row>)
+	}
+	return <stack style={{Gap: 2, Width: "fill", Padding: giode.Inset{Right: theme.Space3}}}>{...rows}</stack>
+}
+
+func (d *BroadcastDialog) content() giode.Element {
+	done := 0
+	for _, r := range d.results {
+		if !r.running {
+			done++
+		}
+	}
+	subtitle := d.snippet.Command
+	footer := []giode.Element{d.close, d.run}
+	if d.results != nil {
+		subtitle = fmt.Sprintf("%d of %d servers finished", done, len(d.results))
+		footer = []giode.Element{d.back, <box style={{FlexGrow: 1}} />, d.close}
+	}
+	return <widgets.DialogFrame
+		       icon="server-cog"
+		       title={"Run “" + d.snippet.Name + "” on several servers"}
+		       subtitle={subtitle}
+		       width={640}
+		       body={<box style={{Width: "fill", MaxHeight: 460}}>{d.scroll.FitContent(true)}</box>}
+	       >
+		       {...footer}
+	       </widgets.DialogFrame>
+}

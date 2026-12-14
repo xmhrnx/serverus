@@ -42,5 +42,5 @@ func (s *Session) connect(ctx context.Context, gen int, srv domain.Server) {
 	if s.hooks.OnConnect != nil {
 		s.hooks.OnConnect(s)
 	}
-	go s.watch(ctx, gen, conn)
+	go s.watch(gen, conn)
 }

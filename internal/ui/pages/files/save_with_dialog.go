@@ -3,7 +3,7 @@ package files
 import (
 	"context"
 
-	picker "github.com/xmhrnx/giode/system/files"
+	picker "github.com/xmhrnx/giode/v2/system/files"
 
 	"github.com/xmhrnx/serverus/internal/transport"
 )

@@ -1,0 +1,43 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// NewSortHeader returns the header; onSort runs with its column key.
+func NewSortHeader(label string, col int, width int, current func() (int, bool), onSort func(int)) *SortHeader {
+	h := &SortHeader{label: label, col: col, width: width, current: current}
+	h.press = <pressable
+		          content={func(ps giode.PressState) giode.Element {
+			          by, desc := h.current()
+			          fg := theme.Faint
+			          if ps.Hovered || by == h.col {
+				          fg = theme.Muted
+			          }
+			          row := []giode.Element{<text style={theme.Overline.With(giode.Styles{Color: fg})}>{h.label}</text>}
+			          if by == h.col {
+				          icon := "chevron-up"
+				          if desc {
+					          icon = "chevron-down"
+				          }
+				          row = append(row, <theme.Icon name={icon} size={12} c={fg} />)
+			          }
+			          return <row style={{Gap: 4, Align: "center", Wrap: "nowrap"}}>{...row}</row>
+		          }}
+		          label={"Sort by " + label}
+		          onClick={func(giode.ClickEvent) { onSort(h.col) }}
+	          />
+	return h
+}
+
+// Cell returns the header sized for its column, for a header row.
+func (h *SortHeader) Cell() giode.Element {
+	st := giode.Styles{Width: properties.Width(h.width)}
+	if h.width == 0 {
+		st = giode.Styles{FlexGrow: 1}
+	}
+	return <box style={st}>{h.press}</box>
+}

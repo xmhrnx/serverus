@@ -1,0 +1,21 @@
+package shell
+
+import (
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// NewTopBar returns the header for sess; onEdit opens the editor.
+func NewTopBar(sess *session.Session, power *PowerControl, onEdit func()) *TopBar {
+	return &TopBar{
+		sess:       sess,
+		power:      power,
+		connect:    <widgets.Button kind={widgets.Primary} label="Connect" icon="plug" onClick={sess.Connect} />,
+		disconnect: <widgets.Button kind={widgets.Secondary} label="Disconnect" icon="unplug" onClick={sess.Disconnect} />,
+		edit:       <widgets.NewToolButton icon="pencil" tooltipText="Edit server" onClick={onEdit} />,
+
+		connectIcon:    <widgets.NewToolButton icon="plug" tooltipText="Connect" onClick={sess.Connect} tint={theme.Primary} />,
+		disconnectIcon: <widgets.NewToolButton icon="unplug" tooltipText="Disconnect" onClick={sess.Disconnect} />,
+	}
+}

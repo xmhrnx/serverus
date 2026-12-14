@@ -1,0 +1,47 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// compact is the header on phones: one line of name and status, the
+// address under it, and icon-only actions.
+func (t *TopBar) compact(s domain.Server, st session.State, status giode.Element) giode.Element {
+	var action giode.Element = t.connectIcon
+	switch st {
+	case session.Connected:
+		action = t.disconnectIcon
+	case session.Connecting:
+		action = <spinner style={{Width: 18, Height: 18, Color: theme.Primary}} />
+	}
+	return <row
+		       style={{
+			       Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap",
+			       Padding: giode.Inset{Left: theme.Space4, Right: theme.Space2, Top: theme.Space3, Bottom: theme.Space2},
+		       }}
+	       >
+		       <widgets.ServerAvatar s={s} size={36} />
+		       <stack style={{Gap: 3, FlexGrow: 1}}>
+			       <row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1}}>
+					       <text
+						       style={theme.Heading.With(giode.Styles{FontSize: theme.TextLg, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+					       >{s.Name}</text>
+				       </box>
+			       </row>
+			       <row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				       {status}
+				       <box style={{FlexGrow: 1}}>
+					       <text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{s.Subtitle()}</text>
+				       </box>
+			       </row>
+		       </stack>
+		       {t.tools(st)}
+		       {action}
+	       </row>
+}

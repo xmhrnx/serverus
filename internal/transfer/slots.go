@@ -8,6 +8,10 @@ import (
 func (q *Queue) acquire(ctx context.Context) bool {
 	for {
 		q.mu.Lock()
+		if ctx.Err() != nil {
+			q.mu.Unlock()
+			return false
+		}
 		if q.running < q.limit {
 			q.running++
 			q.mu.Unlock()

@@ -1,0 +1,53 @@
+package tunnels
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/domain"
+	"github.com/xmhrnx/serverus/internal/tunnel"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// tunnelRow draws one tunnel with its live state and actions.
+func tunnelRow(t domain.Tunnel, st tunnel.Status, actions ...giode.Element) giode.Element {
+	tone, label := theme.Faint, "Stopped"
+	switch {
+	case st.Running:
+		tone, label = theme.Success, fmt.Sprintf("Open · %d active · %d total", st.Connections, st.Total)
+	case st.Err != nil:
+		tone, label = theme.Danger, st.Err.Error()
+	}
+	auto := giode.Element(<box />)
+	if t.AutoStart {
+		auto = <widgets.Pill label="auto" c={theme.Primary} />
+	}
+	row := []giode.Element{
+		<widgets.IconBadge icon="cable" c={tone} size={36} />,
+		<stack style={{FlexGrow: 1, Gap: 3}}>
+			<row style={{Gap: theme.Space2, Align: "center"}}>
+				<text style={theme.Heading}>{t.Name}</text>
+				{auto}
+			</row>
+			<text style={theme.Code.With(giode.Styles{Color: theme.Muted})}>{t.Describe()}</text>
+			<text style={{Color: tone, FontSize: theme.TextXS, TextOverflow: "ellipsis"}}>{label}</text>
+		</stack>,
+	}
+	if giode.Compact() {
+		// On a phone the actions go in a row of their own.
+		return <widgets.Card
+			       st={giode.Styles{Gap: theme.Space3, Padding: giode.SymmetricInset(theme.Space4, theme.Space3), Width: -1}}
+		       >
+			       <row style={{Width: "fill", Align: "center", Gap: theme.Space4, Wrap: "nowrap"}}>{...row}</row>
+			       <row style={{Width: "fill", Justify: "end", Gap: 2, Wrap: "nowrap"}}>{...actions}</row>
+		       </widgets.Card>
+	}
+	row = append(row, actions...)
+	return <widgets.Card
+		       st={giode.Styles{FlexDirection: giode.FlexDirectionRow, Align: giode.AlignCenter, Gap: theme.Space4, Padding: giode.SymmetricInset(theme.Space4, theme.Space3), Width: -1}}
+	       >
+		       {...row}
+	       </widgets.Card>
+}

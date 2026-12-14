@@ -1,0 +1,27 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/monitor"
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// ConnectionCard is how Serverus reaches the server: protocol, address,
+// round trip and how long it's been connected, with the server's uptime.
+func ConnectionCard(s *session.Session, snap monitor.Snapshot) giode.Element {
+	srv := s.Server()
+	rows := []giode.Element{
+		<widgets.CardHeader icon="plug" accent={theme.Success} title="Connection" caption={srv.Protocol.Label()} />,
+		<widgets.KeyValue key="Address" value={srv.Subtitle()} />,
+		<widgets.KeyValue key="Connected" value={format.Ago(s.ConnectedAt())} />,
+	}
+	if lat := s.Latency(); lat > 0 {
+		rows = append(rows, <widgets.KeyValue key="Round trip" value={format.Latency(lat)} />)
+	}
+	rows = append(rows, <widgets.KeyValue key="Server up" value={format.Duration(snap.System.Uptime)} />)
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>{...rows}</widgets.Card>
+}

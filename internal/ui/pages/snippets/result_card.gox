@@ -1,0 +1,49 @@
+package snippets
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// resultCard draws a server's outcome with its output.
+func resultCard(r *result) giode.Element {
+	var status giode.Element
+	switch {
+	case r.running:
+		status = <spinner style={{Width: 16, Height: 16, Color: theme.Primary}} />
+	case r.err != nil:
+		status = <widgets.Pill label="error" c={theme.Danger} />
+	case r.exitCode != 0:
+		status = <widgets.Pill label={fmt.Sprintf("exit %d", r.exitCode)} c={theme.Warning} />
+	default:
+		status = <widgets.Pill label={"exit 0 · " + r.took.Round(time.Millisecond).String()} c={theme.Success} />
+	}
+	body := r.output
+	if r.err != nil {
+		body = r.err.Error()
+	}
+	if body == "" && !r.running {
+		body = "(no output)"
+	}
+	children := []giode.Element{
+		<row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			<box style={{FlexGrow: 1}}>
+				<text style={theme.Heading}>{r.name}</text>
+			</box>
+			{status}
+		</row>,
+	}
+	if body != "" {
+		children = append(children, <box
+			                            style={{Width: "fill", Background: theme.Sunken, BorderRadius: theme.RadiusSm, Padding: giode.UniformInset(theme.Space3), MaxHeight: 220, Overflow: giode.OverflowHidden}}
+		                            >
+			                            <text style={theme.Code.With(giode.Styles{LineHeight: 17})} selectable={"result-" + r.serverID}>{body}</text>
+		                            </box>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, Padding: giode.UniformInset(theme.Space4), Gap: theme.Space3}}>{...children}</widgets.Card>
+}

@@ -1,0 +1,45 @@
+package fleet
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// connectionsCard is the servers by connection state, as a stacked bar
+// with a key.
+func connectionsCard(counts map[session.State]int, total int) giode.Element {
+	states := []session.State{session.Connected, session.Connecting, session.Failed, session.Disconnected}
+	bar := []giode.Element{}
+	keys := []giode.Element{}
+	for _, st := range states {
+		n := counts[st]
+		c := widgets.StateColor(st)
+		if n > 0 {
+			bar = append(bar, <box style={{FlexGrow: properties.FlexGrow(n), Height: 10, Background: c}} />)
+		}
+		keys = append(keys, <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			                    <widgets.StatusDot c={c} size={8} />
+			                    <box style={{FlexGrow: 1}}>
+				                    <text style={theme.Caption}>{st.Label()}</text>
+			                    </box>
+			                    <text style={{Color: theme.Text, FontSize: theme.TextSm, FontFamily: theme.Mono}}>{fmt.Sprint(n)}</text>
+		                    </row>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>
+		       <widgets.CardHeader
+			       icon="plug"
+			       accent={theme.Success}
+			       title="Connections"
+			       caption={format.Count(total, "server", "servers")}
+		       />
+		       <row style={{Width: "fill", Wrap: "nowrap", BorderRadius: theme.RadiusSm, Overflow: giode.OverflowHidden, Gap: 2}}>{...bar}</row>
+		       <stack style={{Width: "fill", Gap: 6}}>{...keys}</stack>
+	       </widgets.Card>
+}

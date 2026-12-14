@@ -1,0 +1,60 @@
+package processes
+
+import (
+	"fmt"
+	"time"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the list, reloading it periodically. Updates pause while
+// a process's menu is open, so the list doesn't move under it.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	p.seen = p.shown
+	p.shown = p.visible()
+	next := p.data.LoadedAt().Add(refreshEvery)
+	if !p.paused && !p.menu.Opened() && !p.data.Loading() && time.Now().After(next) {
+		p.load()
+	}
+	if p.paused {
+		p.pause.SetIcon("play")
+		p.pause.SetTooltip("Resume updates")
+	} else {
+		p.pause.SetIcon("circle-stop")
+		p.pause.SetTooltip("Pause updates")
+	}
+	compact := giode.Compact()
+	toolbar := []giode.Element{<box style={{Width: 360}}>{p.filter}</box>}
+	if compact {
+		toolbar = []giode.Element{<box style={{FlexGrow: 1, Width: "fill"}}>{p.filter}</box>}
+	} else {
+		all, _ := p.data.Get()
+		toolbar = append(toolbar, <box style={{FlexGrow: 1}}>
+			                          <text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{fmt.Sprintf("%d processes · refreshed every %ds · right-click a process for actions", len(all), int(refreshEvery.Seconds()))}</text>
+		                          </box>)
+	}
+	toolbar = append(toolbar, p.pause)
+	card := []giode.Element{}
+	if !compact {
+		card = append(card, p.header(), <divider style={{Color: theme.SubtleBorder}} />)
+	}
+	card = append(card, <box style={{Width: "fill", FlexGrow: 1, Height: "fill", Padding: giode.UniformInset(6)}}>{p.body(compact)}</box>)
+	pad := giode.UniformInset(theme.Space4)
+	if compact {
+		pad = giode.UniformInset(theme.Space2)
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space3}}>
+			                 <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>{...toolbar}</row>
+			                 <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1}}>{...card}</widgets.FlushCard>
+		                 </stack>}
+	        >
+		        {p.menu}
+		        <widgets.RefreshAt t={next} />
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

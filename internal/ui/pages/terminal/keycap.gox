@@ -1,0 +1,26 @@
+package terminal
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+)
+
+// keyCap draws one key.
+func keyCap(label string, on, pressed bool) giode.Element {
+	bg, fg := theme.Raised, theme.Text
+	switch {
+	case on:
+		bg, fg = theme.Primary, theme.OnPrimary
+	case pressed:
+		bg = theme.PressFill
+	}
+	return <box
+		       style={{
+			       Padding: giode.SymmetricInset(14, 10), BorderRadius: theme.RadiusSm, Background: bg,
+			       BorderColor: theme.Border, BorderWidth: 1, MinWidth: 44, Justify: "center",
+		       }}
+	       >
+		       <text style={{Color: fg, FontSize: theme.TextSm, FontFamily: theme.Mono, FontWeight: giode.FontWeightSemiBold}}>{label}</text>
+	       </box>
+}

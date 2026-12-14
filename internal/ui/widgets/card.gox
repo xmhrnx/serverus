@@ -1,0 +1,11 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Card is a surface grouping related content. st overrides the base
+// look (padding, width, FlexGrow).
+func Card(st giode.Styles, children ...giode.Element) giode.Element {
+	return <box style={cardBase.With(st)}>{...children}</box>
+}

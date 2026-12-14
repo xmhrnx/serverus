@@ -1,0 +1,42 @@
+package fleet
+
+import (
+	"sort"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+	"github.com/xmhrnx/serverus/internal/ui/widgets/charts"
+)
+
+// rankingCard lists servers by a value, highest first, as bars.
+func rankingCard(icon string, accent giode.Color, title, caption string, entries []entry) giode.Element {
+	sort.SliceStable(entries, func(i, j int) bool { return entries[i].value > entries[j].value })
+	children := []giode.Element{<widgets.CardHeader icon={icon} accent={accent} title={title} caption={caption} />}
+	if len(entries) == 0 {
+		children = append(children, <text style={theme.Caption}>Connect servers to compare them here.</text>)
+	}
+	for i, e := range entries {
+		if i == 8 {
+			break
+		}
+		name := []giode.Element{<text
+			                        style={{Color: theme.Text, FontSize: theme.TextSm, FontWeight: "medium", MaxLines: 1, TextOverflow: "ellipsis"}}
+		                        >{e.r.server.Name}</text>}
+		if e.detail != "" {
+			name = append(name, <text
+				                    style={theme.Caption.With(giode.Styles{FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
+			                    >{e.detail}</text>)
+		}
+		children = append(children, <stack style={{Width: "fill", Gap: 5}}>
+			                            <row style={{Width: "fill", Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+				                            <widgets.ServerAvatar s={e.r.server} size={20} />
+				                            <stack style={{FlexGrow: 1, Gap: 1}}>{...name}</stack>
+				                            <text style={{Color: e.color, FontSize: theme.TextSm, FontWeight: giode.FontWeightSemiBold, FontFamily: theme.Mono}}>{e.label}</text>
+			                            </row>
+			                            <charts.Meter percent={e.percent} c={e.color} height={5} />
+		                            </stack>)
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1, Gap: theme.Space3}}>{...children}</widgets.Card>
+}

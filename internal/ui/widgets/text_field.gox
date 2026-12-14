@@ -1,0 +1,11 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+// TextField returns a themed single-line text field.
+func TextField(placeholder string) *input.Input {
+	return <giode.Input.Text placeholder={placeholder} style={fieldStyle} />
+}

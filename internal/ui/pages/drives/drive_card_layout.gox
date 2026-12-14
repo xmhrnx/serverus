@@ -1,0 +1,60 @@
+package drives
+
+import (
+	"strings"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the card.
+func (c *DriveCard) Layout(gtx layout.Context) layout.Dimensions {
+	d := c.drive
+	icon, accent := "hard-drive", theme.Info
+	if d.External() {
+		icon, accent = "usb", theme.Primary
+	}
+	facts := []string{format.Size(d.Size)}
+	if t := transportName(d.Transport); t != "" {
+		facts = append(facts, t)
+	}
+	facts = append(facts, d.Path)
+
+	var action giode.Element
+	switch {
+	case c.page.Busy(d.Path):
+		action = <spinner style={{Width: 18, Height: 18, Color: theme.Primary}} />
+	case d.External() && !d.System():
+		action = c.eject
+		if giode.Compact() {
+			action = c.ejectIcon
+		}
+	case d.System():
+		action = <widgets.Pill label="System" c={theme.Muted} />
+	}
+	header := []giode.Element{
+		<widgets.IconBadge icon={icon} c={accent} size={36} />,
+		<stack style={{Gap: 3, FlexGrow: 1}}>
+			<text style={theme.Heading.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{d.Title()}</text>
+			<text style={theme.Caption.With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{strings.Join(facts, " · ")}</text>
+		</stack>,
+	}
+	if action != nil {
+		header = append(header, action)
+	}
+	children := []giode.Element{
+		<row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>{...header}</row>,
+	}
+	if len(d.Volumes) == 0 {
+		children = append(children, <text style={theme.Caption}>No volumes: the drive is empty or unformatted.</text>)
+	}
+	for _, v := range d.Volumes {
+		children = append(children, <divider style={{Color: theme.SubtleBorder}} />, c.page.row(v))
+	}
+	view := <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...children}</widgets.Card>
+	return view.Layout(gtx)
+}

@@ -1,0 +1,48 @@
+package docker
+
+import (
+	"fmt"
+	"time"
+
+	"gioui.org/layout"
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ops"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// Layout draws the page, reloading periodically.
+func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
+	next := p.data.LoadedAt().Add(refreshEvery)
+	if !p.data.Loading() && time.Now().After(next) && p.data.Err() != ops.ErrNoDocker {
+		p.load()
+	}
+	all, _ := p.data.Get()
+	running := 0
+	for _, c := range all {
+		if c.Running() {
+			running++
+		}
+	}
+	filterWidth, pad := giode.Styles{Width: 300}, giode.UniformInset(theme.Space4)
+	if giode.Compact() {
+		filterWidth, pad = giode.Styles{FlexGrow: 1, Width: -1}, giode.UniformInset(theme.Space2)
+	}
+	view := <widgets.WithOverlays
+		        content={<stack style={{Width: "fill", Height: "fill", Padding: pad, Gap: theme.Space3}}>
+			                 <row style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap"}}>
+				                 <box style={filterWidth}>{p.filter}</box>
+				                 <box style={{FlexGrow: 1}} />
+				                 <widgets.Pill label={fmt.Sprintf("%d running", running)} c={theme.Success} />
+				                 <widgets.Pill label={fmt.Sprintf("%d total", len(all))} c={theme.Muted} />
+			                 </row>
+			                 <widgets.FlushCard st={giode.Styles{Width: -1, FlexGrow: 1, Height: -1, Padding: giode.UniformInset(6)}}>{p.body()}</widgets.FlushCard>
+		                 </stack>}
+	        >
+		        {p.menu}
+		        {p.output}
+		        <widgets.RefreshAt t={next} />
+	        </widgets.WithOverlays>
+	return view.Layout(gtx)
+}

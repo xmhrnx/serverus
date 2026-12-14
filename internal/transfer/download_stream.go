@@ -12,6 +12,6 @@ func (q *Queue) DownloadStream(serverID string, fsys transport.FileSystem, remot
 	q.Add(&Job{
 		ServerID: serverID, Direction: Download, Name: remote.Name, From: remotePath, To: remote.Name, Size: remote.Size,
 		OpenSource: func() (io.ReadCloser, error) { return fsys.Open(remotePath) },
-		OpenDest:   func() (io.WriteCloser, error) { return w, nil },
+		dst:        w,
 	})
 }

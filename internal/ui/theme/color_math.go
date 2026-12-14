@@ -5,7 +5,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 func linear(c uint8) float64 {

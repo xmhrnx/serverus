@@ -34,14 +34,11 @@ func (r *Repository) SaveKey(name string, src io.Reader) (string, error) {
 		base = "key"
 	}
 	dir := filepath.Join(filepath.Dir(r.path), "keys")
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return "", err
-	}
 	p := filepath.Join(dir, base+"-"+hex.EncodeToString(sum[:4]))
 	if old, err := os.ReadFile(p); err == nil && bytes.Equal(old, data) {
 		return p, nil
 	}
-	if err := os.WriteFile(p, data, 0o600); err != nil {
+	if err := writeAtomic(p, data); err != nil {
 		return "", fmt.Errorf("save the private key: %w", err)
 	}
 	return p, nil

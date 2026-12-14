@@ -1,0 +1,61 @@
+package fleet
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/session"
+	"github.com/xmhrnx/serverus/internal/ui/format"
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// summaryCard is the fleet in numbers.
+func summaryCard(rows []row) giode.Element {
+	connected, failed := 0, 0
+	var cpu, mem float64
+	live := liveRows(rows)
+	for _, r := range rows {
+		switch r.state {
+		case session.Connected:
+			connected++
+		case session.Failed:
+			failed++
+		}
+	}
+	for _, r := range live {
+		cpu += r.snap.CPUPercent
+		mem += r.snap.MemPercent
+	}
+	avg := func(v float64) string {
+		if len(live) == 0 {
+			return "—"
+		}
+		return format.Percent(v / float64(len(live)))
+	}
+	alerts := len(alertsFor(rows))
+	alertColor := theme.Success
+	if alerts > 0 {
+		alertColor = theme.Danger
+	}
+	stat := func(icon string, c giode.Color, label, value string) giode.Element {
+		return <row style={{Gap: theme.Space3, Align: "center", Wrap: "nowrap", Width: "fill"}}>
+			       <widgets.IconBadge icon={icon} c={c} size={38} />
+			       <stack style={{Gap: 2}}>
+				       <text style={theme.Metric.With(giode.Styles{FontSize: theme.TextXL})}>{value}</text>
+				       <text style={theme.Caption}>{label}</text>
+			       </stack>
+		       </row>
+	}
+	return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>
+		       <widgets.Grid minWidth={130} gap={theme.Space4}>
+			       {stat("server", theme.Primary, "Servers", fmt.Sprint(len(rows)))}
+			       {stat("plug", theme.Success, "Connected", fmt.Sprint(connected))}
+			       {stat("unplug", theme.Danger, "Connection failed", fmt.Sprint(failed))}
+			       {stat("cpu", theme.Primary, "Average CPU", avg(cpu))}
+			       {stat("memory-stick", theme.Accent, "Average memory", avg(mem))}
+			       {stat("bell-ring", alertColor, "Need attention", fmt.Sprint(alerts))}
+		       </widgets.Grid>
+	       </widgets.Card>
+}

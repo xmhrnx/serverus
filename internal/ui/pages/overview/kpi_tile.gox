@@ -1,0 +1,34 @@
+package overview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"github.com/xmhrnx/serverus/internal/ui/theme"
+	"github.com/xmhrnx/serverus/internal/ui/widgets"
+)
+
+// kpiTile is a headline metric: label, big value, detail lines and a
+// ring gauge.
+func kpiTile(icon, label, value, detail, sub string, visual giode.Element) giode.Element {
+	lines := []giode.Element{
+		<row style={{Gap: theme.Space2, Align: "center", Wrap: "nowrap"}}>
+			<theme.Icon name={icon} size={14} c={theme.Muted} />
+			<text style={theme.Caption.With(giode.Styles{FontWeight: giode.FontWeightMedium})}>{label}</text>
+		</row>,
+		<text style={theme.Metric}>{value}</text>,
+		<text style={theme.Caption.With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{detail}</text>,
+	}
+	if sub != "" {
+		lines = append(lines, <text
+			                      style={theme.Caption.With(giode.Styles{Color: theme.Faint, FontSize: theme.TextXS, TextOverflow: giode.TextOverflowEllipsis})}
+		                      >{sub}</text>)
+	}
+	return <widgets.Card
+		       st={giode.Styles{Width: -1, FlexGrow: 1, Padding: giode.UniformInset(theme.Space5), Justify: giode.JustifyCenter}}
+	       >
+		       <row style={{Gap: theme.Space4, Align: "center", Wrap: "nowrap", Width: "fill"}}>
+			       <stack style={{Gap: 4, FlexGrow: 1}}>{...lines}</stack>
+			       {visual}
+		       </row>
+	       </widgets.Card>
+}

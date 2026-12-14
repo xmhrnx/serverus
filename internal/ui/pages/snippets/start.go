@@ -1,8 +1,8 @@
 package snippets
 
 import (
-	"fmt"
 	"context"
+	"fmt"
 	"time"
 )
 

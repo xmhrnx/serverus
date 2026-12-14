@@ -1,7 +1,7 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 )
@@ -15,9 +15,4 @@ var flushBase = giode.Styles{
 	BorderWidth:   1,
 	BorderRadius:  theme.RadiusLg,
 	Overflow:      giode.OverflowHidden,
-}
-
-// FlushCard is a Card whose content touches its edges.
-func FlushCard(st giode.Styles, children ...giode.Element) giode.Element {
-	return giode.Box(flushBase.With(st), children...)
 }

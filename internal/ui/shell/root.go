@@ -3,7 +3,7 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode/ui/components/drawer"
+	"github.com/xmhrnx/giode/v2/ui/components/drawer"
 
 	"github.com/xmhrnx/serverus/internal/ui/dialogs"
 	"github.com/xmhrnx/serverus/internal/ui/env"

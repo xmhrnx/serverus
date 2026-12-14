@@ -5,8 +5,8 @@ import (
 	"math"
 
 	"gioui.org/f32"
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 )
 
 // spriteRatio is the sprites' width over their height.
