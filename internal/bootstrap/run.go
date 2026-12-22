@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"fmt"
+	"github.com/xmhrnx/serverus/internal/selfupdate"
 	"time"
 
 	"github.com/xmhrnx/giode/v2"
@@ -89,5 +90,6 @@ func Run() error {
 	applyInstallerOptions(e.App, repo)
 	go watchAlerts(e)
 	w.root = newRoot(e, prompts, creds, dialerWith, trayIcon)
+	defer selfupdate.Config().Start().Stop()
 	return e.App.Run(func() giode.Element { return w.root })
 }
