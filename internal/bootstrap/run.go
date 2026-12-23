@@ -90,6 +90,5 @@ func Run() error {
 	applyInstallerOptions(e.App, repo)
 	go watchAlerts(e)
 	w.root = newRoot(e, prompts, creds, dialerWith, trayIcon)
-	defer selfupdate.Config().Start().Stop()
-	return e.App.Run(func() giode.Element { return w.root })
+	return selfupdate.Updates.Run(e.App, func() giode.Element { return w.root })
 }

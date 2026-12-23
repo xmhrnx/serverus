@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"github.com/xmhrnx/serverus/internal/selfupdate"
 	"path/filepath"
 	"runtime"
 
@@ -53,6 +54,7 @@ func (p *Page) content() giode.Element {
 				       <text style={theme.Caption.With(giode.Styles{LineHeight: 18})}>Passwords and key passphrases are kept in the system keychain (Keychain, Credential Manager, Secret Service), never in the workspace file. Host keys are verified on first connection and pinned.</text>
 				       {...p.appLockRows()}
 			       </section>
+			       {selfupdate.Updates.Panel()}
 			       <section icon="info" title="About">
 				       <widgets.KeyValue key="Version" value={version} />
 				       <widgets.KeyValue key="Platform" value={runtime.GOOS + "/" + runtime.GOARCH} />
