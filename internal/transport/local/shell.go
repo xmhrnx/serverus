@@ -3,6 +3,7 @@ package local
 import (
 	"context"
 	"os"
+	"sync"
 
 	"github.com/aymanbagabas/go-pty"
 
@@ -12,8 +13,28 @@ import (
 // shell is a login shell attached to a pseudo-terminal (ConPTY on
 // Windows).
 type shell struct {
-	pty pty.Pty
-	cmd *pty.Cmd
+	pty  pty.Pty
+	cmd  *pty.Cmd
+	done chan struct{} // closed once the process is gone and the terminal closed
+
+	mu     sync.Mutex
+	closed bool // the terminal is closing; its handle must not be used
+}
+
+// newShell takes over p and the started cmd. Only the goroutine it
+// starts closes p: ConPTY frees its handle on every close, so a second
+// one corrupts the app's memory.
+func newShell(p pty.Pty, cmd *pty.Cmd) *shell {
+	s := &shell{pty: p, cmd: cmd, done: make(chan struct{})}
+	go func() {
+		defer close(s.done)
+		_ = cmd.Wait() // the exit status of a shell isn't an error
+		s.mu.Lock()
+		s.closed = true
+		s.mu.Unlock()
+		_ = p.Close() // ends the reader
+	}()
+	return s
 }
 
 // OpenShell starts the user's shell.
@@ -36,16 +57,18 @@ func (c *Conn) OpenShell(ctx context.Context, cols, rows int) (transport.Shell, 
 		p.Close()
 		return nil, err
 	}
-	s := &shell{pty: p, cmd: cmd}
-	go func() {
-		_ = cmd.Wait()
-		p.Close() // ends the reader once the shell exits
-	}()
-	return s, nil
+	return newShell(p, cmd), nil
 }
 
 func (s *shell) Read(p []byte) (int, error) { return s.pty.Read(p) }
 
 func (s *shell) Write(p []byte) (int, error) { return s.pty.Write(p) }
 
-func (s *shell) Resize(cols, rows int) error { return s.pty.Resize(cols, rows) }
+func (s *shell) Resize(cols, rows int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return os.ErrClosed
+	}
+	return s.pty.Resize(cols, rows)
+}

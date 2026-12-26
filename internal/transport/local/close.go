@@ -1,8 +1,14 @@
 package local
 
+import (
+	"errors"
+	"os"
+)
+
+// Close ends the shell's process; the terminal closes once it's gone.
 func (s *shell) Close() error {
-	if s.cmd.Process != nil {
-		_ = s.cmd.Process.Kill()
+	if err := s.cmd.Process.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
+		return err
 	}
-	return s.pty.Close()
+	return nil
 }
