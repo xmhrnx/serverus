@@ -36,7 +36,7 @@ type users struct {
 
 func (u *users) tool() (ops.Accounts, bool) {
 	ex, ok := u.p.exec()
-	return ops.Accounts{Exec: ex}, ok
+	return ops.Accounts{Exec: ex, OS: u.p.session.OS()}, ok
 }
 
 func (u *users) load() {
@@ -63,7 +63,9 @@ func (u *users) askAdd() {
 	server := u.p.session.Server().Name
 	u.p.userForm.Show("user-plus", "Add a user", server, func(v []string, admin bool) error {
 		name := strings.TrimSpace(v[0])
-		err := t.Add(context.Background(), name, v[1], admin, group)
+		ctx, cancel := formContext()
+		defer cancel()
+		err := t.Add(ctx, name, v[1], admin, group)
 		u.p.env.Record(server, "Add user", name, err)
 		if err == nil {
 			u.p.env.App.Post(u.load)
@@ -82,7 +84,9 @@ func (u *users) askPassword(a ops.Account) {
 		if len(v[0]) < 8 {
 			return fmt.Errorf("use at least 8 characters")
 		}
-		err := t.SetPassword(context.Background(), a.Name, v[0])
+		ctx, cancel := formContext()
+		defer cancel()
+		err := t.SetPassword(ctx, a.Name, v[0])
 		u.p.env.Record(server, "Set password", a.Name, err)
 		return err
 	})

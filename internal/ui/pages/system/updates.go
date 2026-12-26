@@ -25,7 +25,7 @@ type updates struct {
 
 func (u *updates) tool() (ops.Updates, bool) {
 	ex, ok := u.p.exec()
-	return ops.Updates{Exec: ex}, ok
+	return ops.Updates{Exec: ex, OS: u.p.session.OS()}, ok
 }
 
 func (u *updates) load() {
@@ -48,7 +48,7 @@ func (u *updates) installAll() {
 	pending, _ := u.data.Get()
 	u.p.env.Confirm(env.Confirmation{
 		Title:   fmt.Sprintf("Install %d updates?", len(pending.Updates)),
-		Message: "The packages are upgraded with " + pending.Manager + " as root. Services using them may restart; a few updates (the kernel) need the server restarted to take effect.",
+		Message: "The packages are upgraded with " + pending.Manager + ". Services using them may restart; a few updates (the kernel or the system) need the server restarted to take effect.",
 		Action:  "Install", OnConfirm: func() { u.install() },
 	})
 }

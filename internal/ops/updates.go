@@ -15,10 +15,14 @@ type Update struct {
 	Security bool
 }
 
-// Updates lists and installs a Linux server's package updates, with
-// whichever package manager it has: apt, dnf, zypper, pacman or apk.
+// Updates lists and installs a server's package updates, with
+// whichever package manager it has: apt, dnf, zypper, pacman or apk. On
+// macOS it uses Homebrew and softwareupdate, and on Windows it lists
+// what Windows Update has. OS is the server's, as runtime.GOOS names it;
+// "" is Linux.
 type Updates struct {
 	Exec transport.Executor
+	OS   string
 }
 
 // ErrNoPackageManager is returned on servers without a known package
@@ -31,6 +35,7 @@ type Pending struct {
 	Manager       string
 	Updates       []Update
 	RebootPending bool
+	ListOnly      bool // Upgrade can't install them
 }
 
 // Security counts the security updates.
@@ -50,6 +55,13 @@ const managerScript = `for m in apt-get dnf zypper pacman apk; do command -v $m 
 // Check lists the available updates from the package lists the server
 // already has; Refresh downloads fresh ones first.
 func (u Updates) Check(ctx context.Context) (Pending, error) {
+	switch u.OS {
+	case "darwin":
+		return u.checkMac(ctx)
+	case "windows":
+		w, err := u.searchWindows(ctx, false)
+		return w.pending(), err
+	}
 	m, err := u.manager(ctx)
 	if err != nil {
 		return Pending{}, err
@@ -79,6 +91,13 @@ func (u Updates) Check(ctx context.Context) (Pending, error) {
 
 // Refresh downloads the package lists, as root.
 func (u Updates) Refresh(ctx context.Context) error {
+	switch u.OS {
+	case "darwin":
+		return u.refreshMac(ctx)
+	case "windows":
+		_, err := u.searchWindows(ctx, true)
+		return err
+	}
 	m, err := u.manager(ctx)
 	if err != nil {
 		return err
@@ -94,6 +113,12 @@ func (u Updates) Refresh(ctx context.Context) error {
 // Upgrade installs the given packages' updates, or every update when
 // names is empty, as root.
 func (u Updates) Upgrade(ctx context.Context, names ...string) (string, error) {
+	switch u.OS {
+	case "darwin":
+		return u.upgradeMac(ctx, names)
+	case "windows":
+		return "", ErrWindowsInstall
+	}
 	m, err := u.manager(ctx)
 	if err != nil {
 		return "", err

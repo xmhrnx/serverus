@@ -28,7 +28,7 @@ var (
 // followEvery is how often a followed log is read again.
 const followEvery = 5 * time.Second
 
-// logs searches the system journal.
+// logs searches the system log.
 type logs struct {
 	p        *Page
 	data     *async.Resource[[]ops.LogEntry]
@@ -54,5 +54,18 @@ func (l *logs) load() {
 		Unit: strings.TrimSpace(l.unit.Text()), Grep: strings.TrimSpace(l.grep.Text()),
 	}
 	l.query = q
-	l.data.Reload(func(ctx context.Context) ([]ops.LogEntry, error) { return ops.Journal{Exec: ex}.Read(ctx, q) })
+	l.data.Reload(func(ctx context.Context) ([]ops.LogEntry, error) {
+		return ops.Journal{Exec: ex, OS: l.p.session.OS()}.Read(ctx, q)
+	})
+}
+
+// unitHint says what the service filter takes on this system.
+func (l *logs) unitHint() string {
+	switch l.p.session.OS() {
+	case "darwin":
+		return "Any process or subsystem"
+	case "windows":
+		return "Any source (Application Error)"
+	}
+	return "Any service (nginx.service)"
 }

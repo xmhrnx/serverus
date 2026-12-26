@@ -47,6 +47,6 @@ func (r RootFiles) Rename(ctx context.Context, from, to string) error {
 
 // Chmod sets path's permission bits.
 func (r RootFiles) Chmod(ctx context.Context, path string, mode fs.FileMode) error {
-	_, err := runAsRoot(ctx, r.Exec, fmt.Sprintf("chmod %o -- %s", mode.Perm(), Quote(path)))
+	_, err := runAsRoot(ctx, r.Exec, fmt.Sprintf("chmod -- %o %s", mode.Perm(), Quote(path)))
 	return err
 }

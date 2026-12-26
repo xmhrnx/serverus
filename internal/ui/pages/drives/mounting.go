@@ -23,7 +23,7 @@ func (p *Page) Mount(v ops.Volume) {
 }
 
 // MountTo asks for a folder and mounts v there.
-func (p *Page) MountTo(v ops.Volume) { p.mountTo.Show(v) }
+func (p *Page) MountTo(v ops.Volume) { p.mountTo.Show(v, p.session.OS()) }
 
 // mountAt mounts v on dir for the dialog, which shows the error itself.
 func (p *Page) mountAt(v ops.Volume, dir string, overlay bool, done func(error)) {

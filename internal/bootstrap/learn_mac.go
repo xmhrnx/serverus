@@ -18,7 +18,7 @@ func learnMAC(e *env.Env, s *session.Session) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	mac := ops.LearnMAC(ctx, ex)
+	mac := ops.LearnMAC(ctx, ex, s.OS())
 	if mac == "" {
 		return
 	}

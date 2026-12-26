@@ -12,7 +12,7 @@ func (p *Page) svc() (ops.Services, bool) {
 	if err != nil {
 		return ops.Services{}, false
 	}
-	return ops.Services{Exec: ex}, true
+	return ops.Services{Exec: ex, OS: p.session.OS()}, true
 }
 
 func (p *Page) load() {

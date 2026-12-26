@@ -42,7 +42,12 @@ func (u *users) accountRow(a ops.Account) giode.Element {
 		return <pressable
 			       content={func(ps giode.PressState) giode.Element {
 				       a := u.current[name]
-				       detail := fmt.Sprintf("uid %d  ·  %s  ·  %s", a.UID, a.Home, a.Shell)
+				       detail := fmt.Sprintf("uid %d", a.UID)
+				       for _, s := range []string{a.Home, a.Shell} {
+					       if s != "" {
+						       detail += "  ·  " + s
+					       }
+				       }
 				       if len(a.Groups) > 0 {
 					       detail += "  ·  " + strings.Join(a.Groups, ", ")
 				       }

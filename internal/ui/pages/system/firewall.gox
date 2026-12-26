@@ -30,6 +30,10 @@ func newFirewall(p *Page) *firewall {
 }
 
 func (f *firewall) Layout(gtx layout.Context) layout.Dimensions {
+	// Only Linux needs root to read the rules.
+	if _, ok := f.data.Get(); !ok && f.p.session.OS() != "linux" && !f.data.Loading() && f.data.Err() == nil {
+		f.load()
+	}
 	st, ok := f.data.Get()
 	f.rules = st.Rules
 	err := f.data.Err()
@@ -50,7 +54,7 @@ func (f *firewall) Layout(gtx layout.Context) layout.Dimensions {
 			       {f.load2}
 		       </widgets.EmptyState>
 	case len(st.Rules) == 0:
-		body = <widgets.EmptyState icon="shield" title="No rules" message="Add a rule to allow or deny a port.">{f.add}</widgets.EmptyState>
+		body = <widgets.EmptyState icon="shield" title="No rules" message="Add a rule to allow or deny connections.">{f.add}</widgets.EmptyState>
 	}
 	head := []giode.Element{}
 	if ok {

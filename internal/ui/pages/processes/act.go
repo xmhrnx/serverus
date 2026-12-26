@@ -11,6 +11,10 @@ import (
 )
 
 func (p *Page) signal(pr ops.Process, sig ops.Signal) {
+	action := "Send SIG" + string(sig)
+	if p.session.OS() == "windows" {
+		action = "End process"
+	}
 	run := func() {
 		procs, err := p.session.Processes()
 		if err != nil {
@@ -21,7 +25,7 @@ func (p *Page) signal(pr ops.Process, sig ops.Signal) {
 			defer cancel()
 			return procs.Signal(ctx, pr.PID, sig)
 		}, func(err error) {
-			p.env.Record(p.session.Server().Name, "Send SIG"+string(sig), fmt.Sprintf("%s (%d)", pr.Name, pr.PID), err)
+			p.env.Record(p.session.Server().Name, action, fmt.Sprintf("%s (%d)", pr.Name, pr.PID), err)
 			if errors.Is(err, ops.ErrProcessGone) {
 				p.env.Info(fmt.Sprintf("%s (%d) has already exited", pr.Name, pr.PID))
 				p.load()
@@ -31,7 +35,7 @@ func (p *Page) signal(pr ops.Process, sig ops.Signal) {
 				p.env.Fail(fmt.Sprintf("Signal %s (%d)", pr.Name, pr.PID), err)
 				return
 			}
-			p.env.Success(fmt.Sprintf("Sent SIG%s to %s (%d)", sig, pr.Name, pr.PID))
+			p.env.Success(fmt.Sprintf("%s: %s (%d)", action, pr.Name, pr.PID))
 			p.load()
 			if svc := pr.Service(); svc != "" && sig != ops.SignalHup {
 				p.checkRestarted(pr, svc)
@@ -42,7 +46,11 @@ func (p *Page) signal(pr ops.Process, sig ops.Signal) {
 		run()
 		return
 	}
-	msg := fmt.Sprintf("Send SIG%s to process %d (%s), run by %s.", sig, pr.PID, pr.Command, pr.User)
+	msg := fmt.Sprintf("%s: %d (%s)", action, pr.PID, pr.Command)
+	if pr.User != "" {
+		msg += ", run by " + pr.User
+	}
+	msg += "."
 	if svc := pr.Service(); svc != "" {
 		msg += " It belongs to " + svc + ", which systemd may start again right away; use Stop service to keep it stopped."
 	}

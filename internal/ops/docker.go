@@ -25,6 +25,7 @@ type ContainerAction string
 // Docker manages containers with the docker CLI.
 type Docker struct {
 	Exec transport.Executor
+	OS   string // the server's, as runtime.GOOS names it; "" is Linux
 }
 
 // ErrNoDocker is returned on servers without the Docker CLI.

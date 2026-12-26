@@ -13,7 +13,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
-// Page lists systemd services.
+// Page lists the server's services.
 type Page struct {
 	env     *env.Env
 	session *session.Session

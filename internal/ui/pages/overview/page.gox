@@ -37,11 +37,11 @@ func (p *Page) Layout(gtx layout.Context) layout.Dimensions {
 }
 
 func (p *Page) failure(err error) giode.Element {
-	if errors.Is(err, monitor.ErrNotLinux) {
+	if errors.Is(err, monitor.ErrUnsupportedOS) {
 		return <widgets.EmptyState
 			       icon="activity"
 			       title="Monitoring isn't available here"
-			       message="Live resource monitoring reads Linux's /proc and /sys. The terminal, files and snippets still work on this server."
+			       message="Live resource monitoring works on Linux, macOS and Windows. The terminal, files and snippets still work on this server."
 		       />
 	}
 	return <widgets.EmptyState icon="circle-alert" title="Couldn't read the server's resources" message={err.Error()} />

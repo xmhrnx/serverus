@@ -11,7 +11,11 @@ import (
 
 func cpuEntry(r row) entry {
 	v := r.snap.CPUPercent
-	return entry{value: v, percent: v, label: format.Percent(v), detail: fmt.Sprintf("Load %.2f", r.snap.Load[0]), color: theme.Level(v)}
+	detail := fmt.Sprintf("Load %.2f", r.snap.Load[0])
+	if r.snap.System.NoLoad {
+		detail = format.Count(r.snap.System.Cores, "core", "cores")
+	}
+	return entry{value: v, percent: v, label: format.Percent(v), detail: detail, color: theme.Level(v)}
 }
 
 func memoryEntry(r row) entry {

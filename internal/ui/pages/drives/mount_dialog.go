@@ -16,6 +16,7 @@ import (
 type MountDialog struct {
 	open    bool
 	volume  ops.Volume
+	root    string // where mounts usually go
 	working bool
 	err     string
 	// mount runs the mount off the UI goroutine and reports back.
@@ -28,14 +29,18 @@ type MountDialog struct {
 	dialog  *dialog.Dialog
 }
 
-// Show opens the dialog for v, suggesting a folder named after it.
-func (d *MountDialog) Show(v ops.Volume) {
+// Show opens the dialog for v on a machine running os, suggesting a folder named after it.
+func (d *MountDialog) Show(v ops.Volume, os string) {
+	d.root = "/mnt"
+	if os == "darwin" {
+		d.root = "/Volumes"
+	}
 	d.volume, d.err, d.working = v, "", false
 	name := v.Label
 	if name == "" {
 		name = v.Name
 	}
-	d.folder.SetText(path.Join("/mnt", strings.ReplaceAll(name, " ", "_")))
+	d.folder.SetText(path.Join(d.root, strings.ReplaceAll(name, " ", "_")))
 	d.overlay.SetChecked(false)
 	d.open = true
 	d.folder.Focus()

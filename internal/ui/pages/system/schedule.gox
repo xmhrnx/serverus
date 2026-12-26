@@ -29,7 +29,7 @@ func (s *schedule) content() giode.Element {
 	cur, ok := s.data.Get()
 	if !ok {
 		if err := s.data.Err(); err != nil {
-			return <widgets.EmptyState icon="circle-alert" title="Couldn't read the crontab" message={err.Error()} />
+			return <widgets.EmptyState icon="circle-alert" title="Couldn't read the schedule" message={err.Error()} />
 		}
 		return <widgets.Loading message="Reading the schedule…" />
 	}
@@ -54,9 +54,13 @@ func (s *schedule) content() giode.Element {
 			                    <text style={{Color: c, FontSize: theme.TextSm, FontFamily: theme.Mono, MaxLines: 2, TextOverflow: "ellipsis"}}>{j.Command}</text>
 		                    </stack>)
 	}
-	timers := []giode.Element{<widgets.CardHeader icon="timer" accent={theme.Info} title="systemd timers" caption="Next and last runs" />}
+	title, none := "systemd timers", "No timers, or no systemd."
+	if s.p.session.OS() == "windows" {
+		title, none = "Scheduled tasks", "No tasks but Windows' own."
+	}
+	timers := []giode.Element{<widgets.CardHeader icon="timer" accent={theme.Info} title={title} caption="Next and last runs" />}
 	if len(cur.timers) == 0 {
-		timers = append(timers, <text style={theme.Caption}>No timers, or no systemd.</text>)
+		timers = append(timers, <text style={theme.Caption}>{none}</text>)
 	}
 	for _, t := range cur.timers {
 		next := t.Next
@@ -78,9 +82,14 @@ func (s *schedule) content() giode.Element {
 			                        </stack>
 		                        </row>)
 	}
+	os := s.p.session.OS()
 	return <stack style={{Width: "fill", Gap: theme.Space3, Padding: giode.Inset{Right: theme.Space2}}}>
-		       <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...cron}</widgets.Card>
-		       <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...timers}</widgets.Card>
+		       <visible if={os != "windows"}>
+			       <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...cron}</widgets.Card>
+		       </visible>
+		       <visible if={os != "darwin"}>
+			       <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space3}}>{...timers}</widgets.Card>
+		       </visible>
 	       </stack>
 }
 
@@ -90,7 +99,9 @@ func (s *schedule) Layout(gtx layout.Context) layout.Dimensions {
 	}
 	view := <stack style={{Width: "fill", Height: "fill", Gap: theme.Space3}}>
 		        <row style={{Width: "fill", Gap: theme.Space2, Align: "center"}}>
-			        <box style={{FlexGrow: 1}}>{s.whose}</box>
+			        <box style={{FlexGrow: 1}}>
+				        <visible if={s.p.session.OS() != "windows"}>{s.whose}</visible>
+			        </box>
 			        {s.refresh}
 		        </row>
 		        <box style={{Width: "fill", FlexGrow: 1, Height: "fill"}}>{s.scroll}</box>

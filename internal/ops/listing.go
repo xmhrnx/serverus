@@ -12,6 +12,12 @@ import (
 // CPU over a process's life, sort to the top while they live, only to
 // be gone by the time someone picks them.
 func (p RemoteProcesses) List(ctx context.Context) ([]Process, error) {
+	switch p.OS {
+	case "darwin":
+		return p.listMac(ctx)
+	case "windows":
+		return p.listWindows(ctx)
+	}
 	const columns = "pid=,ppid=,user:32=,pcpu=,pmem=,rss=,etimes=,stat=,tty=,unit=,comm=,args="
 	list := func(cols string) (string, error) {
 		return run(ctx, p.Exec, "sh -c "+Quote(`echo "self $$"; ps -eo `+cols+` --sort=-pcpu`))

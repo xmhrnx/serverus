@@ -32,7 +32,7 @@ func newLogs(p *Page) *logs {
 		           onChange={func(int) { l.load() }}
 	           />
 	l.period.SetSelected(1)
-	l.unit = <widgets.CodeField placeholder="Any service (nginx.service)" submit={func(string) { l.load() }} />
+	l.unit = <widgets.CodeField placeholder={l.unitHint()} submit={func(string) { l.load() }} />
 	l.grep = <widgets.NewSearchField placeholder="Search the messages" onChange={nil} />
 	l.follow = <widgets.NewToolButton
 		           icon="play"
@@ -75,7 +75,7 @@ func (l *logs) Layout(gtx layout.Context) layout.Dimensions {
 			       message="This server keeps its logs some other way. Look in /var/log in Files."
 		       />
 	case err != nil && len(l.entries) == 0:
-		body = <widgets.EmptyState icon="circle-alert" title="Couldn't read the journal" message={err.Error()} />
+		body = <widgets.EmptyState icon="circle-alert" title="Couldn't read the log" message={err.Error()} />
 	case !l.data.LoadedAt().IsZero() && len(l.entries) == 0:
 		body = <widgets.EmptyState
 			       icon="search"
@@ -83,7 +83,7 @@ func (l *logs) Layout(gtx layout.Context) layout.Dimensions {
 			       message="Nothing matches. Try a longer period or fewer filters."
 		       />
 	case len(l.entries) == 0:
-		body = <widgets.Loading message="Reading the journal…" />
+		body = <widgets.Loading message="Reading the log…" />
 	}
 	var filters giode.Element
 	if giode.Compact() {

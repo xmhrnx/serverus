@@ -20,10 +20,14 @@ func (p *Page) menuFor(pr ops.Process) *menu.Menu {
 			IconItem(theme.IconSource("rotate-cw"), "Restart service "+svc, func() { p.service(p.target, ops.ServiceRestart) }).
 			Separator()
 	}
+	if p.session.OS() == "windows" { // it has no signals
+		m.IconItem(theme.IconSource("x"), "End process", func() { p.signal(p.target, ops.SignalKill) })
+	} else {
+		m.IconItem(theme.IconSource("x"), "Terminate (SIGTERM)", func() { p.signal(p.target, ops.SignalTerm) }).
+			IconItem(theme.IconSource("skull"), "Kill (SIGKILL)", func() { p.signal(p.target, ops.SignalKill) }).
+			IconItem(theme.IconSource("refresh-cw"), "Reload (SIGHUP)", func() { p.signal(p.target, ops.SignalHup) })
+	}
 	return m.
-		IconItem(theme.IconSource("x"), "Terminate (SIGTERM)", func() { p.signal(p.target, ops.SignalTerm) }).
-		IconItem(theme.IconSource("skull"), "Kill (SIGKILL)", func() { p.signal(p.target, ops.SignalKill) }).
-		IconItem(theme.IconSource("refresh-cw"), "Reload (SIGHUP)", func() { p.signal(p.target, ops.SignalHup) }).
 		Separator().
 		IconItem(theme.IconSource("copy"), "Copy command line", func() { p.env.App.SetClipboard(p.target.Command) }).
 		IconItem(theme.IconSource("copy"), "Copy PID", func() { p.env.App.SetClipboard(fmt.Sprint(p.target.PID)) })

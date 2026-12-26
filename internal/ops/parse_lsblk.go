@@ -38,6 +38,11 @@ func parseLsblk(out string) ([]Drive, error) {
 		walk(b.Children)
 		drives = append(drives, d)
 	}
+	externalFirst(drives)
+	return drives, nil
+}
+
+func externalFirst(drives []Drive) {
 	slices.SortStableFunc(drives, func(a, b Drive) int {
 		switch {
 		case a.External() && !b.External():
@@ -47,5 +52,4 @@ func parseLsblk(out string) ([]Drive, error) {
 		}
 		return 0
 	})
-	return drives, nil
 }

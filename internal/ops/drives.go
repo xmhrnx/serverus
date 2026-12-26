@@ -4,7 +4,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/transport"
 )
 
-// Drive is a disk attached to a Linux machine, with its volumes.
+// Drive is a disk attached to a machine, with its volumes.
 type Drive struct {
 	Name      string // "sdb"
 	Path      string // "/dev/sdb"
@@ -28,12 +28,19 @@ type Volume struct {
 	MountPoint string
 	Used       int64 // bytes, when mounted
 	Avail      int64
+	OS         bool // the system runs from it, where MountPoint doesn't tell
 }
 
-// Drives lists and mounts the disks of a Linux machine.
+// Drives lists and mounts the disks of a machine. OS is the machine's,
+// as runtime.GOOS names it; "" is Linux.
 type Drives struct {
 	Exec transport.Executor
+	OS   string
 }
+
+// CanMountAt reports whether MountAt works: on Windows volumes get a
+// drive letter instead.
+func (d Drives) CanMountAt() bool { return d.OS != "windows" }
 
 // Title is the drive's display name: its model, or its device name.
 func (d Drive) Title() string {

@@ -14,7 +14,7 @@ import (
 // LoadChart plots the 1-minute load average against the number of
 // cores, the line above which work waits for a CPU.
 func LoadChart(s monitor.Snapshot, c monitor.Charts) giode.Element {
-	cores := float64(max(1, len(s.CorePercents)))
+	cores := float64(max(1, s.System.Cores))
 	top := cores
 	for _, v := range c.Load {
 		top = max(top, v)

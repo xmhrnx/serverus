@@ -20,6 +20,7 @@ type Reading struct {
 	Time      time.Time
 	System    SystemInfo
 	CPU       CPUTimes   // all cores together
+	Usage     *CPUUsage  // set instead of CPU when the system reports percentages
 	Cores     []CPUTimes // one per core
 	Memory    Memory
 	Load      [3]float64
@@ -38,6 +39,12 @@ type SystemInfo struct {
 	CPUModel string
 	Cores    int
 	Uptime   time.Duration
+	NoLoad   bool // the system has no load average (Windows)
+}
+
+// CPUUsage is the CPU use a system measured itself, in percent.
+type CPUUsage struct {
+	Busy, IOWait float64
 }
 
 // CPUTimes are cumulative CPU times in any consistent unit.

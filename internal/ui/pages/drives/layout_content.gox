@@ -17,7 +17,7 @@ func (p *Page) content() giode.Element {
 				return <widgets.EmptyState
 					       icon="hard-drive"
 					       title="Drives aren't available here"
-					       message="This page needs a Linux server with lsblk (util-linux)."
+					       message="On Linux this page needs lsblk, part of util-linux."
 				       />
 			}
 			return <widgets.EmptyState icon="circle-alert" title="Couldn't list the drives" message={err.Error()}>{p.refresh}</widgets.EmptyState>

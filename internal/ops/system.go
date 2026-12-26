@@ -7,11 +7,14 @@ import (
 
 // System reports whether the operating system needs the volume mounted.
 func (v Volume) System() bool {
+	if v.OS {
+		return true
+	}
 	switch v.MountPoint {
 	case "/", "/boot", "/boot/efi", "/boot/firmware", "/usr", "/var", "/home", "[SWAP]":
 		return true
 	}
-	return strings.HasPrefix(v.MountPoint, "/snap/")
+	return strings.HasPrefix(v.MountPoint, "/snap/") || strings.HasPrefix(v.MountPoint, "/System/Volumes/")
 }
 
 // ErrNoLsblk is returned when the machine has no lsblk (not Linux, or a

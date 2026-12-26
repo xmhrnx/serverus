@@ -17,8 +17,10 @@ import (
 func SystemHeader(s monitor.Snapshot, latency time.Duration) giode.Element {
 	chips := []giode.Element{
 		<infoChip icon="clock" label={"Up " + format.Duration(s.System.Uptime)} />,
-		<infoChip icon="activity" label={fmt.Sprintf("Load %.2f · %.2f · %.2f", s.Load[0], s.Load[1], s.Load[2])} />,
 		<infoChip icon="list" label={fmt.Sprintf("%d processes", s.Processes)} />,
+	}
+	if !s.System.NoLoad {
+		chips = append(chips, <infoChip icon="activity" label={fmt.Sprintf("Load %.2f · %.2f · %.2f", s.Load[0], s.Load[1], s.Load[2])} />)
 	}
 	if s.System.CPUModel != "" {
 		chips = append(chips, <infoChip icon="cpu" label={fmt.Sprintf("%d × %s", s.System.Cores, s.System.CPUModel)} />)

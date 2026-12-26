@@ -3,6 +3,7 @@ package monitor
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"strings"
 	"time"
 
@@ -50,10 +51,14 @@ func (HostSource) Sample(ctx context.Context) (Reading, error) {
 		r.Memory.SwapTotal, r.Memory.SwapFree = sw.Total, sw.Free
 	}
 	r.Load = loadAverage(ctx)
+	r.System.NoLoad = runtime.GOOS == "windows"
 
 	if parts, err := disk.PartitionsWithContext(ctx, false); err == nil {
 		seen := map[string]bool{}
 		for _, p := range parts {
+			if runtime.GOOS == "darwin" && hiddenOnMac(p.Mountpoint) {
+				continue
+			}
 			if ignoredFS[p.Fstype] || seen[p.Device] || strings.HasPrefix(p.Device, "/dev/loop") {
 				continue
 			}

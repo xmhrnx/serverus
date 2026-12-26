@@ -16,7 +16,7 @@ func NewContainersCard(notify func(), s *session.Session, open func()) *Containe
 			if err != nil {
 				return nil, err
 			}
-			return ops.Docker{Exec: ex}.List(ctx)
+			return ops.Docker{Exec: ex, OS: s.OS()}.List(ctx)
 		}),
 		open: <cardLink label="All" open={open} />,
 	}

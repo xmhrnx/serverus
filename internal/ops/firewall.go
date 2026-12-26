@@ -13,7 +13,7 @@ import (
 // FirewallRule is one rule of the firewall.
 type FirewallRule struct {
 	// ID removes the rule: ufw's rule number, or firewalld's "port:22/tcp"
-	// or "service:ssh".
+	// or "service:ssh", "app:/path" on macOS and the rule's name on Windows.
 	ID     string
 	To     string // "22/tcp", "ssh", "Anywhere"
 	Action string // ALLOW, DENY, REJECT, LIMIT
@@ -29,9 +29,12 @@ type FirewallStatus struct {
 	Rules   []FirewallRule
 }
 
-// Firewall manages ufw or firewalld.
+// Firewall manages ufw or firewalld, or the system's own firewall on
+// macOS and Windows. OS is the server's, as runtime.GOOS names it; "" is
+// Linux.
 type Firewall struct {
 	Exec transport.Executor
+	OS   string
 }
 
 // ErrNoFirewall is returned when neither ufw nor firewalld is installed.
@@ -51,6 +54,12 @@ func (f Firewall) tool(ctx context.Context) (string, error) {
 
 // Status reads the firewall, as root (both tools need it).
 func (f Firewall) Status(ctx context.Context) (FirewallStatus, error) {
+	switch f.OS {
+	case "darwin":
+		return f.statusMac(ctx)
+	case "windows":
+		return f.statusWindows(ctx)
+	}
 	t, err := f.tool(ctx)
 	if err != nil {
 		return FirewallStatus{}, err
@@ -74,6 +83,12 @@ var portSpec = regexp.MustCompile(`^\d{1,5}(:\d{1,5})?(/(tcp|udp))?$|^[a-z][a-z0
 // Allow opens port ("22/tcp", "8000:8100/tcp" or a service like
 // "https"), from anywhere or from one address.
 func (f Firewall) Allow(ctx context.Context, port, from string, deny bool) error {
+	switch f.OS {
+	case "darwin":
+		return f.allowMac(ctx, port, from, deny)
+	case "windows":
+		return f.allowWindows(ctx, port, from, deny)
+	}
 	if !portSpec.MatchString(port) {
 		return errors.New(`enter a port like 443/tcp, a range like 8000:8100/tcp, or a service name like https`)
 	}
@@ -102,7 +117,7 @@ func (f Firewall) Allow(ctx context.Context, port, from string, deny bool) error
 		return errors.New("with firewalld, Serverus opens ports for everyone; use rich rules in the terminal for the rest")
 	}
 	kind := "--add-port=" + Quote(strings.ReplaceAll(port, ":", "-"))
-	if !strings.ContainsAny(port, "0123456789") {
+	if port[0] < '0' || port[0] > '9' { // a service, whose name can have digits too (http3)
 		kind = "--add-service=" + Quote(port)
 	}
 	_, err = runAsRoot(ctx, f.Exec, "firewall-cmd --permanent "+kind+" && firewall-cmd --reload")
@@ -111,6 +126,14 @@ func (f Firewall) Allow(ctx context.Context, port, from string, deny bool) error
 
 // Delete removes rule.
 func (f Firewall) Delete(ctx context.Context, r FirewallRule) error {
+	switch f.OS {
+	case "darwin":
+		_, err := runAsRoot(ctx, f.Exec, alf+" --remove "+Quote(strings.TrimPrefix(r.ID, "app:")))
+		return err
+	case "windows":
+		_, err := runWindows(ctx, f.Exec, "Remove-NetFirewallRule -Name "+transport.PowerShellQuote(r.ID), nil)
+		return err
+	}
 	if kind, v, ok := strings.Cut(r.ID, ":"); ok && (kind == "port" || kind == "service") {
 		_, err := runAsRoot(ctx, f.Exec, "firewall-cmd --permanent --remove-"+kind+"="+Quote(v)+" && firewall-cmd --reload")
 		return err
@@ -122,6 +145,12 @@ func (f Firewall) Delete(ctx context.Context, r FirewallRule) error {
 // SetActive turns the firewall on or off. Turning ufw on first allows
 // SSH, so the connection Serverus uses isn't cut.
 func (f Firewall) SetActive(ctx context.Context, on bool) error {
+	switch f.OS {
+	case "darwin":
+		return f.setActiveMac(ctx, on)
+	case "windows":
+		return f.setActiveWindows(ctx, on)
+	}
 	t, err := f.tool(ctx)
 	if err != nil {
 		return err

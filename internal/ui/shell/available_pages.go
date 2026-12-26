@@ -9,7 +9,7 @@ func availablePages(p domain.Protocol) []pageSpec {
 	caps := p.Capabilities()
 	var out []pageSpec
 	for _, s := range pageSpecs {
-		if caps.Has(s.needs) && (s.localOK || p != domain.ProtocolLocal) {
+		if caps.Has(s.needs) {
 			out = append(out, s)
 		}
 	}

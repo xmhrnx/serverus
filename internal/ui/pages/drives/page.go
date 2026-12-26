@@ -17,7 +17,7 @@ import (
 	"github.com/xmhrnx/serverus/internal/ui/widgets"
 )
 
-// Page lists a Linux machine's drives.
+// Page lists a machine's drives.
 type Page struct {
 	env     *env.Env
 	session *session.Session
@@ -42,5 +42,5 @@ func (p *Page) drives() (ops.Drives, bool) {
 	if err != nil {
 		return ops.Drives{}, false
 	}
-	return ops.Drives{Exec: ex}, true
+	return ops.Drives{Exec: ex, OS: p.session.OS()}, true
 }

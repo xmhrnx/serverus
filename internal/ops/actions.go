@@ -12,9 +12,11 @@ func (p Power) Now(ctx context.Context, a PowerAction) error {
 	switch p.OS {
 	case "windows":
 		cmd = map[PowerAction]string{PowerOff: "shutdown /s /t 0", PowerReboot: "shutdown /r /t 0"}[a]
-		_, err := run(ctx, p.Exec, cmd)
-		return err
+		return droppedIsDone(run(ctx, p.Exec, cmd))
 	case "darwin":
+		if p.Remote {
+			break // nobody may be at its screen to ask through
+		}
 		// System Events asks running apps to quit, without root.
 		cmd = map[PowerAction]string{PowerOff: `osascript -e 'tell app "System Events" to shut down'`, PowerReboot: `osascript -e 'tell app "System Events" to restart'`}[a]
 		_, err := run(ctx, p.Exec, cmd)

@@ -20,6 +20,9 @@ func derive(cur Reading, prev *Reading) Snapshot {
 	s.SwapPercent = percent(float64(cur.Memory.SwapUsed()), float64(cur.Memory.SwapTotal))
 	sort.Slice(s.Disks, func(i, j int) bool { return s.Disks[i].Mount < s.Disks[j].Mount })
 
+	if cur.Usage != nil {
+		s.CPUPercent, s.IOWait = cur.Usage.Busy, cur.Usage.IOWait
+	}
 	if prev == nil {
 		s.CorePercents = make([]float64, len(cur.Cores))
 		for _, n := range cur.Net {
@@ -32,7 +35,9 @@ func derive(cur Reading, prev *Reading) Snapshot {
 		secs = 1
 	}
 
-	s.CPUPercent, s.IOWait = cpuUsage(cur.CPU, prev.CPU)
+	if cur.Usage == nil {
+		s.CPUPercent, s.IOWait = cpuUsage(cur.CPU, prev.CPU)
+	}
 	s.CorePercents = make([]float64, len(cur.Cores))
 	for i, c := range cur.Cores {
 		if i < len(prev.Cores) {

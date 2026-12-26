@@ -67,7 +67,7 @@ func (u *users) content() giode.Element {
 		                        </row>)
 	}
 	recent := <widgets.Card st={giode.Styles{Width: -1, Gap: theme.Space2}}>
-		          <widgets.CardHeader icon="history" accent={theme.Info} title="Recent sign-ins" caption="From last" />
+		          <widgets.CardHeader icon="history" accent={theme.Info} title="Recent sign-ins" caption="The latest first" />
 		          <text style={{Color: theme.Muted, FontSize: theme.TextXS, FontFamily: theme.Mono, LineHeight: 17}}>{strings.Join(info.Recent, "\n")}</text>
 	          </widgets.Card>
 	return <stack style={{Width: "fill", Gap: theme.Space3, Padding: giode.Inset{Right: theme.Space2}}}>

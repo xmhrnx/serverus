@@ -3,6 +3,7 @@ package drives
 import (
 	"github.com/xmhrnx/giode/v2"
 
+	"github.com/xmhrnx/serverus/internal/ops"
 	"github.com/xmhrnx/serverus/internal/ui/theme"
 )
 
@@ -23,10 +24,14 @@ func (r *VolumeRow) actions() []giode.Element {
 		}
 		return out
 	case v.Mountable():
-		if compact {
-			return []giode.Element{r.mountTo, r.mountIcon}
+		out := []giode.Element{}
+		if (ops.Drives{OS: r.page.session.OS()}).CanMountAt() {
+			out = append(out, r.mountTo)
 		}
-		return []giode.Element{r.mountTo, r.mount}
+		if compact {
+			return append(out, r.mountIcon)
+		}
+		return append(out, r.mount)
 	}
 	return nil
 }

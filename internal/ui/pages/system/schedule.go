@@ -35,7 +35,7 @@ const cronHint = "Each line: minute hour day-of-month month day-of-week command,
 
 func (s *schedule) tool() (ops.Schedules, bool) {
 	ex, ok := s.p.exec()
-	return ops.Schedules{Exec: ex}, ok
+	return ops.Schedules{Exec: ex, OS: s.p.session.OS()}, ok
 }
 
 func (s *schedule) load() {
@@ -51,7 +51,10 @@ func (s *schedule) load() {
 		if err != nil && !noCron {
 			return scheduled{}, err
 		}
-		timers, _ := t.Timers(ctx)
+		timers, err := t.Timers(ctx)
+		if err != nil && noCron { // there's nothing else to show
+			return scheduled{}, err
+		}
 		return scheduled{crontab: tab, noCron: noCron, timers: timers}, nil
 	})
 }
@@ -69,7 +72,9 @@ func (s *schedule) openEditor() {
 	}
 	server := s.p.session.Server().Name
 	s.p.editor.Show("Edit "+whose, server, cronHint, cur.crontab, func(text string) error {
-		err := t.SaveCrontab(context.Background(), root, text)
+		ctx, cancel := formContext()
+		defer cancel()
+		err := t.SaveCrontab(ctx, root, text)
 		s.p.env.Record(server, "Edit crontab", whose, err)
 		if err == nil {
 			s.p.env.App.Post(s.load)

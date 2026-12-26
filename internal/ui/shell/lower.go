@@ -1,8 +1,6 @@
 package shell
 
 import (
-	"runtime"
-
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ops"
 )
@@ -20,9 +18,5 @@ func (p *PowerControl) power() (ops.Power, bool) {
 	if err != nil {
 		return ops.Power{}, false
 	}
-	osName := "linux"
-	if p.sess.Server().Protocol == domain.ProtocolLocal {
-		osName = runtime.GOOS
-	}
-	return ops.Power{Exec: ex, OS: osName}, true
+	return ops.Power{Exec: ex, OS: p.sess.OS(), Remote: p.sess.Server().Protocol != domain.ProtocolLocal}, true
 }

@@ -1,4 +1,4 @@
-// Package services manages systemd services: state, start, stop,
+// Package services manages a server's services: state, start, stop,
 // restart, boot enablement and logs.
 package services
 

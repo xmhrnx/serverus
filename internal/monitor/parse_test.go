@@ -1,6 +1,7 @@
 package monitor
 
 import (
+	"errors"
 	"os"
 	"testing"
 	"time"
@@ -37,7 +38,7 @@ func TestParseProbeContainer(t *testing.T) {
 
 func TestParseProbeNotLinux(t *testing.T) {
 	_, err := parseProbe("@@host\nmac\n@@os\n\nDarwin 23.1.0 arm64\n@@stat\n", time.Now())
-	if err != ErrNotLinux {
-		t.Fatalf("err = %v, want ErrNotLinux", err)
+	if !errors.Is(err, ErrUnsupportedOS) {
+		t.Fatalf("err = %v, want ErrUnsupportedOS", err)
 	}
 }

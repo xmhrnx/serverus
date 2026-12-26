@@ -13,12 +13,16 @@ func (s *Session) connect(ctx context.Context, gen int, srv domain.Server) {
 	dctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	conn, err := s.dialer.Dial(dctx, srv)
 	cancel()
+	os := ""
+	if err == nil {
+		os = detectOS(ctx, srv, conn)
+	}
 
 	s.mu.Lock()
 	if gen != s.generation {
 		s.mu.Unlock()
 		if conn != nil {
-			conn.Close()
+			_ = conn.Close() // the user already moved on
 		}
 		return
 	}
@@ -28,8 +32,8 @@ func (s *Session) connect(ctx context.Context, gen int, srv domain.Server) {
 		s.notify()
 		return
 	}
-	s.state, s.conn, s.connectedAt = Connected, conn, time.Now()
-	if src := metricsSource(srv, conn); src != nil {
+	s.state, s.conn, s.os, s.connectedAt = Connected, conn, os, time.Now()
+	if src := metricsSource(srv, conn, os); src != nil {
 		s.collector = monitor.NewCollector(src, s.interval(), s.notify)
 		go s.collector.Run(ctx)
 	}

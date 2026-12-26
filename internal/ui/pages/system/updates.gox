@@ -45,6 +45,7 @@ func (u *updates) row(i int) giode.Element {
 	if up.Security {
 		name = append(name, <widgets.Pill label="Security" c={theme.Danger} />)
 	}
+	pending, _ := u.data.Get()
 	return <row
 		       style={{Width: "fill", Gap: theme.Space3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.Space3, 4)}}
 	       >
@@ -54,7 +55,7 @@ func (u *updates) row(i int) giode.Element {
 				       style={theme.Caption.With(giode.Styles{FontFamily: theme.Mono, FontSize: theme.TextXS, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}
 			       >{version}</text>
 		       </stack>
-		       {btn}
+		       <visible if={!pending.ListOnly}>{btn}</visible>
 	       </row>
 }
 
@@ -95,12 +96,15 @@ func (u *updates) Layout(gtx layout.Context) layout.Dimensions {
 		if n := pending.Security(); n > 0 {
 			summary = append(summary, <widgets.Pill label={fmt.Sprintf("%d security", n)} c={theme.Danger} />)
 		}
+		if pending.ListOnly && len(pending.Updates) > 0 {
+			summary = append(summary, <text style={theme.Caption}>Install them in Settings, under Windows Update</text>)
+		}
 		if pending.RebootPending {
 			summary = append(summary, <widgets.Pill label="Restart needed" c={theme.Warning} />)
 		}
 	}
 	actions := []giode.Element{u.refresh}
-	if len(pending.Updates) > 0 {
+	if len(pending.Updates) > 0 && !pending.ListOnly {
 		actions = append(actions, u.all)
 	}
 	view := <stack style={{Width: "fill", Height: "fill", Gap: theme.Space3}}>

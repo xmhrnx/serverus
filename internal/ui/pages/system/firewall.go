@@ -27,11 +27,11 @@ type firewall struct {
 
 func (f *firewall) tool() (ops.Firewall, bool) {
 	ex, ok := f.p.exec()
-	return ops.Firewall{Exec: ex}, ok
+	return ops.Firewall{Exec: ex, OS: f.p.session.OS()}, ok
 }
 
-// load reads the firewall; both tools need root, so it may ask for the
-// sudo password, which is why it waits for a click the first time.
+// load reads the firewall; both of Linux's tools need root, so it may ask
+// for the sudo password, which is why it waits for a click there.
 func (f *firewall) load() {
 	t, ok := f.tool()
 	if ok {
@@ -66,10 +66,12 @@ func (f *firewall) askRule() {
 	server := f.p.session.Server().Name
 	f.p.ruleForm.Show("shield", "Add a firewall rule", server, func(v []string, deny bool) error {
 		port, from := strings.TrimSpace(v[0]), strings.TrimSpace(v[1])
-		err := t.Allow(context.Background(), port, from, deny)
-		action := "Allow port"
+		ctx, cancel := formContext()
+		defer cancel()
+		err := t.Allow(ctx, port, from, deny)
+		action := "Allow in firewall"
 		if deny {
-			action = "Deny port"
+			action = "Deny in firewall"
 		}
 		detail := port
 		if from != "" {

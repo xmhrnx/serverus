@@ -35,13 +35,13 @@ func (s *Session) measureLatency(ctx context.Context, p transport.Pinger) {
 }
 
 // metricsSource picks how to monitor the server: this computer through
-// the OS, Linux servers through the probe script.
-func metricsSource(srv domain.Server, conn transport.Conn) monitor.Source {
+// the OS, others through the probe script for theirs.
+func metricsSource(srv domain.Server, conn transport.Conn, os string) monitor.Source {
 	if srv.Protocol == domain.ProtocolLocal {
 		return monitor.HostSource{}
 	}
 	if ex, ok := conn.(transport.Executor); ok {
-		return monitor.ScriptSource{Exec: ex}
+		return monitor.ScriptSource{Exec: ex, OS: os}
 	}
 	return nil
 }

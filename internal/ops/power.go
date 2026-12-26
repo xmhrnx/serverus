@@ -15,11 +15,12 @@ type Scheduled struct {
 	At     time.Time
 }
 
-// Power shuts down and restarts a machine. OS is runtime.GOOS for this
-// computer; remote servers are driven as Unix.
+// Power shuts down and restarts a machine. OS is the machine's, as
+// runtime.GOOS names it; Remote is set unless it's this computer.
 type Power struct {
-	Exec transport.Executor
-	OS   string
+	Exec   transport.Executor
+	OS     string
+	Remote bool
 }
 
 const (

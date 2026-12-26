@@ -15,5 +15,5 @@ func (s *Session) Processes() (ops.Processes, error) {
 	if err != nil {
 		return nil, err
 	}
-	return ops.RemoteProcesses{Exec: ex}, nil
+	return ops.RemoteProcesses{Exec: ex, OS: s.OS()}, nil
 }

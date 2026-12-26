@@ -33,6 +33,7 @@ type Session struct {
 	state       State
 	err         error
 	conn        transport.Conn
+	os          string // the connected server's, as runtime.GOOS names it
 	collector   *monitor.Collector
 	latency     time.Duration
 	connectedAt time.Time

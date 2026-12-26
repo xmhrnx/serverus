@@ -1,8 +1,6 @@
 package files
 
 import (
-	"runtime"
-
 	"github.com/xmhrnx/serverus/internal/domain"
 	"github.com/xmhrnx/serverus/internal/ops"
 	"github.com/xmhrnx/serverus/internal/ui/env"
@@ -16,10 +14,10 @@ type Sudo struct {
 }
 
 // rootFiles returns how to change files as root on the page's server:
-// over SSH, or on this computer unless it runs Windows.
+// over SSH or on this computer, unless it runs Windows.
 func (p *Page) rootFiles() (ops.RootFiles, bool) {
-	srv := p.session.Server()
-	if srv.Protocol != domain.ProtocolSSH && (srv.Protocol != domain.ProtocolLocal || runtime.GOOS == "windows") {
+	proto := p.session.Server().Protocol
+	if (proto != domain.ProtocolSSH && proto != domain.ProtocolLocal) || p.session.OS() == "windows" {
 		return ops.RootFiles{}, false
 	}
 	ex, err := p.session.Executor()

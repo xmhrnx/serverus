@@ -17,7 +17,7 @@ func cpuTile(s monitor.Snapshot) giode.Element {
 		       icon="cpu"
 		       label="CPU"
 		       value={format.Percent(s.CPUPercent)}
-		       detail={format.Count(len(s.CorePercents), "core", "cores")}
+		       detail={format.Count(s.System.Cores, "core", "cores")}
 		       sub={fmt.Sprintf("I/O wait %s", format.Percent(s.IOWait))}
 	       >
 		       <charts.Ring percent={s.CPUPercent} size={64} thickness={7} c={theme.Primary} />

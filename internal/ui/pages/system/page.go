@@ -46,7 +46,7 @@ func (p *Page) exec() (transport.Executor, bool) {
 func (p *Page) act(action, detail, success string, work func(ctx context.Context) error, after func()) {
 	server := p.session.Server().Name
 	p.env.Async(func() error {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		ctx, cancel := formContext()
 		defer cancel()
 		return work(ctx)
 	}, func(err error) {
@@ -60,4 +60,10 @@ func (p *Page) act(action, detail, success string, work func(ctx context.Context
 			after()
 		}
 	})
+}
+
+// formContext bounds what a form or an action does, including the time
+// the user takes to answer when sudo wants a password.
+func formContext() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), 5*time.Minute)
 }

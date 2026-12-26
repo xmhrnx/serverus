@@ -18,19 +18,25 @@ type CronJob struct {
 // ErrNoCron is returned on servers without cron.
 var ErrNoCron = errors.New("cron isn't installed on this server")
 
-// Timer is a systemd timer.
+// Timer is a systemd timer or a Windows scheduled task.
 type Timer struct {
 	Unit, Activates, Next, Last string
 }
 
-// Schedules is a server's scheduled jobs: a crontab and systemd timers.
+// Schedules is a server's scheduled jobs: a crontab and systemd timers,
+// or Windows' scheduled tasks. OS is the server's, as runtime.GOOS names
+// it; "" is Linux.
 type Schedules struct {
 	Exec transport.Executor
+	OS   string
 }
 
 // Crontab returns the user's crontab, or root's when root is set, as
 // text; "" when there's none.
 func (s Schedules) Crontab(ctx context.Context, root bool) (string, error) {
+	if s.OS == "windows" {
+		return "", ErrNoCron
+	}
 	cmd := "crontab -l 2>&1 || true"
 	var out string
 	var err error
@@ -108,6 +114,12 @@ func cronField(s string) bool {
 
 // Timers lists systemd's timers.
 func (s Schedules) Timers(ctx context.Context) ([]Timer, error) {
+	switch s.OS {
+	case "darwin":
+		return nil, nil // launchd's services say themselves when they run
+	case "windows":
+		return s.timersWindows(ctx)
+	}
 	out, err := run(ctx, s.Exec, "sh -c "+Quote("systemctl list-timers --all --no-pager --no-legend --output=json 2>/dev/null || true"))
 	if err != nil {
 		return nil, err

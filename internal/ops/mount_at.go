@@ -11,6 +11,9 @@ import (
 // MountAt mounts v on dir, creating the folder when it doesn't exist.
 // A folder with files in it is refused unless overlay is set.
 func (d Drives) MountAt(ctx context.Context, v Volume, dir string, overlay bool) error {
+	if !d.CanMountAt() {
+		return errors.New("Windows gives volumes a drive letter instead of a folder")
+	}
 	dir = path.Clean(strings.TrimSpace(dir))
 	if err := CheckMountDir(dir); err != nil {
 		return err
@@ -20,6 +23,10 @@ func (d Drives) MountAt(ctx context.Context, v Volume, dir string, overlay bool)
 		if err == nil && strings.TrimSpace(out) != "" {
 			return ErrFolderNotEmpty
 		}
+	}
+	if d.OS == "darwin" {
+		_, err := d.mountMac(ctx, v, dir)
+		return err
 	}
 	return d.mount(ctx, v, dir)
 }

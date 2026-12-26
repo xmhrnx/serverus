@@ -10,13 +10,8 @@ var whoLine = regexp.MustCompile(`^(\S+)\s+(\S+)\s+(\d{4}-\d\d-\d\d \d\d:\d\d|\w
 
 func parseAccounts(out string) AccountsInfo {
 	// The passwd lines come first, then sections introduced by "@@name".
-	sections := map[string]string{}
-	parts := strings.Split(out, "\n@@")
-	sections["passwd"] = parts[0]
-	for _, part := range parts[1:] {
-		head, body, _ := strings.Cut(part, "\n")
-		sections[strings.TrimSpace(head)] = body
-	}
+	first, sections := cutSections(out)
+	sections["passwd"] = first
 	info := AccountsInfo{}
 	members := map[string][]string{}
 	present := map[string]bool{}
@@ -61,15 +56,32 @@ func parseAccounts(out string) AccountsInfo {
 		}
 		info.Accounts = append(info.Accounts, acc)
 	}
-	for _, line := range strings.Split(sections["who"], "\n") {
+	info.signIns(sections["who"], sections["last"])
+	return info
+}
+
+// signIns reads the output of who and last.
+func (info *AccountsInfo) signIns(who, last string) {
+	for _, line := range strings.Split(who, "\n") {
 		if m := whoLine.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
 			info.Online = append(info.Online, Login{User: m[1], Terminal: m[2], Since: m[3], From: m[4]})
 		}
 	}
-	for _, line := range strings.Split(sections["last"], "\n") {
+	for _, line := range strings.Split(last, "\n") {
 		if line = strings.TrimRight(line, " "); line != "" && !strings.HasPrefix(line, "wtmp") {
 			info.Recent = append(info.Recent, line)
 		}
 	}
-	return info
+}
+
+// cutSections splits output at its "@@name" lines, returning what comes
+// before the first one and then each section by name.
+func cutSections(out string) (first string, sections map[string]string) {
+	sections = map[string]string{}
+	parts := strings.Split("\n"+strings.ReplaceAll(out, "\r\n", "\n"), "\n@@")
+	for _, part := range parts[1:] {
+		head, body, _ := strings.Cut(part, "\n")
+		sections[strings.TrimSpace(head)] = body
+	}
+	return strings.TrimPrefix(parts[0], "\n"), sections
 }

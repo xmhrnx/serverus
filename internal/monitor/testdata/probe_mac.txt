@@ -1,0 +1,55 @@
+@@host
+mini.local
+@@os
+macOS 14.5
+Darwin 23.5.0 arm64
+@@uptime
+1717090000
+{ sec = 1717000000, usec = 123456 } Wed May 29 16:26:40 2024
+@@loadavg
+{ 2.31 1.98 1.75 }
+@@cpuinfo
+Apple M2
+8
+@@memsize
+17179869184
+@@vmstat
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                               10000.
+Pages active:                            300000.
+Pages inactive:                          200000.
+Pages speculative:                         5000.
+Pages wired down:                        150000.
+Pages purgeable:                           3000.
+"Translation faults":                1234567890.
+File-backed pages:                       120000.
+Pages occupied by compressor:             90000.
+@@swap
+total = 2048.00M  used = 512.00M  free = 1536.00M  (encrypted)
+@@mount
+/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, protect)
+/dev/disk5s1 on /Volumes/USB STICK (exfat, local, nodev, nosuid, noowners)
+@@df
+Filesystem     1024-blocks      Used Available Capacity  Mounted on
+/dev/disk3s1s1   482797652  10000000 200000000     5%    /
+devfs                  200       200         0   100%    /dev
+/dev/disk3s5     482797652 260000000 200000000    57%    /System/Volumes/Data
+map auto_home            0         0         0   100%    /System/Volumes/Data/home
+/dev/disk5s1      15000000   5000000  10000000    34%    /Volumes/USB STICK
+@@ioreg
+    | |   "Statistics" = {"Operations (Write)"=100,"Latency Time (Write)"=0,"Bytes (Read)"=5000000000,"Errors (Write)"=0,"Bytes (Write)"=3000000000}
+@@netstat
+Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll
+lo0        16384 <Link#1>                       1000     0     999999     1000     0     999999     0
+en0        1500  <Link#6>    aa:bb:cc:dd:ee:ff 50000     0   70000000    40000     0    9000000     0
+en0        1500  192.168.1     192.168.1.20     50000     -   70000000    40000     -    9000000     -
+en1*       1500  <Link#7>    aa:bb:cc:dd:ee:00     0     0          0        0     0          0     0
+utun0      1380  <Link#15>                          4     0        300        4     0        400     0
+@@procs
+     512
+@@top
+CPU usage: 1.10% user, 2.20% sys, 96.70% idle 
+CPU usage: 15.50% user, 9.50% sys, 75.00% idle 
+@@end

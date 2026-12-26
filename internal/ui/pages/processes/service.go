@@ -20,7 +20,7 @@ func (p *Page) service(pr ops.Process, action ops.ServiceAction) {
 		p.env.Async(func() error {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
-			return ops.Services{Exec: ex}.Do(ctx, svc, action)
+			return ops.Services{Exec: ex, OS: p.session.OS()}.Do(ctx, svc, action)
 		}, func(err error) {
 			p.env.Record(p.session.Server().Name, verb+" service", svc, err)
 			if err != nil {

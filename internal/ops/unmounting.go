@@ -10,6 +10,12 @@ import (
 // folder when Mount made it under /mnt; folders the user chose are kept.
 // It succeeds only once the volume is mounted nowhere.
 func (d Drives) Unmount(ctx context.Context, v Volume) error {
+	switch d.OS {
+	case "darwin":
+		return d.unmountMac(ctx, v, false)
+	case "windows":
+		return d.unmountWindows(ctx, v)
+	}
 	// udisks unmounts what it mounted without root. Whatever it can't,
 	// or doesn't, is unmounted below as root, which also reports the
 	// real reason (busy) when that fails too.

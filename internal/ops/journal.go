@@ -22,14 +22,17 @@ type LogEntry struct {
 type LogQuery struct {
 	Lines    int    // the newest this many; 0 is 300
 	Priority int    // the most verbose priority to include, 0-7; -1 for all
-	Unit     string // a systemd unit, or ""
+	Unit     string // a systemd unit, a macOS process or subsystem, a Windows event source, or ""
 	Grep     string // a pattern the message matches, or ""
 	Since    string // journalctl's --since: "1 hour ago", "today", or ""
 }
 
-// Journal reads a Linux server's systemd journal.
+// Journal reads the system's log: systemd's journal, macOS's unified log
+// or Windows' event logs. OS is the server's, as runtime.GOOS names it;
+// "" is Linux.
 type Journal struct {
 	Exec transport.Executor
+	OS   string
 }
 
 // Read returns the matching entries, oldest first. It reads as root when
@@ -38,6 +41,12 @@ type Journal struct {
 func (j Journal) Read(ctx context.Context, q LogQuery) ([]LogEntry, error) {
 	if q.Lines <= 0 {
 		q.Lines = 300
+	}
+	switch j.OS {
+	case "darwin":
+		return j.readMac(ctx, q)
+	case "windows":
+		return j.readWindows(ctx, q)
 	}
 	args := fmt.Sprintf("journalctl --no-pager -o json -n %d", q.Lines)
 	if q.Priority >= 0 && q.Priority <= 7 {

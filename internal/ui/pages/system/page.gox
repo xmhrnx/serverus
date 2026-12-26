@@ -19,12 +19,21 @@ func New(e *env.Env, s *session.Session) *Page {
 		         styles={giode.Styles{FontSize: theme.TextSm}}
 	         />
 	p.form = dialogs.NewFormDialog(e, "Save", []dialogs.Field{{Label: "New password", Placeholder: "At least 8 characters", Secret: true}}, "")
+	nameHint, adminLabel := "Lowercase letters, digits, - and _", "Administrator: may use sudo"
+	portLabel, portHint, portExample := "Port", "A port and protocol (443/tcp), a range (8000:8100/tcp) or a service (https)", "443/tcp"
+	switch s.OS() {
+	case "darwin":
+		portLabel, portHint, portExample = "App", "The path of an app or program; the macOS firewall doesn't work by port", "/Applications/Safari.app"
+	case "windows":
+		nameHint, adminLabel = "Up to 20 characters", "Administrator"
+		portHint = "A port and protocol (443/tcp) or a range (8000:8100/tcp)"
+	}
 	p.userForm = dialogs.NewFormDialog(e, "Add user", []dialogs.Field{
-		{Label: "User name", Hint: "Lowercase letters, digits, - and _", Placeholder: "hermione"},
+		{Label: "User name", Hint: nameHint, Placeholder: "hermione"},
 		{Label: "Password", Placeholder: "Leave empty to set one later", Secret: true},
-	}, "Administrator: may use sudo")
+	}, adminLabel)
 	p.ruleForm = dialogs.NewFormDialog(e, "Add rule", []dialogs.Field{
-		{Label: "Port", Hint: "A port and protocol (443/tcp), a range (8000:8100/tcp) or a service (https)", Placeholder: "443/tcp"},
+		{Label: portLabel, Hint: portHint, Placeholder: portExample},
 		{Label: "From", Hint: "An address or network; empty for anywhere", Placeholder: "192.168.1.0/24"},
 	}, "Deny instead of allow")
 	p.editor = newTextDialog(e)

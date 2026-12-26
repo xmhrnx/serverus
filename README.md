@@ -45,12 +45,15 @@ Plain `go test` and `go build` skip these files.
   fingerprint and pinned, and changed keys show a warning.
 - Keep-alives detect dead connections, and you can be notified when a server drops.
 
-**Monitoring** (Linux servers over SSH with nothing to install; this computer on any OS)
+**Monitoring** (Linux, macOS and Windows, over SSH with nothing to install on the server, or
+this computer)
 - CPU (total, I/O wait, per core), memory and swap, load, uptime, process count.
 - Every mounted file system, disk read/write throughput.
 - Network throughput per interface and in total.
 - **Temperatures** from hwmon and thermal zones, colored by their high and critical
   thresholds.
+- Over SSH, macOS doesn't report I/O wait, single cores or temperatures without root;
+  Windows has no load average or I/O wait, and gives temperatures only to administrators.
 - Live charts of the last few minutes, and the CPU of each connected server in the
   sidebar.
 
@@ -89,22 +92,29 @@ Plain `go test` and `go build` skip these files.
   delete, and copy paths. When the server refuses for lack of permission (files owned by
   root), Serverus offers to do it through sudo.
 
-**Administration**
+**Administration** (Linux, macOS and Windows)
 - **Processes**: sortable, filterable, refreshed every 3 seconds; terminate, kill or
-  send SIGHUP.
-- **Services** (systemd): running/failed/stopped filters; start, stop, restart, reload,
-  enable/disable at boot; logs (`journalctl`) and status.
+  send SIGHUP (on Windows, end).
+- **Services** (systemd, launchd, Windows services): running/failed/stopped filters; start, stop, restart, reload,
+  enable/disable at boot; logs and status.
 - **Docker**: containers with state, ports and live CPU/memory; start, stop, restart,
   pause, remove; logs.
 - **Power**: restart or shut down now, schedule a shutdown or restart (shown in the
   header until it happens) and cancel it. Servers are woken again with **Wake-on-LAN**;
   their MAC address is learned on the first SSH connection.
-- **Drives** (Linux): see the disks plugged in, with their volumes, file systems and
+- **System**: package updates (apt, dnf, zypper, pacman, apk; Homebrew and Software Update
+  on macOS; Windows Update's list, installed from Windows' Settings), the system log,
+  users and who's signed in, the firewall (ufw, firewalld, Windows, and macOS's, which
+  works by app rather than port), and scheduled jobs (cron and systemd timers, or Windows'
+  scheduled tasks).
+- **Drives**: see the disks plugged in, with their volumes, file systems and
   free space; mount, unmount and open them in Files, and eject a USB drive so it can be
   unplugged, without typing commands. Mount picks a folder by itself (udisks when it's
-  there, `/mnt/<label>` otherwise), or mounts on a folder you choose.
+  there, `/mnt/<label>` otherwise), or mounts on a folder you choose. On Windows, volumes
+  get a drive letter.
 - Privileged actions run as root through sudo; when sudo wants a password, Serverus asks
-  for it once and keeps it until you disconnect.
+  for it once and keeps it until you disconnect. On Windows, sign in as an administrator,
+  or run Serverus as one to manage this computer.
 
 **Appearance**
 - Dark and light themes, or follow the system. The background tone (emerald, graphite,

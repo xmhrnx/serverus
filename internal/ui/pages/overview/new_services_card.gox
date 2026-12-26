@@ -16,7 +16,7 @@ func NewServicesCard(notify func(), s *session.Session, open func()) *ServicesCa
 			if err != nil {
 				return nil, err
 			}
-			return ops.Services{Exec: ex}.List(ctx)
+			return ops.Services{Exec: ex, OS: s.OS()}.List(ctx)
 		}),
 		open: <cardLink label="All" open={open} />,
 	}

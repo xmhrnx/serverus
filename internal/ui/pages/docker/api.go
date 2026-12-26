@@ -12,7 +12,7 @@ func (p *Page) docker() (ops.Docker, bool) {
 	if err != nil {
 		return ops.Docker{}, false
 	}
-	return ops.Docker{Exec: ex}, true
+	return ops.Docker{Exec: ex, OS: p.session.OS()}, true
 }
 
 func (p *Page) load() {

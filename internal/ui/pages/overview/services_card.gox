@@ -22,7 +22,7 @@ func (c *ServicesCard) Render() giode.Element {
 			failed = append(failed, s)
 		}
 	}
-	children := []giode.Element{<widgets.CardHeader icon="layers" accent={theme.Info} title="Services" caption="systemd units">{c.open}</widgets.CardHeader>}
+	children := []giode.Element{<widgets.CardHeader icon="layers" accent={theme.Info} title="Services" caption="Running in the background">{c.open}</widgets.CardHeader>}
 	switch {
 	case !ok && err != nil:
 		return <widgets.Card st={giode.Styles{Width: -1, FlexGrow: 1}}>{...append(children, <text style={theme.Caption}>{err.Error()}</text>)}</widgets.Card>

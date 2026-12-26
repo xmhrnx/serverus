@@ -1,6 +1,8 @@
 package services
 
 import (
+	"errors"
+
 	"github.com/xmhrnx/giode/v2"
 
 	"github.com/xmhrnx/serverus/internal/ops"
@@ -10,7 +12,7 @@ import (
 func (p *Page) body() giode.Element {
 	if _, ok := p.data.Get(); !ok {
 		if err := p.data.Err(); err != nil {
-			if err == ops.ErrNoSystemd {
+			if errors.Is(err, ops.ErrNoSystemd) {
 				return <widgets.EmptyState
 					       icon="layers"
 					       title="No systemd here"
@@ -19,7 +21,7 @@ func (p *Page) body() giode.Element {
 			}
 			return <widgets.EmptyState icon="circle-alert" title="Couldn't list services" message={err.Error()} />
 		}
-		return <widgets.Loading message="Asking systemd…" />
+		return <widgets.Loading message="Reading the services…" />
 	}
 	if len(p.visible()) == 0 {
 		return <widgets.EmptyState icon="layers" title="No services match" message="Try another filter." />

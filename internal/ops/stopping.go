@@ -31,6 +31,9 @@ func (d Drives) StopUsersAndUnmount(ctx context.Context, v Volume, users []Drive
 // finishes unmounting when the programs using it let go. Their open
 // files keep working, but nothing new can be opened on the drive.
 func (d Drives) UnmountLazily(ctx context.Context, v Volume) error {
+	if d.OS == "darwin" {
+		return d.unmountMac(ctx, v, true)
+	}
 	targets, err := d.mountPoints(ctx, v.Path)
 	if err != nil {
 		return err
