@@ -26,7 +26,7 @@ func (s *Session) watch(gen int, conn transport.Conn) {
 	s.state, s.err = Failed, err
 	s.mu.Unlock()
 	// Release auxiliary resources, including a jump host, on remote EOF.
-	conn.Close()
+	_ = conn.Close()
 	s.notify()
 	if s.hooks.OnDisconnect != nil {
 		s.hooks.OnDisconnect(s, err)

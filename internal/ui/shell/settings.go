@@ -21,7 +21,9 @@ func (r *Root) toggleTheme() {
 	} else {
 		s.Theme = domain.ThemeDark
 	}
-	_ = r.env.Repo.SaveSettings(s)
+	if err := r.env.Repo.SaveSettings(s); err != nil {
+		r.env.Fail("Save the theme", err)
+	}
 	r.applySettings(s)
 }
 

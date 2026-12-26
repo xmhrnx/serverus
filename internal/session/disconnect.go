@@ -15,7 +15,7 @@ func (s *Session) Disconnect() {
 	s.latency = 0
 	s.mu.Unlock()
 	if conn != nil {
-		conn.Close()
+		_ = conn.Close() // it's gone either way
 	}
 	s.notify()
 	if wasUp && s.hooks.OnDisconnect != nil {

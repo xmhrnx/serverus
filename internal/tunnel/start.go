@@ -26,6 +26,13 @@ func (m *Manager) Start(t domain.Tunnel, fw transport.Forwarder) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	a := &active{serverID: t.ServerID, ln: ln, cancel: cancel}
 	m.mu.Lock()
+	if _, ok := m.running[t.ID]; ok {
+		// Another Start won while this one was opening the port.
+		m.mu.Unlock()
+		cancel()
+		_ = ln.Close()
+		return nil
+	}
 	m.running[t.ID] = a
 	delete(m.errs, t.ID)
 	m.mu.Unlock()

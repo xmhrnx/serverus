@@ -39,7 +39,7 @@ func (s *Session) finish(err error) {
 			s.err = err
 		}
 		closeErr := s.shell.Close()
-		if closeErr == io.EOF || closeErr == io.ErrClosedPipe {
+		if errors.Is(closeErr, io.EOF) || errors.Is(closeErr, io.ErrClosedPipe) {
 			closeErr = nil
 		}
 		s.err = errors.Join(s.err, closeErr, s.Screen.Close())

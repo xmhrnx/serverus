@@ -69,7 +69,7 @@ func (p *Page) content() giode.Element {
 						       Action: "Delete", Destructive: true,
 						       OnConfirm: func() {
 							       p.env.Tunnels.Stop(id)
-							       _ = p.env.Repo.DeleteTunnel(id)
+							       p.env.Fail("Delete "+t.Name, p.env.Repo.DeleteTunnel(id))
 						       },
 					       })
 				       }}

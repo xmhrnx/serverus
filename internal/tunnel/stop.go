@@ -13,7 +13,7 @@ func (m *Manager) stop(id string, err error) {
 	m.mu.Unlock()
 	if ok {
 		a.cancel()
-		a.ln.Close()
+		_ = a.ln.Close()
 	}
 	m.notify()
 }

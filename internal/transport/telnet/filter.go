@@ -5,7 +5,6 @@ package telnet
 // reads are handled.
 func (n *negotiator) filter(p []byte) []byte {
 	out := p[:0]
-	var verb byte
 	for _, b := range p {
 		switch n.state {
 		case stData:
@@ -20,7 +19,6 @@ func (n *negotiator) filter(p []byte) []byte {
 				out = append(out, b)
 				n.state = stData
 			case cmdWill, cmdWont, cmdDo, cmdDont:
-				verb = b
 				n.sub = append(n.sub[:0], b)
 				n.state = stOption
 			case cmdSB:
@@ -30,8 +28,7 @@ func (n *negotiator) filter(p []byte) []byte {
 				n.state = stData
 			}
 		case stOption:
-			verb = n.sub[0]
-			n.answer(verb, b)
+			n.answer(n.sub[0], b)
 			n.state = stData
 		case stSub:
 			if b == cmdIAC {
